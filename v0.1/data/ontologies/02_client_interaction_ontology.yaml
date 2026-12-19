@@ -1,4 +1,4 @@
-version: "1.0"
+version: "1.1"
 ontology: "brevane_client_interaction_ontology"
 description: "Canonical ontology of clients, client segments, geographic regions, and every client interaction channel at Brévane Froid & Cuisine SAS."
 scope: "client_interaction"
@@ -17,7 +17,8 @@ source_tables:
   - "parc_equipements"
 
 client_entity:
-  canonical_id_format: "CAN-{source_id}"
+  canonical_id_format: "CAN-{source_id}"   # live: one ID per old account
+  master_id_format: "BRV-{seq:05d}"         # v1.1: one ID per real client, see fused_crm
   branches:
     Gennevilliers: {code: "IDF", site: "Gennevilliers", id_prefix: "CLI-", crm: "Sellsy", erp: "Sage 100"}
     Vénissieux: {code: "LYON", site: "Vénissieux", id_prefix: "411LY", crm: "EBP", erp: "EBP"}
@@ -32,7 +33,7 @@ client_entity:
     - dept
     - siret_norm
     - phone
-    - email # IDF only
+    - email # IDF in Sellsy; Lyon rebuilt in fused_crm
     - contact_name # IDF only
     - credit_limit_eur # Lyon only (Encours autorisé)
     - created_date
@@ -182,26 +183,33 @@ aircall_files:
   SAV Lyon: {branch: "Vénissieux", role: "after_sales"}
   Standard: {branch: "both", role: "switchboard"}
   Comptabilité: {branch: "both", role: "collections"}
+  Commercial: {branch: "both", role: "sales"}
 
 aircall_motifs:
   nouvelle_panne: {label: "Nouvelle panne", entity_link: "operation"}
   suivi_intervention: {label: "Suivi d'intervention", entity_link: "operation"}
   question: {label: "Question générale", entity_link: "client"}
+  facture: {label: "Facture", entity_link: "invoice"}
+  devis: {label: "Devis", entity_link: "quote"}
   autre: {label: "Autre", entity_link: "client"}
 
 teams_channels:
   "#dispatch-lyon": {branch: "Vénissieux", purpose: "dispatch & escalations"}
   "#dispatch-idf": {branch: "Gennevilliers", purpose: "dispatch & escalations"}
   "#magasin": {branch: "both", purpose: "parts requests"}
+  "#commerce": {branch: "both", purpose: "sales"}
+  "#lyon": {branch: "Vénissieux", purpose: "Lyon questions"}
+  "#general": {branch: "both", purpose: "company-wide"}
   "#direction": {branch: "both", purpose: "management"}
 
 email_boxes:
-  - "sav-idf@brevane-fc.fr"
+  - "sav@brevane-fc.fr"          # Paris customer service
   - "sav-lyon@brevane-fc.fr"
+  - "devis@brevane-fc.fr"
+  - "contrats@brevane-fc.fr"
   - "compta@brevane-fc.fr"
   - "achats@brevane-fc.fr"
   - "direction@brevane-fc.fr"
-  - "commercial@brevane-fc.fr"
 
 interaction_lineage:
   - {from: "Interaction", rel: "MENTIONS_CLIENT", to: "Client", via: "client_ref (or matched name/phone)"}
@@ -211,3 +219,144 @@ interaction_lineage:
   - {from: "Quote", rel: "ACCEPTED_AS", to: "Contract|Operation", via: "client_ref + date_reponse"}
   - {from: "Contract", rel: "COVERS", to: "Equipment", via: "equipment.contrat_id = contract.contrat_id"}
   - {from: "Equipment", rel: "USES_PART", to: "Part", via: "pieces_utilisees.ref_piece (via operation)"}
+
+# ---------------------------------------------------------------------------
+# v1.1 (2026-12-19): fused CRM and company memory
+# status: live   = already in the app's graph
+#         tested = computed on the raw files with the result shown, still to load
+#         design = agreed model, no data yet
+# Anything above this line without a status is live.
+# ---------------------------------------------------------------------------
+
+fused_crm:
+  purpose: "One number per real client across Sellsy (Paris) and EBP (Lyon)."
+  status: "tested"
+  master_id: {format: "BRV-{seq:05d}", example: "BRV-00001", old_codes: "always kept in client_crosswalk"}
+  result:
+    accounts: 5381
+    clients: 5259
+    duplicates_merged: 122
+    by_rule: {same_siret: 90, same_phone_and_address: 32}
+    by_site: {paris_lyon: 58, inside_sellsy: 64}
+
+  match_rules:
+    - {order: 1, id: "SAME_SIRET", rule: "Same SIRET, both filled"}
+    - {order: 2, id: "SAME_PHONE_AND_ADDRESS", rule: "Same phone, street address and postcode, with no conflicting SIRET"}
+  refused_rules:
+    - {id: "PHONE_ALONE", reason: "762 pairs of different companies share a phone number"}
+    - {id: "NAME_ALONE", reason: "Chains and similar names would be joined by mistake"}
+  approval: "A named person approves each merge. Review the 32 phone + address merges first."
+
+  field_rules:                        # which account wins when both hold a value
+    main_account: "The account with the machines, then the most jobs. Never one named 'ancien compte'."
+    name: "Normally written name before one in capitals"
+    branch: "Postcode starting with 69 = Lyon, otherwise Paris"
+    siret: "First filled value"
+    email: "First filled value; Lyon emails rebuilt from the mailbox stay 'to_confirm'"
+    contact_name: "First filled value"
+    created_date: "Earliest"
+    is_active: "Active if any account is active"
+    credit_limit_eur: "EBP, the only source"
+  calculated_fields:                  # never copied by hand, always from the source file
+    active_contract: "contrats_maintenance"
+    equipment_count: "parc_equipements"
+    open_quotes: "devis"
+    overdue_ttc_eur: "factures_idf_sage + factures_lyon_ebp"
+    last_visit: "interventions_idf + interventions_lyon"
+    breakdowns_12m: "interventions_idf + interventions_lyon"
+  missing_client_on_invoice:
+    order: ["client of the linked job", "client of the linked contract", "exact name matching one client only"]
+    result: {paris_invoices_without_client: 961, recovered: 961}
+
+  to_review:
+    merges_without_shared_siret: 32
+    lyon_emails_to_confirm: 777
+    lyon_clients_vague_category: 200
+    inactive_but_still_served: 137
+    names_in_capitals: 475
+
+  tables:                             # to create in build_ontology_db.py
+    client_crosswalk:
+      key: ["source_account_id"]
+      columns: ["source_account_id", "source_system", "master_id", "match_rule", "approval_status", "approved_by", "approved_at"]
+    node_client_master:
+      key: ["master_id"]
+      columns: ["master_id", "name", "group_brand", "segment", "address", "postal_code", "city", "branch", "siret_norm", "contact_name", "phone", "email", "email_status", "advisor_rep", "created_date", "is_active", "credit_limit_eur", "account_count"]
+    operation_equipment_link:
+      key: ["operation_id"]
+      columns: ["operation_id", "equipement_id", "master_id", "method", "description_text"]
+    quote_invoice_link:
+      key: ["quote_id", "invoice_id"]
+      columns: ["quote_id", "invoice_id", "master_id", "method"]
+  edges:
+    - {rel: "ACCOUNT_MERGED_INTO", from: "SourceAccount", to: "Client", via: "client_crosswalk"}
+  load_rule: "Join every table on client_ref = source_account_id, then group by master_id."
+
+company_memory:
+  purpose: "Know what each job is waiting for, who must act, and which rule answers the question."
+  status: "design"                    # message matching below is tested
+  main_key: "operation_id"
+
+  layers:
+    - {id: "now", key: "operation_id", keeps: "status, what it waits for, owner, deadline, last promise to the client", until: "job closed and invoiced"}
+    - {id: "machine", key: "equipement_id", keeps: "type, gas, age, faults, parts fitted, leak checks", until: "machine scrapped"}
+    - {id: "client", key: "master_id", keeps: "identity, contacts, contract, open quotes, unpaid bills", until: "end of the relationship, then legal limits"}
+    - {id: "rules", key: "topic_id", keeps: "owner, written rule, decisions", until: "replaced by a newer rule"}
+  fact_rule: "Store facts, not conversations. Every fact keeps source_ref, date and author role."
+
+  objects:
+    Message:
+      key: "message_id"
+      columns: ["message_id", "channel", "sent_at", "sender_role", "client_ref", "operation_id", "message_type", "source_ref"]
+      sources: {phone: "appels_aircall", email: "messagerie/courriels.jsonl", teams: "messagerie/teams.jsonl"}
+    Request:
+      key: "request_id"
+      columns: ["request_id", "request_type", "operation_id", "master_id", "owner_employee_id", "deadline", "state", "opened_by_message_id", "closed_by_event", "source_ref"]
+    Topic:
+      key: "topic_id"
+      columns: ["topic_id", "name", "owner_employee_id", "answer_source_ref"]
+    Decision:
+      key: "decision_id"
+      columns: ["decision_id", "topic_id", "decided_by", "decided_at", "text", "source_ref"]
+
+  views:                              # to create, used by the metrics in 03
+    v_part_requests: "One row per warehouse request: operation_id, asked_at, answered_at, left_site_at"
+    v_leak_check_due: "One row per machine: equipement_id, last_check, interval_months, next_check_date (leak_check_rules in 01)"
+    v_topic_requests: "One row per topic: topic_id, request_count"
+
+  request_types:
+    part_request: {owner_role: "Magasin", blocks: "operation"}
+    return_visit: {owner_role: "Planificateur", blocks: "operation"}
+    quote_request: {owner_role: "ADV devis", blocks: "quote"}
+    billing_complaint: {owner_role: "Chargé(e) de clientèle SAV", blocks: "invoice"}
+    rule_question: {owner_role: "topic owner", blocks: "none"}
+    management_alert: {owner_role: "Direction", blocks: "none"}
+  request_states: ["open", "assigned", "answered", "acted_on", "closed", "overdue", "escalated"]
+
+  message_matching:                   # no email or Teams message contains a job number
+    - {channel: "email", scope: "Paris breakdown", rule: "sender address + request within 48 h", result: "4775 of 5468", status: "tested"}
+    - {channel: "email", scope: "Lyon breakdown", rule: "sender domain matching one client name + request within 48 h", result: "1331 of 1792", status: "tested"}
+    - {channel: "teams", scope: "Warehouse request", rule: "technician + day + part reference", result: "2496 of 2555", status: "tested"}
+    - {channel: "phone", scope: "All calls", rule: "client_ref given by Aircall", result: "53555 of 93113", status: "live"}
+  after_match: "Write the job number into every reply, so the next message links by itself."
+
+  edges:
+    - {rel: "MESSAGE_ABOUT_OPERATION", from: "Message", to: "Operation", status: "tested"}
+    - {rel: "MESSAGE_OPENS_REQUEST", from: "Message", to: "Request", status: "design"}
+    - {rel: "REQUEST_ABOUT_OPERATION", from: "Request", to: "Operation", status: "design"}
+    - {rel: "REQUEST_OWNED_BY", from: "Request", to: "Employee", status: "design"}
+    - {rel: "TOPIC_OWNED_BY", from: "Topic", to: "Employee", status: "design"}
+    - {rel: "REQUESTS_LEAD_TO_DECISION", from: "Request", to: "Decision", status: "design"}
+
+  rules:
+    - "Every request has one owner and one deadline. The owner is a person, never a channel."
+    - "A request closes when the job changes, not when someone replies."
+    - "If the answer is already written, the agent gives it with its source."
+    - "The same question three times becomes a decision for the topic owner."
+    - "If two jobs could match a message, the agent asks. It never guesses."
+    - "When a part answer arrives, the planner is told at the same time."
+    - "A person approves every client merge and every message to a client."
+  privacy:
+    - "Work channels only, no private chats."
+    - "No ranking of individuals from their messages."
+    - "Access by role, and a deletion date for personal data."

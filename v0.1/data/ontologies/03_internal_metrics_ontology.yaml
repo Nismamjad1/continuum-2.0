@@ -1,4 +1,4 @@
-version: "1.0"
+version: "1.1"
 ontology: "brevane_internal_metrics_ontology"
 description: "Canonical registry of internal metadata metrics, deterministic SQL formulas, and operational thresholds across Finance, Operations, Contracts, Inventory, HR, and Client Interactions."
 scope: "internal_metrics"
@@ -22,6 +22,9 @@ metric_groups:
   - id: "client_interactions"
     label: "Aircall, Email & Teams Service Levels"
     owner_roles: ["Responsable service client", "Chargé(e) de clientèle SAV"]
+  - id: "crm_and_company_memory"
+    label: "Fused CRM & Company Memory"
+    owner_roles: ["Responsable service client", "Directeur des opérations", "Directeur d'agence"]
 
 metrics:
   - metric_id: "dso_days"
@@ -223,3 +226,162 @@ metrics:
     threshold_critical: 10
     source_tables: ["interventions_planifiees", "stock_magasins"]
     formula_sql: "COUNT(*) FROM v_nisma_waiting_jobs_in_stock"
+
+  # ---------------------------------------------------------------------------
+  # v1.1 (2026-12-19): fused CRM and company memory
+  # status: live   = already in the app's graph
+  #         tested = computed on the raw files with the result shown, still to load
+  #         design = agreed model, no data yet
+  # Anything above this line without a status is live.
+  # ---------------------------------------------------------------------------
+  # baseline: value found on 2026-12-19. Thresholds in this block are proposals.
+  - metric_id: "duplicate_client_accounts"
+    group: "crm_and_company_memory"
+    label: "Duplicate Client Accounts Across Sellsy And EBP"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 10
+    threshold_critical: 50
+    source_tables: ["client_crosswalk"]
+    formula_sql: "SELECT COUNT(*) - COUNT(DISTINCT master_id) FROM client_crosswalk"
+    status: "tested"
+    baseline: 122
+
+  - metric_id: "invoices_without_client"
+    group: "crm_and_company_memory"
+    label: "Invoices With No Client Code"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 50
+    threshold_critical: 200
+    source_tables: ["factures_idf_sage", "factures_lyon_ebp"]
+    formula_sql: "SELECT COUNT(*) FROM node_invoice WHERE client_ref IS NULL"
+    status: "tested"
+    baseline: 961
+    note: "All 961 are recovered by fused_crm.missing_client_on_invoice."
+
+  - metric_id: "lyon_jobs_linked_to_machine_pct"
+    group: "crm_and_company_memory"
+    label: "Lyon Jobs Linked To A Machine"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 90.0
+    threshold_critical: 70.0
+    source_tables: ["interventions_lyon", "operation_equipment_link"]
+    formula_sql: "SELECT 100.0 * COUNT(l.equipement_id) / COUNT(*) FROM node_operation o LEFT JOIN operation_equipment_link l USING (operation_id) WHERE o.operation_id LIKE 'LY%'"
+    status: "tested"
+    baseline: 96.1
+    note: "53.8 before the fusion."
+
+  - metric_id: "lyon_clients_with_email_pct"
+    group: "crm_and_company_memory"
+    label: "Lyon Clients With An Email"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 80.0
+    threshold_critical: 50.0
+    source_tables: ["node_client_master"]
+    formula_sql: "SELECT 100.0 * COUNT(email) / COUNT(*) FROM node_client_master WHERE branch = 'Lyon'"
+    status: "tested"
+    baseline: 65.8
+    note: "0 before the fusion. 777 of the 809 emails are still to confirm."
+
+  - metric_id: "won_quotes_linked_to_invoice_pct"
+    group: "crm_and_company_memory"
+    label: "Won Quotes Linked To Their Invoice (Contracts Excluded)"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 90.0
+    threshold_critical: 80.0
+    source_tables: ["devis", "quote_invoice_link"]
+    formula_sql: "SELECT 100.0 * COUNT(l.quote_id) / COUNT(*) FROM node_quote q LEFT JOIN (SELECT DISTINCT quote_id FROM quote_invoice_link) l USING (quote_id) WHERE q.status = 'accepte' AND q.object_label NOT ILIKE 'Contrat%'"
+    status: "tested"
+    baseline: 95.6
+
+  - metric_id: "won_quotes_not_invoiced_eur"
+    group: "crm_and_company_memory"
+    label: "Won Quotes Not Invoiced Yet (HT, Contracts Excluded)"
+    unit: "EUR"
+    direction: "lower_is_better"
+    threshold_warn: 500000.0
+    threshold_critical: 1000000.0
+    source_tables: ["devis", "quote_invoice_link"]
+    formula_sql: "SELECT SUM(q.amount_ht_eur) FROM node_quote q LEFT JOIN (SELECT DISTINCT quote_id FROM quote_invoice_link) l USING (quote_id) WHERE q.status = 'accepte' AND q.object_label NOT ILIKE 'Contrat%' AND l.quote_id IS NULL"
+    status: "tested"
+    baseline: 610284
+    note: "57 quotes, all accepted since August 2026, so work may still be in progress."
+
+  - metric_id: "messages_linked_to_job_pct"
+    group: "crm_and_company_memory"
+    label: "Breakdown Emails And Parts Requests Linked To A Job"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 90.0
+    threshold_critical: 70.0
+    source_tables: ["messagerie/courriels.jsonl", "messagerie/teams.jsonl"]
+    formula_sql: "SELECT 100.0 * COUNT(operation_id) / COUNT(*) FROM node_message WHERE message_type IN ('breakdown', 'part_request')"
+    status: "tested"
+    baseline: 87.6
+    note: "8602 of 9815: Paris emails 87, Lyon emails 74, warehouse 98."
+
+  - metric_id: "part_answer_before_departure_pct"
+    group: "crm_and_company_memory"
+    label: "Parts Answers Received Before The Technician Leaves"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 80.0
+    threshold_critical: 50.0
+    source_tables: ["messagerie/teams.jsonl", "interventions_idf", "interventions_lyon"]
+    formula_sql: "SELECT 100.0 * AVG(CASE WHEN answered_at <= left_site_at THEN 1 ELSE 0 END) FROM v_part_requests"
+    status: "tested"
+    baseline: 1.7
+    note: "43 of 2496 linked answers."
+
+  - metric_id: "legal_leak_checks_overdue"
+    group: "crm_and_company_memory"
+    label: "Machines Past Their Legal Leak Check Date"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 500
+    threshold_critical: 2000
+    source_tables: ["parc_equipements", "interventions_idf", "interventions_lyon"]
+    formula_sql: "SELECT COUNT(*) FROM v_leak_check_due WHERE next_check_date < CURRENT_DATE"
+    status: "tested"
+    baseline: 3853
+    note: "301 under contract and 3552 without, using the 12, 6 and 3 month intervals."
+
+  - metric_id: "requests_without_owner"
+    group: "crm_and_company_memory"
+    label: "Open Requests With No Named Owner"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 1
+    threshold_critical: 10
+    source_tables: ["node_request"]
+    formula_sql: "SELECT COUNT(*) FROM node_request WHERE state <> 'closed' AND owner_employee_id IS NULL"
+    status: "design"
+    baseline: null
+
+  - metric_id: "requests_overdue"
+    group: "crm_and_company_memory"
+    label: "Open Requests Past Their Deadline"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 10
+    threshold_critical: 50
+    source_tables: ["node_request"]
+    formula_sql: "SELECT COUNT(*) FROM node_request WHERE state <> 'closed' AND deadline < CURRENT_DATE"
+    status: "design"
+    baseline: null
+
+  - metric_id: "repeated_questions_undecided"
+    group: "crm_and_company_memory"
+    label: "Topics Asked 3+ Times With No Decision"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 1
+    threshold_critical: 5
+    source_tables: ["node_request", "node_decision"]
+    formula_sql: "SELECT COUNT(*) FROM v_topic_requests t LEFT JOIN node_decision d USING (topic_id) WHERE t.request_count >= 3 AND d.decision_id IS NULL"
+    status: "design"
+    baseline: null

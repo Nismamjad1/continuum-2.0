@@ -1,4 +1,4 @@
-version: "1.0"
+version: "1.1"
 ontology: "brevane_operations_ontology"
 description: "Canonical ontology of all field, quote, contract and billing operations at Brévane Froid & Cuisine SAS."
 scope: "operations"
@@ -13,6 +13,9 @@ source_tables:
   - "parc_equipements"
   - "pieces_utilisees"
   - "garanties_constructeur"
+  - "catalogue_pieces"
+  - "stock_magasins"
+  - "stock_vehicules"
 
 operation_categories:
   depannage:
@@ -202,7 +205,7 @@ report_modes:
     source_values: ["app"]
   paper:
     label: "Bon papier"
-    description: "Lyon handwritten paper job slip, re-typed weeks later into Excel/EBP."
+    description: "Handwritten paper job slip. Lyon: still used, re-typed into EBP, typically 8 days later. Paris: until 2025-05-30."
     source_values: ["papier"]
 
 fault_codes:
@@ -358,3 +361,93 @@ invoice_catalog:
     paid_on_time: {label: "Payée à échéance"}
     paid_late: {label: "Payée en retard"}
     unpaid: {label: "Non réglée"}
+
+# ---------------------------------------------------------------------------
+# v1.1 (2026-12-19): fused CRM and company memory
+# status: live   = already in the app's graph
+#         tested = computed on the raw files with the result shown, still to load
+#         design = agreed model, no data yet
+# Anything above this line without a status is live.
+# ---------------------------------------------------------------------------
+
+operation_identity:
+  key: "operation_id"
+  formats: {Gennevilliers: "INT-IDF-{year}-{seq}", Vénissieux: "LY{yy}-{seq}"}
+  client_key: "master_id"            # see fused_crm in 02; keep client_ref as the old code
+
+operation_links:
+  - {rel: "OPERATION_BILLED_BY", to: "Invoice", via: "invoice.operation_id", status: "live"}
+  - {rel: "OPERATION_PRODUCES_QUOTE", to: "Quote", via: "quote.linked_operation_id", status: "live"}
+  - {rel: "OPERATION_HAS_WARRANTY", to: "Warranty", via: "warranty.operation_id", status: "live"}
+  - rel: "OPERATION_ABOUT_EQUIPMENT"
+    to: "Equipment"
+    via: "Paris: equipement_id. Lyon: client + machine description in words"
+    status: "tested"
+    table: "operation_equipment_link"
+    result: {lyon_before: "6964 of 12942", lyon_after: "12432 of 12942", ambiguous_to_ask: 340}
+    rule: "Link only when exactly one of the client's machines fits. Otherwise ask, never guess."
+  - rel: "OPERATION_USES_PART"
+    to: "Part"
+    via: "pieces_utilisees.intervention_id, ref_piece"
+    status: "tested"
+    result: {lines: 9128}
+  - rel: "OPERATION_RETURNS_TO"
+    to: "Operation"
+    via: "interventions_idf.intervention_origine"
+    status: "tested"
+    result: {paris_return_visits_with_origin: "5541 of 8479"}
+    gap: "Lyon does not record the first visit."
+  - rel: "QUOTE_WON_AS_INVOICE"
+    from: "Quote"
+    to: "Invoice"
+    via: "client + amount, no shared number exists"
+    status: "tested"
+    table: "quote_invoice_link"
+    result: {linked: "1235 of 1292 won quotes, contracts excluded", not_invoiced_yet: 57, not_invoiced_eur_ht: 610284}
+
+# Both lifecycles run through the workflow_stages above.
+lifecycles:
+  period: "2024-12-01 to 2026-11-30"
+  repair:
+    - {stage: "intake", step: "Breakdown reported", count: 33046}
+    - {stage: "triage", step: "Priority P1 to P3"}
+    - {stage: "dispatch", step: "Technician and time slot"}
+    - {stage: "execution", step: "Visit done", count: 31589, outcomes: {resolved: 21696, part_to_order: 7779, unresolved: 2387, quote_required: 545}}
+    - {stage: "parts", step: "Part ordered, return visit, warranty claim"}
+    - {stage: "billing", step: "Invoiced, or covered by the contract"}
+    - {stage: "collection", step: "Payment, or one of the 4 debtor groups"}
+  sales:
+    - {stage: "intake", step: "Quote asked", count: 4864}
+    - {stage: "intake", step: "Quote sent", count: 4830}
+    - {stage: "execution", step: "Won", count: 1603, outcomes: {lost: 1170, no_response: 1979}}
+    - {stage: "billing", step: "Invoice, or maintenance contract"}
+    - {stage: "collection", step: "Payment, then yearly renewal"}
+  meeting_points:
+    - "result = quote_required opens a sale"
+    - "A won sale adds a machine or a contract that repairs depend on"
+
+billing_rules:
+  - {id: "SIX_WEEK_CUTOFF", rule: "A report not invoiced six weeks after the visit is never invoiced.", action: "Alert before week 6. After it, ask management for a decision.", source: "conditions_contrats_2026.md"}
+  - {id: "TRAVEL_INCLUDED", rule: "Breakdown travel is included in Essentiel, Confort and Premium.", action: "Never bill it to a contract client.", source: "conditions_contrats_2026.md"}
+  - {id: "LEAK_CHECK_INCLUDED", rule: "The regulatory leak check is included in all three plans.", action: "Without a contract: EUR 145 Paris, EUR 135 Lyon, excl. VAT.", source: "conditions_contrats_2026.md, grille_tarifaire_2026.md"}
+
+leak_check_rules:
+  source: "EU Regulation 2024/573, Article 5; memo_fluides_frigorigenes_2026.md"
+  legal_duty_on: "client (operator of the machine)"
+  intervals:
+    - {min_t_co2_eq: 5, every_months: 12}
+    - {min_t_co2_eq: 50, every_months: 6}
+    - {min_t_co2_eq: 500, every_months: 3}
+  exceptions:
+    - "A leak detection system doubles the interval."
+    - "Hermetically sealed and labelled equipment under 10 t CO2 eq is exempt."
+  data_gap: "2794 machines have no known gas charge, 1854 of them in Lyon."
+  reminder:
+    trigger: "Next check due, calculated from the last check and the interval"
+    message_order: ["compulsory check reminder", "refurbishment offer when the machine is 10+ years old with 2+ breakdowns in 24 months"]
+    blocked_by: "An open quote or unpaid bill blocks the sales offer only, never the compulsory reminder."
+    approval: "A named person approves every message. Nothing is sent automatically."
+
+warranty_rules:
+  source: "garanties_fabricants.md"
+  months_by_manufacturer: {Polarys: 24, Glacéo: 24, Vulcane: 24, Frigonord: 12, Thermaline: 12, Inoxa: 12, Kalda: 12}

@@ -12,9 +12,12 @@ from src.app.nocode_workflows import build_nocode_workflow_app
 from src.app.ui import UI_CSS, UI_HEAD, UI_THEME, build_gradio_app
 from src.contracts import MemoryCorrection, OrchestratorEvent
 from src.crm.adapter import build_crm_adapter
+from src.evals.okr_and_eval_harness import build_eval_and_okr_scorecard
 from src.gateway.vertex import VertexAIGateway
 from src.memory.prompt_cache_vector import TransitoryPromptCacheStore
+from src.memory.role_vector_memory import RoleScopedUnifiedMemory
 from src.memory.semantic import SemanticMemoryStore
+from src.observability.telemetry import AgentTraceEvent, ObservabilityLedger
 from src.ontology.build_ontology_db import build_ontology_database
 from src.ontology.langchain_tools import build_ontology_langchain_tools, export_tool_descriptions_json
 from src.ontology.orm import BrevaneOntologyORM
@@ -46,6 +49,8 @@ TOOL_CATALOG = export_tool_descriptions_json(
     ONTOLOGY_TOOLS, ORM.db_path.parent / "tool_descriptions.json"
 )
 PROMPT_CACHE = TransitoryPromptCacheStore(VERTEX)
+ROLE_MEMORY = RoleScopedUnifiedMemory(VERTEX, ORM)
+OBSERVABILITY = ObservabilityLedger()
 PERSONA_GRAPH = PersonaWorkflowGraph(ORM, PROMPT_CACHE, VERTEX, PERSISTENCE)
 CEO_RAG = CEORagService(ORM, PROMPT_CACHE, VERTEX)
 
@@ -219,6 +224,22 @@ def ceo_chat(payload: dict[str, str]) -> dict[str, Any]:
     return {"question": q, "answer_markdown": ans, "citations": cites}
 
 
+@app.get("/observability/metrics")
+def observability_metrics() -> dict[str, Any]:
+    return OBSERVABILITY.summary()
+
+
+@app.get("/memory/role-stats")
+def memory_role_stats() -> dict[str, Any]:
+    return ROLE_MEMORY.stats()
+
+
+@app.get("/evals/scorecard")
+def evals_scorecard() -> dict[str, Any]:
+    out = ORM.db_path.parent.parent / "evals" / "05_eval_and_roi_scorecard.json"
+    return build_eval_and_okr_scorecard(ORM, ROLE_MEMORY, save_path=out).model_dump()
+
+
 @app.get("/prompts")
 def list_prompt_templates() -> list[dict[str, Any]]:
     return [
@@ -235,7 +256,21 @@ def list_prompt_templates() -> list[dict[str, Any]]:
 @app.post("/persona/run")
 def run_persona_workflow(payload: dict[str, Any]) -> dict[str, Any]:
     req_id = payload.get("request_id") or f"BG-{str(uuid.uuid4())[:6].upper()}"
-    return PERSONA_GRAPH.run_persona({**payload, "request_id": req_id})
+    res = PERSONA_GRAPH.run_persona({**payload, "request_id": req_id})
+    st = res.get("state", {})
+    OBSERVABILITY.record(
+        AgentTraceEvent(
+            request_id=req_id,
+            role=str(st.get("role", payload.get("role", "unknown"))),
+            workflow="persona_8step_langgraph",
+            latency_ms=float(st.get("latency_ms", 0.0)),
+            cost_eur=float(st.get("estimated_cost_eur", 0.0)),
+            citations_count=len(st.get("draft", {}).get("citations", [])),
+            guardrails_triggered=list(st.get("checks", [])),
+            hitl_status=str(res.get("status", "COMPLETED")),
+        )
+    )
+    return res
 
 
 @app.post("/persona/decide/{thread_id}")

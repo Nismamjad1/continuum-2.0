@@ -8,6 +8,8 @@ from typing import Any
 import duckdb
 import yaml
 
+from src.ontology.parts_brief import build_parts_brief_tables
+
 
 def _resolve_repo_paths() -> tuple[Path, Path]:
     here = Path(__file__).resolve()
@@ -372,7 +374,10 @@ def build_ontology_database(
             TRY_CAST(SUBSTR(CAST(date_demande AS VARCHAR), 1, 10) AS DATE) AS request_date,
             CAST(trajet_min AS DOUBLE) AS travel_min,
             CAST(duree_sur_site_min AS DOUBLE) AS on_site_min,
-            'interventions_idf:' || intervention_id AS source_ref
+            'interventions_idf:' || intervention_id AS source_ref,
+            symptome_client AS symptom_text,
+            compte_rendu AS report_text,
+            CAST(NULL AS VARCHAR) AS machine_text
         FROM read_parquet('{pq("interventions_idf")}')
         UNION ALL
         SELECT
@@ -410,7 +415,10 @@ def build_ontology_database(
             TRY_STRPTIME(SUBSTR(CAST("Date demande" AS VARCHAR), 1, 10), '%d/%m/%Y')::DATE AS request_date,
             CAST(NULL AS DOUBLE) AS travel_min,
             CAST(NULL AS DOUBLE) AS on_site_min,
-            'interventions_lyon:' || "N° bon" AS source_ref
+            'interventions_lyon:' || "N° bon" AS source_ref,
+            "Panne signalée" AS symptom_text,
+            Observations AS report_text,
+            "Matériel" AS machine_text
         FROM read_parquet('{pq("interventions_lyon")}')
         UNION ALL
         SELECT
@@ -430,7 +438,10 @@ def build_ontology_database(
             TRY_CAST(date_prevue AS DATE) AS request_date,
             CAST(NULL AS DOUBLE) AS travel_min,
             CAST(NULL AS DOUBLE) AS on_site_min,
-            'interventions_planifiees:' || planif_id AS source_ref
+            'interventions_planifiees:' || planif_id AS source_ref,
+            CAST(NULL AS VARCHAR) AS symptom_text,
+            notes_dispatch AS report_text,
+            CAST(NULL AS VARCHAR) AS machine_text
         FROM read_parquet('{pq("interventions_planifiees")}')
         """
     )
@@ -1056,6 +1067,10 @@ def build_ontology_database(
         """
     )
 
+    # 6. Parts-to-take statistics for the technician job brief (complaint + machine + brand -> part)
+    kit_doc = s_dir.parent.parent / "raw" / "context-en" / "documents" / "kit_vehicule_2019.md"
+    build_parts_brief_tables(con, kit_doc if kit_doc.exists() else None)
+
     counts: dict[str, int] = {}
     for tbl in [
         "ontology_definitions",
@@ -1075,6 +1090,8 @@ def build_ontology_database(
         "node_part",
         "node_warranty",
         "graph_edge",
+        "part_stat_family",
+        "part_stat_variant",
     ]:
         counts[tbl] = int(con.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0])
 

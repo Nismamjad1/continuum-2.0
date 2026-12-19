@@ -18,6 +18,7 @@ from src.memory.semantic import SemanticMemoryStore
 from src.ontology.build_ontology_db import build_ontology_database
 from src.ontology.langchain_tools import build_ontology_langchain_tools, export_tool_descriptions_json
 from src.ontology.orm import BrevaneOntologyORM
+from src.app.brief import build_brief_router  # noqa: I001
 from src.orchestrator.graph import BrevaneOrchestrator
 from src.orchestrator.persona_graph import PERSONA_META, PersonaWorkflowGraph
 from src.persistence.store import build_persistence_store
@@ -243,6 +244,9 @@ def redirect_workflow_singular() -> RedirectResponse:
 def redirect_workflows_noslash() -> RedirectResponse:
     return RedirectResponse(url="/workflows/?ui=canvas&__theme=light")
 
+
+# Technician job brief (parts to take): plain routes, registered before the Gradio mounts
+app.include_router(build_brief_router(ORM))
 
 # Mount Gradio No-Code Multi-Role Workflow Canvas at /workflows and Operator Desk at /
 nocode_wf = build_nocode_workflow_app(ORM, PROMPT_CACHE, VERTEX)

@@ -1,0 +1,1783 @@
+devis_id,master,objet,montant_devis,facture,nature,montant_facture,date_facture
+DLY-240001,BRV-00305,Réparation lourde,1018.5,LY-F2025-04644,reparation,1018.5,2025-01-08
+DLY-240004,BRV-00942,Remplacement équipement,7086.27,LY-F2025-04645,vente_materiel,7086.27,2025-03-01
+DLY-240005,BRV-00799,Remplacement équipement,11130.62,LY-F2025-04646,acompte,3339.19,2025-01-05
+DLY-240005,BRV-00799,Remplacement équipement,11130.62,LY-F2025-04647,installation,7791.43,2025-02-03
+DLY-240007,BRV-00082,Réparation lourde,1646.42,LY-F2025-04648,reparation,1646.42,2025-02-02
+DLY-240015,BRV-00579,Remplacement équipement,2037.19,LY-F2025-04649,vente_materiel,2037.19,2025-02-04
+DLY-240016,BRV-00288,Extension / ajout matériel,21129.78,LY-F2025-04650,acompte,6338.93,2025-01-25
+DLY-240016,BRV-00288,Extension / ajout matériel,21129.78,LY-F2025-04651,installation,14790.85,2025-03-19
+DLY-240022,BRV-00249,Extension / ajout matériel,5421.85,LY-F2025-04652,vente_materiel,5421.85,2025-02-08
+DLY-240027,BRV-00392,Extension / ajout matériel,17051.28,LY-F2024-00114,acompte,5115.38,2024-12-31
+DLY-240027,BRV-00392,Extension / ajout matériel,17051.28,LY-F2025-04653,installation,11935.9,2025-01-25
+DLY-240030,BRV-00968,Remplacement équipement,9094.42,LY-F2025-04654,vente_materiel,9094.42,2025-01-26
+DLY-240032,BRV-00433,Réparation lourde,769.86,LY-F2025-04655,reparation,769.86,2025-01-14
+DLY-240034,BRV-01062,Installation chambre froide / cuisine complète,66318.16,LY-F2025-04656,acompte,19895.45,2025-01-29
+DLY-240034,BRV-01062,Installation chambre froide / cuisine complète,66318.16,LY-F2025-04657,installation,46422.71,2025-02-24
+DLY-240036,BRV-00743,Installation chambre froide / cuisine complète,25854.39,LY-F2025-04658,acompte,7756.32,2025-01-14
+DLY-240036,BRV-00743,Installation chambre froide / cuisine complète,25854.39,LY-F2025-04659,installation,18098.07,2025-03-16
+DLY-240041,BRV-00626,Remplacement vitrine réfrigérée,13011.39,LY-F2025-04660,acompte,3903.42,2025-02-16
+DLY-240041,BRV-00626,Remplacement vitrine réfrigérée,13011.39,LY-F2025-04661,installation,9107.97,2025-03-07
+DLY-240042,BRV-00740,Remplacement armoire réfrigérée,5904.14,LY-F2025-04662,vente_materiel,5904.14,2025-03-06
+DLY-240043,BRV-00696,Réparation lourde,1028.6,LY-F2025-04663,reparation,1028.6,2025-01-18
+DLY-240044,BRV-00873,Réparation lourde,1435.42,LY-F2025-04664,reparation,1435.42,2025-02-19
+DLY-240049,BRV-00309,Remplacement équipement,6088.97,LY-F2025-04665,vente_materiel,6088.97,2025-03-20
+DLY-240050,BRV-00559,Remplacement équipement,12177.24,LY-F2025-04666,acompte,3653.17,2025-01-21
+DLY-240050,BRV-00559,Remplacement équipement,12177.24,LY-F2025-04667,installation,8524.07,2025-02-24
+DLY-250004,BRV-01086,Remplacement équipement,15240.43,LY-F2025-04668,acompte,4572.13,2025-01-20
+DLY-250004,BRV-01086,Remplacement équipement,15240.43,LY-F2025-04669,installation,10668.3,2025-02-21
+DLY-250009,BRV-00157,Installation chambre froide / cuisine complète,34349.92,LY-F2025-04670,acompte,10304.98,2025-01-21
+DLY-250009,BRV-00157,Installation chambre froide / cuisine complète,34349.92,LY-F2025-04671,installation,24044.94,2025-02-10
+DLY-250010,BRV-01222,Remplacement saladette / table réfrigérée,12892.21,LY-F2025-04672,acompte,3867.66,2025-02-21
+DLY-250010,BRV-01222,Remplacement saladette / table réfrigérée,12892.21,LY-F2025-04673,installation,9024.55,2025-04-05
+DLY-250012,BRV-00376,Réparation lourde,2330.1,LY-F2025-04674,reparation,2330.1,2025-02-23
+DLY-250015,BRV-01151,Extension / ajout matériel,14734.72,LY-F2025-04675,acompte,4420.42,2025-02-12
+DLY-250015,BRV-01151,Extension / ajout matériel,14734.72,LY-F2025-04676,installation,10314.3,2025-04-05
+DLY-250017,BRV-00114,Remplacement chambre froide négative,3267.37,LY-F2025-04677,vente_materiel,3267.37,2025-03-09
+DLY-250019,BRV-01059,Remplacement équipement,9909.88,LY-F2025-04678,vente_materiel,9909.88,2025-03-13
+DLY-250020,BRV-00503,Extension / ajout matériel,6265.54,LY-F2025-04679,vente_materiel,6265.54,2025-02-16
+DLY-250021,BRV-00828,Remplacement équipement,12053.2,LY-F2025-04680,acompte,3615.96,2025-01-29
+DLY-250021,BRV-00828,Remplacement équipement,12053.2,LY-F2025-04681,installation,8437.24,2025-02-19
+DLY-250022,BRV-00268,Remplacement armoire réfrigérée,13867.26,LY-F2025-04682,acompte,4160.18,2025-02-24
+DLY-250022,BRV-00268,Remplacement armoire réfrigérée,13867.26,LY-F2025-04683,installation,9707.08,2025-04-09
+DLY-250024,BRV-00584,Extension / ajout matériel,12987.56,LY-F2025-04684,acompte,3896.27,2025-01-25
+DLY-250024,BRV-00584,Extension / ajout matériel,12987.56,LY-F2025-04685,installation,9091.29,2025-03-05
+DLY-250025,BRV-00959,Extension / ajout matériel,15882.8,LY-F2025-04686,acompte,4764.84,2025-02-19
+DLY-250025,BRV-00959,Extension / ajout matériel,15882.8,LY-F2025-04687,installation,11117.96,2025-04-02
+DLY-250028,BRV-01097,Remplacement équipement,15844.97,LY-F2025-04688,acompte,4753.49,2025-02-11
+DLY-250028,BRV-01097,Remplacement équipement,15844.97,LY-F2025-04689,installation,11091.48,2025-03-13
+DLY-250031,BRV-00282,Remplacement vitrine réfrigérée,6294.91,LY-F2025-04690,vente_materiel,6294.91,2025-04-02
+DLY-250034,BRV-00462,Remplacement équipement,10392.94,LY-F2025-04691,acompte,3117.88,2025-01-27
+DLY-250034,BRV-00462,Remplacement équipement,10392.94,LY-F2025-04692,installation,7275.06,2025-03-06
+DLY-250035,BRV-01108,Remplacement équipement,12104.71,LY-F2025-04693,acompte,3631.41,2025-02-15
+DLY-250035,BRV-01108,Remplacement équipement,12104.71,LY-F2025-04694,installation,8473.3,2025-03-19
+DLY-250037,BRV-00979,Extension / ajout matériel,4125.78,LY-F2025-04695,vente_materiel,4125.78,2025-04-02
+DLY-250042,BRV-00446,Remplacement équipement,7961.26,LY-F2025-04696,vente_materiel,7961.26,2025-04-15
+DLY-250044,BRV-00373,Remplacement équipement,5239.21,LY-F2025-04697,vente_materiel,5239.21,2025-03-20
+DLY-250049,BRV-01160,Extension / ajout matériel,3047.75,LY-F2025-04698,vente_materiel,3047.75,2025-03-24
+DLY-250050,BRV-00452,Remplacement équipement,9139.23,LY-F2025-04699,vente_materiel,9139.23,2025-05-13
+DLY-250051,BRV-01039,Réparation lourde,1576.9,LY-F2025-04700,reparation,1576.9,2025-03-16
+DLY-250052,BRV-01123,Réparation lourde,2639.02,LY-F2025-04701,reparation,2639.02,2025-04-17
+DLY-250059,BRV-00618,Remplacement équipement,4331.39,LY-F2025-04702,vente_materiel,4331.39,2025-03-20
+DLY-250063,BRV-00138,Installation chambre froide / cuisine complète,51865.77,LY-F2025-04703,acompte,15559.73,2025-02-23
+DLY-250063,BRV-00138,Installation chambre froide / cuisine complète,51865.77,LY-F2025-04704,installation,36306.04,2025-04-04
+DLY-250066,BRV-00672,Réparation lourde,3400.53,LY-F2025-04705,reparation,3400.53,2025-04-06
+DLY-250067,BRV-00881,Extension / ajout matériel,11332.09,LY-F2025-04706,acompte,3399.63,2025-02-21
+DLY-250067,BRV-00881,Extension / ajout matériel,11332.09,LY-F2025-04707,installation,7932.46,2025-03-10
+DLY-250074,BRV-01093,Réparation lourde,3237.87,LY-F2025-04708,reparation,3237.87,2025-04-15
+DLY-250076,BRV-00685,Remplacement équipement,7900.27,LY-F2025-04709,vente_materiel,7900.27,2025-04-14
+DLY-250079,BRV-00192,Réparation lourde,934.28,LY-F2025-04710,reparation,934.28,2025-04-26
+DLY-250081,BRV-00698,Installation chambre froide / cuisine complète,27820.07,LY-F2025-04711,acompte,8346.02,2025-04-06
+DLY-250081,BRV-00698,Installation chambre froide / cuisine complète,27820.07,LY-F2025-04712,installation,19474.05,2025-04-18
+DLY-250090,BRV-00943,Installation chambre froide / cuisine complète,105465.73,LY-F2025-04713,acompte,31639.72,2025-04-02
+DLY-250090,BRV-00943,Installation chambre froide / cuisine complète,105465.73,LY-F2025-04714,installation,73826.01,2025-05-29
+DLY-250095,BRV-00088,Extension / ajout matériel,6907.23,LY-F2025-04715,vente_materiel,6907.23,2025-05-02
+DLY-250101,BRV-00712,Réparation lourde,2041.31,LY-F2025-04716,reparation,2041.31,2025-04-19
+DLY-250107,BRV-01114,Remplacement équipement,16526.43,LY-F2025-04717,acompte,4957.93,2025-03-16
+DLY-250107,BRV-01114,Remplacement équipement,16526.43,LY-F2025-04718,installation,11568.5,2025-04-08
+DLY-250110,BRV-00311,Remplacement équipement,9195.52,LY-F2025-04719,vente_materiel,9195.52,2025-05-13
+DLY-250112,BRV-00788,Remplacement vitrine réfrigérée,8762.7,LY-F2025-04720,vente_materiel,8762.7,2025-05-05
+DLY-250116,BRV-00458,Extension / ajout matériel,13505.0,LY-F2025-04721,acompte,4051.5,2025-04-28
+DLY-250116,BRV-00458,Extension / ajout matériel,13505.0,LY-F2025-04722,installation,9453.5,2025-05-15
+DLY-250121,BRV-00135,Réparation lourde,2230.4,LY-F2025-04723,reparation,2230.4,2025-05-13
+DLY-250124,BRV-01105,Extension / ajout matériel,16373.74,LY-F2025-04724,acompte,4912.12,2025-05-02
+DLY-250124,BRV-01105,Extension / ajout matériel,16373.74,LY-F2025-04725,installation,11461.62,2025-05-24
+DLY-250128,BRV-00008,Installation chambre froide / cuisine complète,45597.6,LY-F2025-04726,acompte,13679.28,2025-04-30
+DLY-250128,BRV-00008,Installation chambre froide / cuisine complète,45597.6,LY-F2025-04727,installation,31918.32,2025-05-31
+DLY-250132,BRV-00320,Réparation lourde,2281.55,LY-F2025-04728,reparation,2281.55,2025-05-09
+DLY-250133,BRV-01118,Remplacement équipement,10053.08,LY-F2025-04729,acompte,3015.92,2025-04-13
+DLY-250133,BRV-01118,Remplacement équipement,10053.08,LY-F2025-04730,installation,7037.16,2025-05-05
+DLY-250134,BRV-00924,Installation chambre froide / cuisine complète,58555.11,LY-F2025-04731,acompte,17566.53,2025-05-03
+DLY-250134,BRV-00924,Installation chambre froide / cuisine complète,58555.11,LY-F2025-04732,installation,40988.58,2025-06-29
+DLY-250135,BRV-00824,Remplacement armoire réfrigérée,2874.26,LY-F2025-04733,vente_materiel,2874.26,2025-06-08
+DLY-250138,BRV-01134,Réparation lourde,3399.93,LY-F2025-04734,reparation,3399.93,2025-05-10
+DLY-250139,BRV-01060,Remplacement équipement,11449.57,LY-F2025-04735,acompte,3434.87,2025-04-16
+DLY-250139,BRV-01060,Remplacement équipement,11449.57,LY-F2025-04736,installation,8014.7,2025-05-06
+DLY-250140,BRV-00590,Remplacement équipement,17137.87,LY-F2025-04737,acompte,5141.36,2025-05-17
+DLY-250140,BRV-00590,Remplacement équipement,17137.87,LY-F2025-04738,installation,11996.51,2025-06-04
+DLY-250144,BRV-01038,Remplacement équipement,18150.77,LY-F2025-04739,acompte,5445.23,2025-05-02
+DLY-250144,BRV-01038,Remplacement équipement,18150.77,LY-F2025-04740,installation,12705.54,2025-05-15
+DLY-250148,BRV-00798,Réparation lourde,2457.51,LY-F2025-04741,reparation,2457.51,2025-05-04
+DLY-250151,BRV-01072,Remplacement vitrine réfrigérée,6750.07,LY-F2025-04742,vente_materiel,6750.07,2025-06-24
+DLY-250158,BRV-00994,Remplacement équipement,18219.86,LY-F2025-04743,acompte,5465.96,2025-05-25
+DLY-250158,BRV-00994,Remplacement équipement,18219.86,LY-F2025-04744,installation,12753.9,2025-07-09
+DLY-250163,BRV-01145,Remplacement équipement,3450.24,LY-F2025-04745,vente_materiel,3450.24,2025-05-19
+DLY-250165,BRV-00693,Remplacement équipement,10523.97,LY-F2025-04746,acompte,3157.19,2025-05-05
+DLY-250165,BRV-00693,Remplacement équipement,10523.97,LY-F2025-04747,installation,7366.78,2025-06-27
+DLY-250168,BRV-00155,Remplacement vitrine réfrigérée,9032.23,LY-F2025-04748,vente_materiel,9032.23,2025-06-03
+DLY-250169,BRV-00637,Remplacement équipement,16715.11,LY-F2025-04749,acompte,5014.53,2025-06-08
+DLY-250169,BRV-00637,Remplacement équipement,16715.11,LY-F2025-04750,installation,11700.58,2025-07-12
+DLY-250172,BRV-00004,Extension / ajout matériel,21045.56,LY-F2025-04751,acompte,6313.67,2025-04-29
+DLY-250172,BRV-00004,Extension / ajout matériel,21045.56,LY-F2025-04752,installation,14731.89,2025-06-29
+DLY-250174,BRV-00322,Réparation lourde,3436.24,LY-F2025-04753,reparation,3436.24,2025-05-26
+DLY-250181,BRV-00201,Extension / ajout matériel,11942.53,LY-F2025-04754,acompte,3582.76,2025-06-01
+DLY-250181,BRV-00201,Extension / ajout matériel,11942.53,LY-F2025-04755,installation,8359.77,2025-07-31
+DLY-250186,BRV-00167,Réparation lourde,1491.04,LY-F2025-04756,reparation,1491.04,2025-05-28
+DLY-250189,BRV-00240,Remplacement équipement,2823.33,LY-F2025-04757,vente_materiel,2823.33,2025-07-09
+DLY-250194,BRV-00917,Installation chambre froide / cuisine complète,81295.17,LY-F2025-04758,acompte,24388.55,2025-06-06
+DLY-250194,BRV-00917,Installation chambre froide / cuisine complète,81295.17,LY-F2025-04759,installation,56906.62,2025-06-21
+DLY-250202,BRV-01084,Remplacement équipement,12349.59,LY-F2025-04760,acompte,3704.88,2025-05-20
+DLY-250202,BRV-01084,Remplacement équipement,12349.59,LY-F2025-04761,installation,8644.71,2025-06-27
+DLY-250203,BRV-00751,Installation chambre froide / cuisine complète,43790.69,LY-F2025-04762,acompte,13137.21,2025-06-03
+DLY-250203,BRV-00751,Installation chambre froide / cuisine complète,43790.69,LY-F2025-04763,installation,30653.48,2025-07-03
+DLY-250215,BRV-01058,Remplacement vitrine réfrigérée,11808.35,LY-F2025-04764,acompte,3542.51,2025-06-04
+DLY-250215,BRV-01058,Remplacement vitrine réfrigérée,11808.35,LY-F2025-04765,installation,8265.84,2025-08-04
+DLY-250216,BRV-00231,Remplacement armoire réfrigérée,3478.28,LY-F2025-04766,vente_materiel,3478.28,2025-06-27
+DLY-250221,BRV-01184,Extension / ajout matériel,20563.78,LY-F2025-04767,acompte,6169.13,2025-06-03
+DLY-250221,BRV-01184,Extension / ajout matériel,20563.78,LY-F2025-04768,installation,14394.65,2025-07-21
+DLY-250225,BRV-00519,Réparation lourde,1085.46,LY-F2025-04769,reparation,1085.46,2025-07-11
+DLY-250226,BRV-00410,Extension / ajout matériel,3920.13,LY-F2025-04770,vente_materiel,3920.13,2025-07-25
+DLY-250227,BRV-00347,Réparation lourde,2852.51,LY-F2025-04771,reparation,2852.51,2025-08-01
+DLY-250231,BRV-00246,Remplacement chambre froide négative,1955.02,LY-F2025-04772,vente_materiel,1955.02,2025-07-23
+DLY-250234,BRV-01011,Remplacement équipement,8137.05,LY-F2025-04773,vente_materiel,8137.05,2025-07-31
+DLY-250245,BRV-00202,Remplacement vitrine réfrigérée,5569.39,LY-F2025-04774,vente_materiel,5569.39,2025-08-16
+DLY-250247,BRV-00740,Remplacement armoire réfrigérée,13897.02,LY-F2025-04775,acompte,4169.11,2025-06-23
+DLY-250247,BRV-00740,Remplacement armoire réfrigérée,13897.02,LY-F2025-04776,installation,9727.91,2025-07-11
+DLY-250248,BRV-00615,Remplacement vitrine réfrigérée,8643.18,LY-F2025-04777,vente_materiel,8643.18,2025-07-18
+DLY-250250,BRV-00437,Remplacement cellule de refroidissement,6514.63,LY-F2025-04778,vente_materiel,6514.63,2025-08-16
+DLY-250251,BRV-01115,Réparation lourde,2783.9,LY-F2025-04779,reparation,2783.9,2025-08-16
+DLY-250253,BRV-00626,Extension / ajout matériel,4422.49,LY-F2025-04780,vente_materiel,4422.49,2025-08-05
+DLY-250258,BRV-00446,Remplacement équipement,13329.47,LY-F2025-04781,acompte,3998.84,2025-07-30
+DLY-250258,BRV-00446,Remplacement équipement,13329.47,LY-F2025-04782,installation,9330.63,2025-09-11
+DLY-250259,BRV-01055,Remplacement équipement,13935.37,LY-F2025-04783,acompte,4180.61,2025-07-09
+DLY-250259,BRV-01055,Remplacement équipement,13935.37,LY-F2025-04784,installation,9754.76,2025-08-07
+DLY-250261,BRV-01144,Remplacement équipement,5358.51,LY-F2025-04785,vente_materiel,5358.51,2025-09-10
+DLY-250262,BRV-00328,Remplacement vitrine réfrigérée,7758.16,LY-F2025-04786,vente_materiel,7758.16,2025-10-06
+DLY-250263,BRV-00310,Remplacement chambre froide positive,11748.1,LY-F2025-04787,acompte,3524.43,2025-08-03
+DLY-250263,BRV-00310,Remplacement chambre froide positive,11748.1,LY-F2025-04788,installation,8223.67,2025-08-16
+DLY-250266,BRV-01141,Réparation lourde,789.14,LY-F2025-04789,reparation,789.14,2025-07-28
+DLY-250272,BRV-01028,Réparation lourde,627.4,LY-F2025-04790,reparation,627.4,2025-08-05
+DLY-250273,BRV-00564,Remplacement équipement,8960.54,LY-F2025-04791,vente_materiel,8960.54,2025-08-14
+DLY-250276,BRV-00046,Installation chambre froide / cuisine complète,44149.13,LY-F2025-04792,acompte,13244.74,2025-07-14
+DLY-250276,BRV-00046,Installation chambre froide / cuisine complète,44149.13,LY-F2025-04793,installation,30904.39,2025-08-04
+DLY-250282,BRV-00598,Remplacement saladette / table réfrigérée,5783.32,LY-F2025-04794,vente_materiel,5783.32,2025-08-05
+DLY-250286,BRV-01156,Remplacement équipement,6137.47,LY-F2025-04795,vente_materiel,6137.47,2025-10-10
+DLY-250287,BRV-00568,Extension / ajout matériel,6656.11,LY-F2025-04796,vente_materiel,6656.11,2025-09-08
+DLY-250299,BRV-01034,Installation chambre froide / cuisine complète,22078.56,LY-F2025-04797,acompte,6623.57,2025-08-12
+DLY-250299,BRV-01034,Installation chambre froide / cuisine complète,22078.56,LY-F2025-04798,installation,15454.99,2025-09-12
+DLY-250306,BRV-00552,Remplacement armoire réfrigérée,12456.73,LY-F2025-04799,acompte,3737.02,2025-08-17
+DLY-250306,BRV-00552,Remplacement armoire réfrigérée,12456.73,LY-F2025-04800,installation,8719.71,2025-10-10
+DLY-250310,BRV-00386,Remplacement équipement,3186.47,LY-F2025-04801,vente_materiel,3186.47,2025-10-09
+DLY-250311,BRV-00392,Installation chambre froide / cuisine complète,19704.1,LY-F2025-04802,acompte,5911.23,2025-08-19
+DLY-250311,BRV-00392,Installation chambre froide / cuisine complète,19704.1,LY-F2025-04803,installation,13792.87,2025-10-04
+DLY-250313,BRV-00263,Remplacement vitrine réfrigérée,3804.73,LY-F2025-04804,vente_materiel,3804.73,2025-09-10
+DLY-250314,BRV-01142,Remplacement équipement,13325.24,LY-F2025-04805,acompte,3997.57,2025-08-26
+DLY-250314,BRV-01142,Remplacement équipement,13325.24,LY-F2025-04806,installation,9327.67,2025-10-19
+DLY-250319,BRV-00376,Réparation lourde,1254.83,LY-F2025-04807,reparation,1254.83,2025-09-13
+DLY-250321,BRV-00985,Installation chambre froide / cuisine complète,104095.02,LY-F2025-04808,acompte,31228.51,2025-08-27
+DLY-250321,BRV-00985,Installation chambre froide / cuisine complète,104095.02,LY-F2025-04809,installation,72866.51,2025-09-24
+DLY-250322,BRV-00791,Réparation lourde,1695.21,LY-F2025-04810,reparation,1695.21,2025-11-04
+DLY-250326,BRV-00212,Remplacement équipement,3328.66,LY-F2025-04811,vente_materiel,3328.66,2025-11-12
+DLY-250332,BRV-01182,Remplacement armoire réfrigérée,13472.08,LY-F2025-04812,acompte,4041.62,2025-08-20
+DLY-250332,BRV-01182,Remplacement armoire réfrigérée,13472.08,LY-F2025-04813,installation,9430.46,2025-09-12
+DLY-250337,BRV-00518,Remplacement équipement,4330.13,LY-F2025-04814,vente_materiel,4330.13,2025-11-02
+DLY-250340,BRV-00050,Réparation lourde,1747.17,LY-F2025-04815,reparation,1747.17,2025-09-22
+DLY-250344,BRV-01151,Remplacement équipement,16415.6,LY-F2025-04816,acompte,4924.68,2025-08-23
+DLY-250344,BRV-01151,Remplacement équipement,16415.6,LY-F2025-04817,installation,11490.92,2025-10-16
+DLY-250345,BRV-00405,Réparation lourde,1017.48,LY-F2025-04818,reparation,1017.48,2025-09-26
+DLY-250351,BRV-00928,Extension / ajout matériel,9505.21,LY-F2025-04819,vente_materiel,9505.21,2025-10-30
+DLY-250352,BRV-01049,Remplacement équipement,11070.55,LY-F2025-04820,acompte,3321.16,2025-09-12
+DLY-250352,BRV-01049,Remplacement équipement,11070.55,LY-F2025-04821,installation,7749.38,2025-11-04
+DLY-250354,BRV-00349,Remplacement équipement,4905.16,LY-F2025-04822,vente_materiel,4905.16,2025-10-29
+DLY-250369,BRV-00841,Réparation lourde,3097.29,LY-F2025-04823,reparation,3097.29,2025-09-17
+DLY-250371,BRV-00198,Remplacement équipement,17790.04,LY-F2025-04824,acompte,5337.01,2025-09-16
+DLY-250371,BRV-00198,Remplacement équipement,17790.04,LY-F2025-04825,installation,12453.03,2025-11-13
+DLY-250375,BRV-00558,Remplacement équipement,7758.77,LY-F2025-04826,vente_materiel,7758.77,2025-10-29
+DLY-250377,BRV-00768,Extension / ajout matériel,7494.03,LY-F2025-04827,vente_materiel,7494.03,2025-10-25
+DLY-250378,BRV-00659,Remplacement équipement,2210.56,LY-F2025-04828,vente_materiel,2210.56,2025-10-29
+DLY-250380,BRV-00046,Remplacement saladette / table réfrigérée,11356.55,LY-F2025-04829,acompte,3406.96,2025-09-25
+DLY-250380,BRV-00046,Remplacement saladette / table réfrigérée,11356.55,LY-F2025-04830,installation,7949.58,2025-11-03
+DLY-250381,BRV-00551,Remplacement saladette / table réfrigérée,8608.13,LY-F2025-04831,vente_materiel,8608.13,2025-10-18
+DLY-250383,BRV-01080,Réparation lourde,707.11,LY-F2025-04832,reparation,707.11,2025-10-05
+DLY-250387,BRV-00305,Réparation lourde,1468.55,LY-F2025-04833,reparation,1468.55,2025-10-19
+DLY-250390,BRV-00217,Remplacement armoire réfrigérée,8206.47,LY-F2025-04834,vente_materiel,8206.47,2025-10-18
+DLY-250391,BRV-00421,Réparation lourde,1508.15,LY-F2025-04835,reparation,1508.15,2025-09-18
+DLY-250397,BRV-00683,Remplacement équipement,13816.21,LY-F2025-04836,acompte,4144.86,2025-09-25
+DLY-250397,BRV-00683,Remplacement équipement,13816.21,LY-F2025-04837,installation,9671.35,2025-11-09
+DLY-250407,BRV-00893,Remplacement équipement,7537.12,LY-F2025-04838,vente_materiel,7537.12,2025-11-17
+DLY-250416,BRV-00896,Remplacement équipement,4533.89,LY-F2025-04839,vente_materiel,4533.89,2025-10-11
+DLY-250417,BRV-00610,Remplacement équipement,9373.06,LY-F2025-04840,vente_materiel,9373.06,2025-10-14
+DLY-250419,BRV-00859,Remplacement équipement,4038.83,LY-F2025-04841,vente_materiel,4038.83,2025-10-28
+DLY-250425,BRV-00741,Réparation lourde,3341.41,LY-F2025-04842,reparation,3341.41,2025-10-26
+DLY-250428,BRV-00178,Remplacement équipement,7929.64,LY-F2025-04843,vente_materiel,7929.64,2025-11-26
+DLY-250432,BRV-00094,Remplacement équipement,18614.25,LY-F2025-04844,acompte,5584.27,2025-10-23
+DLY-250432,BRV-00094,Remplacement équipement,18614.25,LY-F2025-04845,installation,13029.97,2025-11-14
+DLY-250433,BRV-00835,Remplacement armoire réfrigérée,7649.86,LY-F2025-04846,vente_materiel,7649.86,2025-12-04
+DLY-250435,BRV-00042,Installation chambre froide / cuisine complète,70526.69,LY-F2025-04847,acompte,21158.01,2025-10-27
+DLY-250435,BRV-00042,Installation chambre froide / cuisine complète,70526.69,LY-F2025-04848,installation,49368.68,2025-12-15
+DLY-250436,BRV-00680,Remplacement vitrine réfrigérée,12441.53,LY-F2025-04849,acompte,3732.46,2025-10-19
+DLY-250436,BRV-00680,Remplacement vitrine réfrigérée,12441.53,LY-F2025-04850,installation,8709.07,2025-11-23
+DLY-250441,BRV-00360,Remplacement chambre froide négative,11087.13,LY-F2025-04851,acompte,3326.14,2025-10-16
+DLY-250441,BRV-00360,Remplacement chambre froide négative,11087.13,LY-F2025-04852,installation,7760.99,2025-11-07
+DLY-250442,BRV-00853,Réparation lourde,1383.67,LY-F2025-04853,reparation,1383.67,2025-10-24
+DLY-250443,BRV-01023,Réparation lourde,1906.32,LY-F2025-04854,reparation,1906.32,2025-11-18
+DLY-250450,BRV-00534,Réparation lourde,2832.45,LY-F2025-04855,reparation,2832.45,2025-11-14
+DLY-250452,BRV-00269,Remplacement équipement,5883.1,LY-F2025-04856,vente_materiel,5883.1,2025-12-27
+DLY-250453,BRV-00813,Extension / ajout matériel,21213.57,LY-F2025-04857,acompte,6364.07,2025-10-24
+DLY-250453,BRV-00813,Extension / ajout matériel,21213.57,LY-F2025-04858,installation,14849.5,2025-12-06
+DLY-250454,BRV-00415,Remplacement équipement,2639.13,LY-F2026-04485,vente_materiel,2639.13,2026-01-27
+DLY-250459,BRV-00395,Remplacement vitrine réfrigérée,3052.33,LY-F2026-04486,vente_materiel,3052.33,2026-01-14
+DLY-250462,BRV-00276,Réparation lourde,1970.43,LY-F2025-04859,reparation,1970.43,2025-12-03
+DLY-250465,BRV-00543,Remplacement équipement,10066.39,LY-F2025-04860,acompte,3019.92,2025-10-19
+DLY-250465,BRV-00543,Remplacement équipement,10066.39,LY-F2025-04861,installation,7046.47,2025-11-13
+DLY-250472,BRV-00206,Réparation lourde,2699.7,LY-F2025-04862,reparation,2699.7,2025-11-12
+DLY-250474,BRV-00460,Remplacement équipement,14228.42,LY-F2025-04863,acompte,4268.53,2025-11-01
+DLY-250474,BRV-00460,Remplacement équipement,14228.42,LY-F2025-04864,installation,9959.89,2025-12-25
+DLY-250477,BRV-00682,Extension / ajout matériel,6675.34,LY-F2025-04865,vente_materiel,6675.34,2025-12-31
+DLY-250483,BRV-00372,Remplacement équipement,14740.33,LY-F2025-04866,acompte,4422.1,2025-11-11
+DLY-250483,BRV-00372,Remplacement équipement,14740.33,LY-F2025-04867,installation,10318.23,2025-11-28
+DLY-250485,BRV-00811,Remplacement équipement,12306.27,LY-F2025-04868,acompte,3691.88,2025-12-04
+DLY-250485,BRV-00811,Remplacement équipement,12306.27,LY-F2026-04487,installation,8614.39,2026-01-23
+DLY-250486,BRV-00414,Remplacement équipement,12586.18,LY-F2025-04869,acompte,3775.85,2025-11-23
+DLY-250486,BRV-00414,Remplacement équipement,12586.18,LY-F2025-04870,installation,8810.33,2025-12-18
+DLY-250489,BRV-00205,Extension / ajout matériel,19453.47,LY-F2025-04871,acompte,5836.04,2025-11-13
+DLY-250489,BRV-00205,Extension / ajout matériel,19453.47,LY-F2025-04872,installation,13617.43,2025-12-05
+DLY-250490,BRV-00185,Extension / ajout matériel,2647.86,LY-F2026-04488,vente_materiel,2647.86,2026-01-22
+DLY-250491,BRV-00791,Réparation lourde,1700.23,LY-F2025-04873,reparation,1700.23,2025-12-12
+DLY-250494,BRV-00423,Installation chambre froide / cuisine complète,72781.26,LY-F2025-04874,acompte,21834.38,2025-12-12
+DLY-250494,BRV-00423,Installation chambre froide / cuisine complète,72781.26,LY-F2026-04489,installation,50946.88,2026-02-03
+DLY-250496,BRV-00143,Extension / ajout matériel,5182.94,LY-F2026-04490,vente_materiel,5182.94,2026-01-24
+DLY-250498,BRV-00023,Remplacement équipement,10627.5,LY-F2026-04491,acompte,3188.25,2026-02-14
+DLY-250498,BRV-00023,Remplacement équipement,10627.5,LY-F2026-04492,installation,7439.25,2026-04-15
+DLY-250500,BRV-00748,Réparation lourde,1456.04,LY-F2025-04875,reparation,1456.04,2025-12-02
+DLY-250503,BRV-00024,Remplacement équipement,6532.18,LY-F2026-04493,vente_materiel,6532.18,2026-01-07
+DLY-250505,BRV-00112,Extension / ajout matériel,11259.66,LY-F2025-04876,acompte,3377.9,2025-11-13
+DLY-250505,BRV-00112,Extension / ajout matériel,11259.66,LY-F2025-04877,installation,7881.76,2025-12-31
+DLY-250507,BRV-00019,Extension / ajout matériel,20492.05,LY-F2025-04878,acompte,6147.61,2025-11-17
+DLY-250507,BRV-00019,Extension / ajout matériel,20492.05,LY-F2025-04879,installation,14344.43,2025-12-24
+DLY-250511,BRV-01163,Remplacement équipement,5692.21,LY-F2026-04494,vente_materiel,5692.21,2026-01-16
+DLY-250518,BRV-00213,Réparation lourde,1331.49,LY-F2026-04495,reparation,1331.49,2026-01-11
+DLY-250521,BRV-01089,Remplacement équipement,10084.9,LY-F2025-04880,acompte,3025.47,2025-12-15
+DLY-250521,BRV-01089,Remplacement équipement,10084.9,LY-F2026-04496,installation,7059.43,2026-01-06
+DLY-250526,BRV-01169,Remplacement vitrine réfrigérée,11217.11,LY-F2026-04497,acompte,3365.13,2026-01-10
+DLY-250526,BRV-01169,Remplacement vitrine réfrigérée,11217.11,LY-F2026-04498,installation,7851.98,2026-03-02
+DLY-250529,BRV-00414,Remplacement équipement,2720.31,LY-F2026-04499,vente_materiel,2720.31,2026-02-13
+DLY-250531,BRV-00489,Remplacement groupe de condensation,6397.09,LY-F2026-04500,vente_materiel,6397.09,2026-03-05
+DLY-250533,BRV-00976,Remplacement équipement,12258.79,LY-F2025-04881,acompte,3677.64,2025-12-10
+DLY-250533,BRV-00976,Remplacement équipement,12258.79,LY-F2025-04882,installation,8581.15,2025-12-27
+DLY-250535,BRV-00491,Remplacement groupe de condensation,5005.04,LY-F2026-04501,vente_materiel,5005.04,2026-01-12
+DLY-250538,BRV-00420,Remplacement équipement,3968.64,LY-F2026-04502,vente_materiel,3968.64,2026-03-06
+DLY-250542,BRV-00153,Remplacement chambre froide positive,12910.55,LY-F2025-04883,acompte,3873.16,2025-12-25
+DLY-250542,BRV-00153,Remplacement chambre froide positive,12910.55,LY-F2026-04503,installation,9037.38,2026-02-09
+DLY-250544,BRV-00695,Remplacement groupe de condensation,11268.11,LY-F2025-04884,acompte,3380.43,2025-12-23
+DLY-250544,BRV-00695,Remplacement groupe de condensation,11268.11,LY-F2026-04504,installation,7887.68,2026-01-13
+DLY-250545,BRV-00027,Extension / ajout matériel,6392.1,LY-F2026-04505,vente_materiel,6392.1,2026-02-07
+DLY-250546,BRV-00023,Remplacement saladette / table réfrigérée,5338.84,LY-F2026-04506,vente_materiel,5338.84,2026-03-16
+DLY-250548,BRV-00230,Réparation lourde,2451.5,LY-F2026-04507,reparation,2451.5,2026-01-06
+DLY-250550,BRV-00132,Remplacement armoire réfrigérée,11310.86,LY-F2025-04885,acompte,3393.26,2025-12-20
+DLY-250550,BRV-00132,Remplacement armoire réfrigérée,11310.86,LY-F2026-04508,installation,7917.6,2026-01-31
+DLY-250552,BRV-00042,Installation chambre froide / cuisine complète,55352.37,LY-F2026-04509,acompte,16605.71,2026-01-07
+DLY-250552,BRV-00042,Installation chambre froide / cuisine complète,55352.37,LY-F2026-04510,installation,38746.66,2026-02-08
+DLY-250554,BRV-00011,Remplacement équipement,6223.18,LY-F2026-04511,vente_materiel,6223.18,2026-02-11
+DLY-250555,BRV-00411,Extension / ajout matériel,9278.15,LY-F2026-04512,vente_materiel,9278.15,2026-03-04
+DLY-250556,BRV-00105,Réparation lourde,1005.34,LY-F2026-04513,reparation,1005.34,2026-01-15
+DLY-250569,BRV-00068,Remplacement groupe de condensation,7530.68,LY-F2026-04514,vente_materiel,7530.68,2026-03-31
+DLY-250570,BRV-00289,Remplacement équipement,2596.55,LY-F2026-04515,vente_materiel,2596.55,2026-02-24
+DLY-250574,BRV-00505,Remplacement vitrine réfrigérée,9364.92,LY-F2026-04516,vente_materiel,9364.92,2026-03-25
+DLY-260005,BRV-00470,Remplacement armoire réfrigérée,10516.42,LY-F2026-04517,acompte,3154.93,2026-02-17
+DLY-260005,BRV-00470,Remplacement armoire réfrigérée,10516.42,LY-F2026-04518,installation,7361.49,2026-03-25
+DLY-260007,BRV-01012,Remplacement équipement,11678.35,LY-F2026-04519,acompte,3503.51,2026-01-30
+DLY-260007,BRV-01012,Remplacement équipement,11678.35,LY-F2026-04520,installation,8174.84,2026-02-14
+DLY-260011,BRV-00736,Installation chambre froide / cuisine complète,32540.24,LY-F2026-04521,acompte,9762.07,2026-02-01
+DLY-260011,BRV-00736,Installation chambre froide / cuisine complète,32540.24,LY-F2026-04522,installation,22778.17,2026-03-09
+DLY-260012,BRV-00195,Installation chambre froide / cuisine complète,51875.62,LY-F2026-04523,acompte,15562.69,2026-02-18
+DLY-260012,BRV-00195,Installation chambre froide / cuisine complète,51875.62,LY-F2026-04524,installation,36312.93,2026-04-13
+DLY-260024,BRV-00503,Remplacement équipement,5736.95,LY-F2026-04525,vente_materiel,5736.95,2026-03-03
+DLY-260026,BRV-00114,Remplacement chambre froide négative,1893.69,LY-F2026-04526,vente_materiel,1893.69,2026-04-12
+DLY-260029,BRV-00675,Remplacement équipement,12499.91,LY-F2026-04527,acompte,3749.97,2026-02-25
+DLY-260029,BRV-00675,Remplacement équipement,12499.91,LY-F2026-04528,installation,8749.94,2026-04-04
+DLY-260031,BRV-00963,Remplacement saladette / table réfrigérée,6359.57,LY-F2026-04529,vente_materiel,6359.57,2026-03-31
+DLY-260044,BRV-00657,Remplacement vitrine réfrigérée,9755.58,LY-F2026-04530,vente_materiel,9755.58,2026-04-07
+DLY-260045,BRV-01116,Réparation lourde,969.96,LY-F2026-04531,reparation,969.96,2026-03-21
+DLY-260047,BRV-00702,Remplacement équipement,9733.72,LY-F2026-04532,vente_materiel,9733.72,2026-04-24
+DLY-260048,BRV-01199,Installation chambre froide / cuisine complète,69495.28,LY-F2026-04533,acompte,20848.58,2026-03-07
+DLY-260048,BRV-01199,Installation chambre froide / cuisine complète,69495.28,LY-F2026-04534,installation,48646.7,2026-05-03
+DLY-260049,BRV-00480,Réparation lourde,1569.7,LY-F2026-04535,reparation,1569.7,2026-02-28
+DLY-260065,BRV-00330,Installation chambre froide / cuisine complète,53599.25,LY-F2026-04536,acompte,16079.77,2026-02-22
+DLY-260065,BRV-00330,Installation chambre froide / cuisine complète,53599.25,LY-F2026-04537,installation,37519.47,2026-03-30
+DLY-260072,BRV-00251,Remplacement équipement,4326.85,LY-F2026-04538,vente_materiel,4326.85,2026-05-18
+DLY-260073,BRV-00079,Réparation lourde,2453.24,LY-F2026-04539,reparation,2453.24,2026-05-07
+DLY-260075,BRV-00858,Installation chambre froide / cuisine complète,32382.18,LY-F2026-04540,acompte,9714.65,2026-03-15
+DLY-260075,BRV-00858,Installation chambre froide / cuisine complète,32382.18,LY-F2026-04541,installation,22667.53,2026-05-19
+DLY-260076,BRV-00159,Remplacement équipement,5565.06,LY-F2026-04542,vente_materiel,5565.06,2026-04-08
+DLY-260077,BRV-00278,Remplacement équipement,13412.7,LY-F2026-04543,acompte,4023.81,2026-03-16
+DLY-260077,BRV-00278,Remplacement équipement,13412.7,LY-F2026-04544,installation,9388.89,2026-04-12
+DLY-260081,BRV-00453,Installation chambre froide / cuisine complète,46027.9,LY-F2026-04545,acompte,13808.37,2026-03-07
+DLY-260081,BRV-00453,Installation chambre froide / cuisine complète,46027.9,LY-F2026-04546,installation,32219.53,2026-04-25
+DLY-260087,BRV-00975,Réparation lourde,2603.8,LY-F2026-04547,reparation,2603.8,2026-04-05
+DLY-260094,BRV-00170,Remplacement équipement,4474.76,LY-F2026-04548,vente_materiel,4474.76,2026-04-26
+DLY-260109,BRV-00747,Remplacement équipement,12756.95,LY-F2026-04549,acompte,3827.09,2026-04-06
+DLY-260109,BRV-00747,Remplacement équipement,12756.95,LY-F2026-04550,installation,8929.86,2026-05-18
+DLY-260111,BRV-01114,Remplacement équipement,17456.57,LY-F2026-04551,acompte,5236.97,2026-04-20
+DLY-260111,BRV-01114,Remplacement équipement,17456.57,LY-F2026-04552,installation,12219.6,2026-05-20
+DLY-260113,BRV-00463,Extension / ajout matériel,20661.22,LY-F2026-04553,acompte,6198.37,2026-03-29
+DLY-260113,BRV-00463,Extension / ajout matériel,20661.22,LY-F2026-04554,installation,14462.85,2026-05-02
+DLY-260114,BRV-00889,Installation chambre froide / cuisine complète,49300.38,LY-F2026-04555,acompte,14790.11,2026-04-20
+DLY-260114,BRV-00889,Installation chambre froide / cuisine complète,49300.38,LY-F2026-04556,installation,34510.27,2026-06-17
+DLY-260120,BRV-00582,Remplacement équipement,13289.48,LY-F2026-04557,acompte,3986.84,2026-04-30
+DLY-260120,BRV-00582,Remplacement équipement,13289.48,LY-F2026-04558,installation,9302.64,2026-06-18
+DLY-260122,BRV-01070,Réparation lourde,1847.53,LY-F2026-04559,reparation,1847.53,2026-05-04
+DLY-260124,BRV-01227,Extension / ajout matériel,16496.28,LY-F2026-04560,acompte,4948.88,2026-05-10
+DLY-260124,BRV-01227,Extension / ajout matériel,16496.28,LY-F2026-04561,installation,11547.4,2026-06-16
+DLY-260125,BRV-00141,Réparation lourde,1710.39,LY-F2026-04562,reparation,1710.39,2026-06-13
+DLY-260128,BRV-00149,Remplacement équipement,11527.92,LY-F2026-04563,acompte,3458.38,2026-04-10
+DLY-260128,BRV-00149,Remplacement équipement,11527.92,LY-F2026-04564,installation,8069.54,2026-06-05
+DLY-260131,BRV-00342,Remplacement équipement,12843.31,LY-F2026-04565,acompte,3852.99,2026-04-06
+DLY-260131,BRV-00342,Remplacement équipement,12843.31,LY-F2026-04566,installation,8990.32,2026-05-27
+DLY-260135,BRV-00012,Extension / ajout matériel,18629.13,LY-F2026-04567,acompte,5588.74,2026-05-08
+DLY-260135,BRV-00012,Extension / ajout matériel,18629.13,LY-F2026-04568,installation,13040.39,2026-06-23
+DLY-260142,BRV-00696,Extension / ajout matériel,12289.41,LY-F2026-04569,acompte,3686.82,2026-05-17
+DLY-260142,BRV-00696,Extension / ajout matériel,12289.41,LY-F2026-04570,installation,8602.59,2026-07-01
+DLY-260149,BRV-00442,Extension / ajout matériel,10952.44,LY-F2026-04571,acompte,3285.73,2026-04-22
+DLY-260149,BRV-00442,Extension / ajout matériel,10952.44,LY-F2026-04572,installation,7666.71,2026-06-21
+DLY-260156,BRV-00751,Remplacement cellule de refroidissement,13825.82,LY-F2026-04573,acompte,4147.75,2026-05-11
+DLY-260156,BRV-00751,Remplacement cellule de refroidissement,13825.82,LY-F2026-04574,installation,9678.07,2026-07-07
+DLY-260163,BRV-00430,Réparation lourde,615.58,LY-F2026-04575,reparation,615.58,2026-05-25
+DLY-260174,BRV-00218,Extension / ajout matériel,15081.7,LY-F2026-04576,acompte,4524.51,2026-05-06
+DLY-260174,BRV-00218,Extension / ajout matériel,15081.7,LY-F2026-04577,installation,10557.19,2026-06-05
+DLY-260178,BRV-01104,Extension / ajout matériel,2637.26,LY-F2026-04578,vente_materiel,2637.26,2026-06-16
+DLY-260180,BRV-00128,Remplacement équipement,10459.6,LY-F2026-04579,acompte,3137.88,2026-05-11
+DLY-260180,BRV-00128,Remplacement équipement,10459.6,LY-F2026-04580,installation,7321.72,2026-07-10
+DLY-260181,BRV-00488,Remplacement équipement,2931.73,LY-F2026-04581,vente_materiel,2931.73,2026-07-02
+DLY-260182,BRV-01177,Remplacement équipement,3007.47,LY-F2026-04582,vente_materiel,3007.47,2026-06-13
+DLY-260190,BRV-00553,Remplacement équipement,16963.67,LY-F2026-04583,acompte,5089.1,2026-06-21
+DLY-260190,BRV-00553,Remplacement équipement,16963.67,LY-F2026-04584,installation,11874.57,2026-07-23
+DLY-260194,BRV-01064,Réparation lourde,3175.8,LY-F2026-04585,reparation,3175.8,2026-05-22
+DLY-260199,BRV-00328,Remplacement équipement,16892.71,LY-F2026-04586,acompte,5067.81,2026-06-14
+DLY-260199,BRV-00328,Remplacement équipement,16892.71,LY-F2026-04587,installation,11824.9,2026-07-19
+DLY-260205,BRV-01070,Extension / ajout matériel,15301.36,LY-F2026-04588,acompte,4590.41,2026-05-29
+DLY-260205,BRV-01070,Extension / ajout matériel,15301.36,LY-F2026-04589,installation,10710.95,2026-07-14
+DLY-260207,BRV-00054,Remplacement équipement,10237.91,LY-F2026-04590,acompte,3071.37,2026-06-14
+DLY-260207,BRV-00054,Remplacement équipement,10237.91,LY-F2026-04591,installation,7166.54,2026-07-05
+DLY-260209,BRV-00807,Installation chambre froide / cuisine complète,29381.56,LY-F2026-04592,acompte,8814.47,2026-06-15
+DLY-260209,BRV-00807,Installation chambre froide / cuisine complète,29381.56,LY-F2026-04593,installation,20567.09,2026-07-08
+DLY-260213,BRV-00730,Installation chambre froide / cuisine complète,51654.5,LY-F2026-04594,acompte,15496.35,2026-05-29
+DLY-260213,BRV-00730,Installation chambre froide / cuisine complète,51654.5,LY-F2026-04595,installation,36158.15,2026-07-22
+DLY-260218,BRV-00706,Remplacement équipement,3681.33,LY-F2026-04596,vente_materiel,3681.33,2026-07-23
+DLY-260222,BRV-00964,Remplacement équipement,6224.87,LY-F2026-04597,vente_materiel,6224.87,2026-07-15
+DLY-260225,BRV-00177,Remplacement équipement,12724.11,LY-F2026-04598,acompte,3817.23,2026-06-24
+DLY-260225,BRV-00177,Remplacement équipement,12724.11,LY-F2026-04599,installation,8906.88,2026-08-19
+DLY-260233,BRV-00464,Remplacement équipement,16925.98,LY-F2026-04600,acompte,5077.79,2026-06-27
+DLY-260233,BRV-00464,Remplacement équipement,16925.98,LY-F2026-04601,installation,11848.19,2026-07-30
+DLY-260238,BRV-01228,Remplacement équipement,18206.17,LY-F2026-04602,acompte,5461.85,2026-06-20
+DLY-260238,BRV-01228,Remplacement équipement,18206.17,LY-F2026-04603,installation,12744.32,2026-07-28
+DLY-260257,BRV-00415,Remplacement équipement,16459.11,LY-F2026-04604,acompte,4937.73,2026-07-14
+DLY-260257,BRV-00415,Remplacement équipement,16459.11,LY-F2026-04605,installation,11521.38,2026-09-15
+DLY-260259,BRV-00490,Remplacement équipement,16632.77,LY-F2026-04606,acompte,4989.83,2026-07-02
+DLY-260259,BRV-00490,Remplacement équipement,16632.77,LY-F2026-04607,installation,11642.94,2026-07-22
+DLY-260263,BRV-00445,Remplacement équipement,2684.71,LY-F2026-04608,vente_materiel,2684.71,2026-07-13
+DLY-260266,BRV-01117,Remplacement cellule de refroidissement,3662.9,LY-F2026-04609,vente_materiel,3662.9,2026-11-04
+DLY-260267,BRV-00791,Remplacement équipement,4684.33,LY-F2026-04610,vente_materiel,4684.33,2026-08-26
+DLY-260268,BRV-00286,Remplacement équipement,18548.89,LY-F2026-04611,acompte,5564.67,2026-07-05
+DLY-260268,BRV-00286,Remplacement équipement,18548.89,LY-F2026-04612,installation,12984.22,2026-08-30
+DLY-260269,BRV-00467,Remplacement saladette / table réfrigérée,7635.11,LY-F2026-04613,vente_materiel,7635.11,2026-09-10
+DLY-260270,BRV-00335,Réparation lourde,2545.53,LY-F2026-04614,reparation,2545.53,2026-08-07
+DLY-260274,BRV-00584,Réparation lourde,2320.81,LY-F2026-04615,reparation,2320.81,2026-08-14
+DLY-260284,BRV-00985,Remplacement armoire réfrigérée,5407.3,LY-F2026-04616,vente_materiel,5407.3,2026-08-17
+DLY-260285,BRV-00030,Réparation lourde,2539.2,LY-F2026-04617,reparation,2539.2,2026-09-06
+DLY-260288,BRV-00750,Extension / ajout matériel,9196.27,LY-F2026-04618,vente_materiel,9196.27,2026-09-03
+DLY-260291,BRV-01132,Réparation lourde,3159.73,LY-F2026-04619,reparation,3159.73,2026-09-09
+DLY-260298,BRV-00125,Réparation lourde,1941.18,LY-F2026-04620,reparation,1941.18,2026-08-31
+DLY-260300,BRV-00991,Réparation lourde,3237.76,LY-F2026-04621,reparation,3237.76,2026-08-19
+DLY-260306,BRV-00263,Remplacement armoire réfrigérée,4911.76,LY-F2026-04622,vente_materiel,4911.76,2026-08-11
+DLY-260311,BRV-00854,Remplacement équipement,6023.2,LY-F2026-04623,vente_materiel,6023.2,2026-09-28
+DLY-260313,BRV-00360,Remplacement équipement,7462.95,LY-F2026-04624,vente_materiel,7462.95,2026-10-01
+DLY-260317,BRV-01171,Réparation lourde,1250.37,LY-F2026-04625,reparation,1250.37,2026-09-13
+DLY-260318,BRV-00230,Remplacement chambre froide négative,7459.27,LY-F2026-04626,vente_materiel,7459.27,2026-10-10
+DLY-260320,BRV-00663,Remplacement vitrine réfrigérée,13058.04,LY-F2026-04627,acompte,3917.41,2026-08-20
+DLY-260320,BRV-00663,Remplacement vitrine réfrigérée,13058.04,LY-F2026-04628,installation,9140.63,2026-10-13
+DLY-260321,BRV-00961,Remplacement vitrine réfrigérée,2929.21,LY-F2026-04629,vente_materiel,2929.21,2026-10-10
+DLY-260323,BRV-00319,Remplacement équipement,2924.98,LY-F2026-04630,vente_materiel,2924.98,2026-10-01
+DLY-260329,BRV-00414,Réparation lourde,1874.68,LY-F2026-04631,reparation,1874.68,2026-09-27
+DLY-260333,BRV-00592,Réparation lourde,1895.98,LY-F2026-04632,reparation,1895.98,2026-09-07
+DLY-260335,BRV-00167,Remplacement équipement,6982.6,LY-F2026-04633,vente_materiel,6982.6,2026-10-13
+DLY-260337,BRV-00882,Extension / ajout matériel,13016.56,LY-F2026-04634,acompte,3904.97,2026-08-24
+DLY-260337,BRV-00882,Extension / ajout matériel,13016.56,LY-F2026-04635,installation,9111.59,2026-10-07
+DLY-260341,BRV-00657,Remplacement vitrine réfrigérée,5779.31,LY-F2026-04636,vente_materiel,5779.31,2026-10-15
+DLY-260346,BRV-00460,Remplacement armoire réfrigérée,6420.01,LY-F2026-04637,vente_materiel,6420.01,2026-10-01
+DLY-260347,BRV-00588,Remplacement vitrine réfrigérée,9675.91,LY-F2026-04638,vente_materiel,9675.91,2026-11-08
+DLY-260370,BRV-00434,Remplacement équipement,14905.09,LY-F2026-04639,acompte,4471.53,2026-09-19
+DLY-260370,BRV-00434,Remplacement équipement,14905.09,LY-F2026-04640,installation,10433.56,2026-11-16
+DLY-260371,BRV-00139,Installation chambre froide / cuisine complète,39342.57,LY-F2026-04641,acompte,11802.77,2026-09-20
+DLY-260371,BRV-00139,Installation chambre froide / cuisine complète,39342.57,LY-F2026-04642,installation,27539.8,2026-11-05
+DLY-260375,BRV-00331,Remplacement équipement,11725.41,LY-F2026-04643,acompte,3517.62,2026-09-18
+DLY-260375,BRV-00331,Remplacement équipement,11725.41,LY-F2026-04644,installation,8207.79,2026-11-05
+DLY-260387,BRV-00336,Remplacement équipement,10180.23,LY-F2026-04645,acompte,3054.07,2026-10-11
+DLY-260387,BRV-00336,Remplacement équipement,10180.23,LY-F2026-04646,installation,7126.16,2026-10-23
+DLY-260388,BRV-01017,Réparation lourde,1807.62,LY-F2026-04647,reparation,1807.62,2026-11-02
+DLY-260390,BRV-00250,Extension / ajout matériel,7591.5,LY-F2026-04648,vente_materiel,7591.5,2026-11-27
+DLY-260394,BRV-00669,Extension / ajout matériel,5370.47,LY-F2026-04649,vente_materiel,5370.47,2026-10-31
+DLY-260395,BRV-00103,Remplacement équipement,11213.55,LY-F2026-04650,acompte,3364.06,2026-10-25
+DLY-260395,BRV-00103,Remplacement équipement,11213.55,LY-F2026-04651,installation,7849.48,2026-11-26
+DLY-260407,BRV-00963,Réparation lourde,629.44,LY-F2026-04652,reparation,629.44,2026-10-20
+DLY-260412,BRV-00622,Remplacement équipement,15032.71,LY-F2026-04653,acompte,4509.81,2026-10-10
+DLY-260412,BRV-00622,Remplacement équipement,15032.71,LY-F2026-04654,installation,10522.9,2026-11-21
+DLY-260416,BRV-01156,Réparation lourde,2765.14,LY-F2026-04655,reparation,2765.14,2026-10-29
+DLY-260431,BRV-01156,Installation chambre froide / cuisine complète,30940.45,LY-F2026-04656,acompte,9282.14,2026-11-14
+DLY-260431,BRV-01156,Installation chambre froide / cuisine complète,30940.45,LY-F2026-04657,installation,21658.31,2026-11-28
+DLY-260439,BRV-00161,Réparation lourde,1154.14,LY-F2026-04658,reparation,1154.14,2026-11-04
+DLY-260446,BRV-01046,Remplacement équipement,14176.87,LY-F2026-04659,acompte,4253.06,2026-10-19
+DLY-260446,BRV-01046,Remplacement équipement,14176.87,LY-F2026-04660,installation,9923.81,2026-11-18
+DLY-260453,BRV-00523,Réparation lourde,3401.82,LY-F2026-04661,reparation,3401.82,2026-11-21
+DLY-260459,BRV-00036,Remplacement équipement,7372.15,LY-F2026-04662,vente_materiel,7372.15,2026-12-04
+DV24-00002,BRV-02391,Réparation lourde,3085.81,FA2025-015109,reparation,3085.81,2025-01-07
+DV24-00003,BRV-04009,Remplacement équipement,3446.78,FA2025-015110,vente_materiel,3446.78,2025-02-08
+DV24-00013,BRV-01442,Extension / ajout matériel,17719.73,FA2024-000414,acompte,5315.92,2024-12-12
+DV24-00013,BRV-01442,Extension / ajout matériel,17719.73,FA2025-015111,installation,12403.81,2025-01-14
+DV24-00015,BRV-02210,Réparation lourde,1713.7,FA2025-015112,reparation,1713.7,2025-01-22
+DV24-00016,BRV-04022,Réparation lourde,2607.45,FA2025-015113,reparation,2607.45,2025-01-22
+DV24-00019,BRV-02060,Réparation lourde,1326.32,FA2025-015114,reparation,1326.32,2025-01-22
+DV24-00020,BRV-05089,Réparation lourde,1384.69,FA2025-015115,reparation,1384.69,2025-01-31
+DV24-00021,BRV-04508,Réparation lourde,2330.91,FA2025-015116,reparation,2330.91,2025-01-12
+DV24-00023,BRV-02469,Extension / ajout matériel,3647.74,FA2025-015117,vente_materiel,3647.74,2025-02-01
+DV24-00024,BRV-05233,Remplacement équipement,7502.21,FA2025-015118,vente_materiel,7502.21,2025-01-26
+DV24-00031,BRV-04955,Réparation lourde,2920.69,FA2025-015119,reparation,2920.69,2025-02-07
+DV24-00034,BRV-05028,Remplacement équipement,15163.01,FA2025-015120,acompte,4548.9,2025-01-18
+DV24-00034,BRV-05028,Remplacement équipement,15163.01,FA2025-015121,installation,10614.11,2025-03-14
+DV24-00036,BRV-03401,Réparation lourde,1707.34,FA2025-015122,reparation,1707.34,2025-01-31
+DV24-00048,BRV-04122,Remplacement équipement,7193.85,FA2025-015123,vente_materiel,7193.85,2025-02-19
+DV24-00050,BRV-04383,Remplacement équipement,9463.13,FA2025-015124,vente_materiel,9463.13,2025-02-17
+DV24-00051,BRV-04835,Remplacement équipement,14517.96,FA2025-015125,acompte,4355.39,2025-01-16
+DV24-00051,BRV-04835,Remplacement équipement,14517.96,FA2025-015126,installation,10162.57,2025-02-19
+DV24-00052,BRV-04405,Remplacement équipement,15076.04,FA2025-015127,acompte,4522.81,2025-01-30
+DV24-00052,BRV-04405,Remplacement équipement,15076.04,FA2025-015128,installation,10553.23,2025-03-20
+DV24-00063,BRV-01767,Réparation lourde,2849.29,FA2025-015129,reparation,2849.29,2025-02-18
+DV24-00065,BRV-04961,Remplacement équipement,14912.77,FA2025-015130,acompte,4473.83,2025-01-02
+DV24-00065,BRV-04961,Remplacement équipement,14912.77,FA2025-015131,installation,10438.94,2025-01-31
+DV24-00067,BRV-02589,Remplacement vitrine réfrigérée,13827.64,FA2024-000415,acompte,4148.29,2024-12-31
+DV24-00067,BRV-02589,Remplacement vitrine réfrigérée,13827.64,FA2025-015132,installation,9679.35,2025-02-09
+DV24-00071,BRV-04204,Extension / ajout matériel,15239.51,FA2025-015133,acompte,4571.85,2025-01-10
+DV24-00071,BRV-04204,Extension / ajout matériel,15239.51,FA2025-015134,installation,10667.66,2025-02-28
+DV24-00073,BRV-02122,Installation chambre froide / cuisine complète,59327.42,FA2025-015135,acompte,17798.23,2025-01-05
+DV24-00073,BRV-02122,Installation chambre froide / cuisine complète,59327.42,FA2025-015136,installation,41529.19,2025-02-16
+DV24-00076,BRV-05004,Remplacement équipement,7725.7,FA2025-015137,vente_materiel,7725.7,2025-03-11
+DV24-00084,BRV-02887,Remplacement équipement,15334.43,FA2025-015138,acompte,4600.33,2025-01-14
+DV24-00084,BRV-02887,Remplacement équipement,15334.43,FA2025-015139,installation,10734.1,2025-03-01
+DV24-00091,BRV-03432,Remplacement équipement,12812.02,FA2025-015140,acompte,3843.61,2025-01-29
+DV24-00091,BRV-03432,Remplacement équipement,12812.02,FA2025-015141,installation,8968.41,2025-03-11
+DV24-00096,BRV-03958,Remplacement vitrine réfrigérée,13865.88,FA2025-015142,acompte,4159.76,2025-01-25
+DV24-00096,BRV-03958,Remplacement vitrine réfrigérée,13865.88,FA2025-015143,installation,9706.12,2025-02-18
+DV24-00107,BRV-03104,Extension / ajout matériel,17773.54,FA2025-015144,acompte,5332.06,2025-01-24
+DV24-00107,BRV-03104,Extension / ajout matériel,17773.54,FA2025-015145,installation,12441.48,2025-03-08
+DV24-00116,BRV-02345,Réparation lourde,1905.94,FA2025-015146,reparation,1905.94,2025-01-29
+DV24-00124,BRV-01593,Réparation lourde,2572.64,FA2025-015147,reparation,2572.64,2025-02-06
+DV24-00128,BRV-03062,Extension / ajout matériel,14033.97,FA2025-015148,acompte,4210.19,2025-01-07
+DV24-00128,BRV-03062,Extension / ajout matériel,14033.97,FA2025-015149,installation,9823.78,2025-03-01
+DV24-00134,BRV-01453,Remplacement équipement,4769.04,FA2025-015150,vente_materiel,4769.04,2025-02-07
+DV24-00136,BRV-04676,Remplacement armoire réfrigérée,11349.84,FA2025-015151,acompte,3404.95,2025-01-11
+DV24-00136,BRV-04676,Remplacement armoire réfrigérée,11349.84,FA2025-015152,installation,7944.89,2025-02-07
+DV24-00139,BRV-05043,Réparation lourde,1590.17,FA2025-015153,reparation,1590.17,2025-02-09
+DV24-00140,BRV-03970,Réparation lourde,1690.24,FA2025-015154,reparation,1690.24,2025-02-10
+DV24-00142,BRV-04397,Remplacement équipement,4714.93,FA2025-015155,vente_materiel,4714.93,2025-02-18
+DV24-00143,BRV-01644,Extension / ajout matériel,18683.45,FA2025-015156,acompte,5605.03,2025-01-31
+DV24-00143,BRV-01644,Extension / ajout matériel,18683.45,FA2025-015157,installation,13078.41,2025-03-18
+DV24-00145,BRV-02907,Extension / ajout matériel,2650.56,FA2025-015158,vente_materiel,2650.56,2025-03-14
+DV24-00146,BRV-02581,Réparation lourde,3239.26,FA2025-015159,reparation,3239.26,2025-03-08
+DV24-00150,BRV-04932,Remplacement équipement,16289.5,FA2025-015160,acompte,4886.85,2025-02-01
+DV24-00150,BRV-04932,Remplacement équipement,16289.5,FA2025-015161,installation,11402.65,2025-04-01
+DV24-00151,BRV-01720,Extension / ajout matériel,20583.43,FA2025-015162,acompte,6175.03,2025-02-15
+DV24-00151,BRV-01720,Extension / ajout matériel,20583.43,FA2025-015163,installation,14408.4,2025-04-11
+DV24-00155,BRV-01365,Remplacement vitrine réfrigérée,8373.66,FA2025-015164,vente_materiel,8373.66,2025-03-27
+DV25-00001,BRV-04084,Remplacement équipement,12322.69,FA2025-015165,acompte,3696.81,2025-02-07
+DV25-00001,BRV-04084,Remplacement équipement,12322.69,FA2025-015166,installation,8625.88,2025-04-05
+DV25-00002,BRV-03652,Installation chambre froide / cuisine complète,28115.59,FA2025-015167,acompte,8434.68,2025-01-21
+DV25-00002,BRV-03652,Installation chambre froide / cuisine complète,28115.59,FA2025-015168,installation,19680.91,2025-03-17
+DV25-00005,BRV-04455,Remplacement équipement,7989.37,FA2025-015169,vente_materiel,7989.37,2025-03-03
+DV25-00009,BRV-02058,Réparation lourde,1746.77,FA2025-015170,reparation,1746.77,2025-02-16
+DV25-00014,BRV-01354,Réparation lourde,1081.71,FA2025-015171,reparation,1081.71,2025-02-07
+DV25-00019,BRV-02021,Remplacement vitrine réfrigérée,5901.33,FA2025-015172,vente_materiel,5901.33,2025-02-15
+DV25-00027,BRV-05217,Remplacement équipement,16010.47,FA2025-015173,acompte,4803.14,2025-02-16
+DV25-00027,BRV-05217,Remplacement équipement,16010.47,FA2025-015174,installation,11207.33,2025-03-12
+DV25-00029,BRV-03666,Réparation lourde,1247.63,FA2025-015175,reparation,1247.63,2025-02-27
+DV25-00035,BRV-02428,Extension / ajout matériel,9642.88,FA2025-015176,vente_materiel,9642.88,2025-02-21
+DV25-00036,BRV-02133,Remplacement équipement,18085.46,FA2025-015177,acompte,5425.64,2025-01-26
+DV25-00036,BRV-02133,Remplacement équipement,18085.46,FA2025-015178,installation,12659.82,2025-02-20
+DV25-00037,BRV-01333,Réparation lourde,971.47,FA2025-015179,reparation,971.47,2025-03-05
+DV25-00046,BRV-04587,Remplacement équipement,7722.82,FA2025-015180,vente_materiel,7722.82,2025-04-18
+DV25-00048,BRV-03232,Remplacement équipement,17805.25,FA2025-015181,acompte,5341.57,2025-02-14
+DV25-00048,BRV-03232,Remplacement équipement,17805.25,FA2025-015182,installation,12463.67,2025-03-13
+DV25-00050,BRV-01346,Remplacement vitrine réfrigérée,13635.01,FA2025-015183,acompte,4090.5,2025-02-08
+DV25-00050,BRV-01346,Remplacement vitrine réfrigérée,13635.01,FA2025-015184,installation,9544.51,2025-02-23
+DV25-00053,BRV-01408,Réparation lourde,781.47,FA2025-015185,reparation,781.47,2025-03-12
+DV25-00055,BRV-04115,Remplacement équipement,4812.0,FA2025-015186,vente_materiel,4812.0,2025-04-20
+DV25-00060,BRV-04492,Extension / ajout matériel,19917.56,FA2025-015187,acompte,5975.27,2025-02-05
+DV25-00060,BRV-04492,Extension / ajout matériel,19917.56,FA2025-015188,installation,13942.29,2025-03-13
+DV25-00067,BRV-01471,Extension / ajout matériel,14876.14,FA2025-015189,acompte,4462.84,2025-02-21
+DV25-00067,BRV-01471,Extension / ajout matériel,14876.14,FA2025-015190,installation,10413.3,2025-03-05
+DV25-00070,BRV-03889,Réparation lourde,749.24,FA2025-015191,reparation,749.24,2025-03-29
+DV25-00074,BRV-03651,Extension / ajout matériel,15843.08,FA2025-015192,acompte,4752.92,2025-02-13
+DV25-00074,BRV-03651,Extension / ajout matériel,15843.08,FA2025-015193,installation,11090.16,2025-03-13
+DV25-00080,BRV-04137,Extension / ajout matériel,15863.06,FA2025-015194,acompte,4758.92,2025-03-05
+DV25-00080,BRV-04137,Extension / ajout matériel,15863.06,FA2025-015195,installation,11104.14,2025-04-27
+DV25-00084,BRV-04913,Réparation lourde,3429.06,FA2025-015196,reparation,3429.06,2025-02-06
+DV25-00086,BRV-02518,Remplacement équipement,4860.58,FA2025-015197,vente_materiel,4860.58,2025-03-17
+DV25-00087,BRV-04337,Remplacement équipement,6905.49,FA2025-015198,vente_materiel,6905.49,2025-03-09
+DV25-00089,BRV-03731,Remplacement équipement,8591.14,FA2025-015199,vente_materiel,8591.14,2025-03-16
+DV25-00093,BRV-01360,Installation chambre froide / cuisine complète,88403.84,FA2025-015200,acompte,26521.15,2025-03-05
+DV25-00093,BRV-01360,Installation chambre froide / cuisine complète,88403.84,FA2025-015201,installation,61882.69,2025-04-12
+DV25-00097,BRV-03365,Installation chambre froide / cuisine complète,15553.06,FA2025-015202,acompte,4665.92,2025-03-16
+DV25-00097,BRV-03365,Installation chambre froide / cuisine complète,15553.06,FA2025-015203,installation,10887.14,2025-04-22
+DV25-00098,BRV-02424,Installation chambre froide / cuisine complète,42353.5,FA2025-015204,acompte,12706.05,2025-02-04
+DV25-00098,BRV-02424,Installation chambre froide / cuisine complète,42353.5,FA2025-015205,installation,29647.45,2025-03-19
+DV25-00104,BRV-02804,Extension / ajout matériel,20048.46,FA2025-015206,acompte,6014.54,2025-03-06
+DV25-00104,BRV-02804,Extension / ajout matériel,20048.46,FA2025-015207,installation,14033.92,2025-03-24
+DV25-00105,BRV-04071,Installation chambre froide / cuisine complète,20288.14,FA2025-015208,acompte,6086.44,2025-02-04
+DV25-00105,BRV-04071,Installation chambre froide / cuisine complète,20288.14,FA2025-015209,installation,14201.7,2025-03-11
+DV25-00108,BRV-04726,Réparation lourde,3109.44,FA2025-015210,reparation,3109.44,2025-02-27
+DV25-00109,BRV-01288,Remplacement équipement,4375.94,FA2025-015211,vente_materiel,4375.94,2025-03-31
+DV25-00116,BRV-05246,Remplacement saladette / table réfrigérée,2925.57,FA2025-015212,vente_materiel,2925.57,2025-03-25
+DV25-00121,BRV-01538,Remplacement équipement,4536.52,FA2025-015213,vente_materiel,4536.52,2025-03-11
+DV25-00123,BRV-03542,Remplacement équipement,9612.71,FA2025-015214,vente_materiel,9612.71,2025-04-13
+DV25-00124,BRV-03317,Remplacement équipement,12053.36,FA2025-015215,acompte,3616.01,2025-02-03
+DV25-00124,BRV-03317,Remplacement équipement,12053.36,FA2025-015216,installation,8437.35,2025-03-21
+DV25-00125,BRV-04234,Extension / ajout matériel,13867.76,FA2025-015217,acompte,4160.33,2025-01-31
+DV25-00125,BRV-04234,Extension / ajout matériel,13867.76,FA2025-015218,installation,9707.43,2025-03-28
+DV25-00130,BRV-03133,Réparation lourde,2355.12,FA2025-015219,reparation,2355.12,2025-03-06
+DV25-00132,BRV-03857,Remplacement équipement,9248.75,FA2025-015220,vente_materiel,9248.75,2025-05-04
+DV25-00136,BRV-01796,Extension / ajout matériel,16359.46,FA2025-015221,acompte,4907.84,2025-02-24
+DV25-00136,BRV-01796,Extension / ajout matériel,16359.46,FA2025-015222,installation,11451.62,2025-04-20
+DV25-00139,BRV-03277,Réparation lourde,1957.72,FA2025-015223,reparation,1957.72,2025-03-31
+DV25-00141,BRV-02164,Remplacement équipement,5786.69,FA2025-015224,vente_materiel,5786.69,2025-04-13
+DV25-00142,BRV-04157,Remplacement équipement,6352.18,FA2025-015225,vente_materiel,6352.18,2025-03-24
+DV25-00148,BRV-03601,Remplacement équipement,5367.69,FA2025-015226,vente_materiel,5367.69,2025-05-04
+DV25-00149,BRV-01516,Remplacement équipement,17923.33,FA2025-015227,acompte,5377.0,2025-03-30
+DV25-00149,BRV-01516,Remplacement équipement,17923.33,FA2025-015228,installation,12546.33,2025-06-02
+DV25-00157,BRV-04289,Remplacement équipement,4041.53,FA2025-015229,vente_materiel,4041.53,2025-04-10
+DV25-00160,BRV-03631,Réparation lourde,1889.89,FA2025-015230,reparation,1889.89,2025-03-09
+DV25-00162,BRV-04424,Remplacement équipement,5870.45,FA2025-015231,vente_materiel,5870.45,2025-03-23
+DV25-00169,BRV-02277,Extension / ajout matériel,19758.57,FA2025-015232,acompte,5927.57,2025-02-20
+DV25-00169,BRV-02277,Extension / ajout matériel,19758.57,FA2025-015233,installation,13831.0,2025-03-25
+DV25-00171,BRV-01616,Remplacement équipement,3915.45,FA2025-015234,vente_materiel,3915.45,2025-03-10
+DV25-00173,BRV-03804,Extension / ajout matériel,7006.53,FA2025-015235,vente_materiel,7006.53,2025-04-01
+DV25-00174,BRV-02397,Remplacement équipement,16829.26,FA2025-015236,acompte,5048.78,2025-03-17
+DV25-00174,BRV-02397,Remplacement équipement,16829.26,FA2025-015237,installation,11780.48,2025-05-09
+DV25-00175,BRV-03292,Remplacement équipement,17565.54,FA2025-015238,acompte,5269.66,2025-02-21
+DV25-00175,BRV-03292,Remplacement équipement,17565.54,FA2025-015239,installation,12295.88,2025-03-24
+DV25-00181,BRV-03918,Installation chambre froide / cuisine complète,48769.14,FA2025-015240,acompte,14630.74,2025-02-12
+DV25-00181,BRV-03918,Installation chambre froide / cuisine complète,48769.14,FA2025-015241,installation,34138.4,2025-03-18
+DV25-00192,BRV-01766,Remplacement équipement,12149.66,FA2025-015242,acompte,3644.9,2025-03-14
+DV25-00192,BRV-01766,Remplacement équipement,12149.66,FA2025-015243,installation,8504.76,2025-04-20
+DV25-00196,BRV-04373,Réparation lourde,1112.33,FA2025-015244,reparation,1112.33,2025-03-20
+DV25-00200,BRV-04788,Remplacement équipement,8167.28,FA2025-015245,vente_materiel,8167.28,2025-03-27
+DV25-00202,BRV-02443,Extension / ajout matériel,8418.52,FA2025-015246,vente_materiel,8418.52,2025-04-17
+DV25-00206,BRV-02283,Remplacement vitrine réfrigérée,4888.78,FA2025-015247,vente_materiel,4888.78,2025-04-20
+DV25-00209,BRV-04917,Remplacement équipement,7947.41,FA2025-015248,vente_materiel,7947.41,2025-03-29
+DV25-00214,BRV-03331,Réparation lourde,2393.34,FA2025-015249,reparation,2393.34,2025-04-16
+DV25-00215,BRV-03040,Réparation lourde,3091.95,FA2025-015250,reparation,3091.95,2025-03-13
+DV25-00216,BRV-03684,Réparation lourde,3310.08,FA2025-015251,reparation,3310.08,2025-03-15
+DV25-00232,BRV-02303,Remplacement équipement,6243.54,FA2025-015252,vente_materiel,6243.54,2025-05-07
+DV25-00234,BRV-05047,Extension / ajout matériel,12350.35,FA2025-015253,acompte,3705.11,2025-03-01
+DV25-00234,BRV-05047,Extension / ajout matériel,12350.35,FA2025-015254,installation,8645.24,2025-04-14
+DV25-00240,BRV-01328,Extension / ajout matériel,18242.0,FA2025-015255,acompte,5472.6,2025-03-18
+DV25-00240,BRV-01328,Extension / ajout matériel,18242.0,FA2025-015256,installation,12769.4,2025-04-28
+DV25-00244,BRV-04556,Réparation lourde,2892.92,FA2025-015257,reparation,2892.92,2025-04-07
+DV25-00248,BRV-02753,Réparation lourde,2975.85,FA2025-015258,reparation,2975.85,2025-04-29
+DV25-00251,BRV-03739,Extension / ajout matériel,5832.02,FA2025-015259,vente_materiel,5832.02,2025-04-18
+DV25-00253,BRV-03565,Extension / ajout matériel,11702.02,FA2025-015260,acompte,3510.61,2025-03-11
+DV25-00253,BRV-03565,Extension / ajout matériel,11702.02,FA2025-015261,installation,8191.41,2025-04-24
+DV25-00257,BRV-01645,Installation chambre froide / cuisine complète,47419.41,FA2025-015262,acompte,14225.82,2025-03-30
+DV25-00257,BRV-01645,Installation chambre froide / cuisine complète,47419.41,FA2025-015263,installation,33193.59,2025-05-09
+DV25-00260,BRV-03884,Installation chambre froide / cuisine complète,27026.56,FA2025-015264,acompte,8107.97,2025-03-31
+DV25-00260,BRV-03884,Installation chambre froide / cuisine complète,27026.56,FA2025-015265,installation,18918.59,2025-04-20
+DV25-00262,BRV-01971,Réparation lourde,1699.0,FA2025-015266,reparation,1699.0,2025-04-08
+DV25-00264,BRV-04617,Remplacement équipement,5664.58,FA2025-015267,vente_materiel,5664.58,2025-04-02
+DV25-00265,BRV-01451,Remplacement équipement,18471.91,FA2025-015268,acompte,5541.57,2025-03-19
+DV25-00265,BRV-01451,Remplacement équipement,18471.91,FA2025-015269,installation,12930.34,2025-04-29
+DV25-00270,BRV-05056,Remplacement équipement,16086.18,FA2025-015270,acompte,4825.85,2025-04-01
+DV25-00270,BRV-05056,Remplacement équipement,16086.18,FA2025-015271,installation,11260.33,2025-05-12
+DV25-00278,BRV-03642,Réparation lourde,2798.81,FA2025-015272,reparation,2798.81,2025-05-02
+DV25-00281,BRV-01557,Remplacement équipement,18375.66,FA2025-015273,acompte,5512.7,2025-04-01
+DV25-00281,BRV-01557,Remplacement équipement,18375.66,FA2025-015274,installation,12862.96,2025-05-27
+DV25-00292,BRV-02680,Remplacement armoire réfrigérée,10817.15,FA2025-015275,acompte,3245.14,2025-03-18
+DV25-00292,BRV-02680,Remplacement armoire réfrigérée,10817.15,FA2025-015276,installation,7572.0,2025-05-12
+DV25-00297,BRV-01289,Réparation lourde,2764.68,FA2025-015277,reparation,2764.68,2025-03-31
+DV25-00303,BRV-04088,Remplacement chambre froide négative,3330.83,FA2025-015278,vente_materiel,3330.83,2025-05-07
+DV25-00307,BRV-05250,Réparation lourde,1991.68,FA2025-015279,reparation,1991.68,2025-04-26
+DV25-00315,BRV-05094,Remplacement équipement,9362.61,FA2025-015280,vente_materiel,9362.61,2025-06-14
+DV25-00319,BRV-02728,Réparation lourde,813.74,FA2025-015281,reparation,813.74,2025-04-15
+DV25-00322,BRV-04131,Remplacement équipement,10695.17,FA2025-015282,acompte,3208.55,2025-03-19
+DV25-00322,BRV-04131,Remplacement équipement,10695.17,FA2025-015283,installation,7486.62,2025-04-16
+DV25-00331,BRV-03058,Remplacement équipement,15893.86,FA2025-015284,acompte,4768.16,2025-04-07
+DV25-00331,BRV-03058,Remplacement équipement,15893.86,FA2025-015285,installation,11125.7,2025-05-30
+DV25-00340,BRV-04910,Remplacement équipement,16164.28,FA2025-015286,acompte,4849.28,2025-04-22
+DV25-00340,BRV-04910,Remplacement équipement,16164.28,FA2025-015287,installation,11315.0,2025-06-18
+DV25-00341,BRV-02660,Installation chambre froide / cuisine complète,70555.87,FA2025-015288,acompte,21166.76,2025-04-23
+DV25-00341,BRV-02660,Installation chambre froide / cuisine complète,70555.87,FA2025-015289,installation,49389.11,2025-05-28
+DV25-00342,BRV-04864,Réparation lourde,823.23,FA2025-015290,reparation,823.23,2025-04-11
+DV25-00348,BRV-01466,Réparation lourde,1173.27,FA2025-015291,reparation,1173.27,2025-05-12
+DV25-00350,BRV-03167,Réparation lourde,2190.59,FA2025-015292,reparation,2190.59,2025-04-17
+DV25-00352,BRV-04033,Remplacement équipement,4355.07,FA2025-015293,vente_materiel,4355.07,2025-06-10
+DV25-00354,BRV-04999,Remplacement équipement,10370.68,FA2025-015294,acompte,3111.2,2025-04-24
+DV25-00354,BRV-04999,Remplacement équipement,10370.68,FA2025-015295,installation,7259.48,2025-05-28
+DV25-00356,BRV-05139,Remplacement équipement,10933.55,FA2025-015296,acompte,3280.06,2025-03-30
+DV25-00356,BRV-05139,Remplacement équipement,10933.55,FA2025-015297,installation,7653.48,2025-04-29
+DV25-00357,BRV-01571,Remplacement équipement,11457.84,FA2025-015298,acompte,3437.35,2025-04-05
+DV25-00357,BRV-01571,Remplacement équipement,11457.84,FA2025-015299,installation,8020.49,2025-05-19
+DV25-00358,BRV-03622,Remplacement équipement,16183.83,FA2025-015300,acompte,4855.15,2025-04-02
+DV25-00358,BRV-03622,Remplacement équipement,16183.83,FA2025-015301,installation,11328.68,2025-05-26
+DV25-00368,BRV-02206,Réparation lourde,2159.96,FA2025-015302,reparation,2159.96,2025-04-12
+DV25-00372,BRV-04903,Réparation lourde,1971.62,FA2025-015303,reparation,1971.62,2025-06-06
+DV25-00375,BRV-04462,Remplacement équipement,5191.75,FA2025-015304,vente_materiel,5191.75,2025-05-15
+DV25-00378,BRV-01247,Réparation lourde,3114.42,FA2025-015305,reparation,3114.42,2025-05-10
+DV25-00379,BRV-02111,Remplacement équipement,3580.23,FA2025-015306,vente_materiel,3580.23,2025-04-28
+DV25-00381,BRV-04857,Extension / ajout matériel,20229.23,FA2025-015307,acompte,6068.77,2025-04-26
+DV25-00381,BRV-04857,Extension / ajout matériel,20229.23,FA2025-015308,installation,14160.46,2025-05-25
+DV25-00384,BRV-01494,Réparation lourde,2380.66,FA2025-015309,reparation,2380.66,2025-04-14
+DV25-00388,BRV-02003,Extension / ajout matériel,14502.93,FA2025-015310,acompte,4350.88,2025-03-31
+DV25-00388,BRV-02003,Extension / ajout matériel,14502.93,FA2025-015311,installation,10152.05,2025-05-27
+DV25-00389,BRV-02977,Installation chambre froide / cuisine complète,24303.97,FA2025-015312,acompte,7291.19,2025-05-19
+DV25-00389,BRV-02977,Installation chambre froide / cuisine complète,24303.97,FA2025-015313,installation,17012.78,2025-07-07
+DV25-00391,BRV-04946,Remplacement groupe de condensation,4858.96,FA2025-015314,vente_materiel,4858.96,2025-06-04
+DV25-00393,BRV-02311,Remplacement équipement,13937.16,FA2025-015315,acompte,4181.15,2025-04-02
+DV25-00393,BRV-02311,Remplacement équipement,13937.16,FA2025-015316,installation,9756.01,2025-05-29
+DV25-00395,BRV-05093,Réparation lourde,1371.33,FA2025-015317,reparation,1371.33,2025-05-17
+DV25-00399,BRV-01461,Réparation lourde,3211.02,FA2025-015318,reparation,3211.02,2025-05-13
+DV25-00401,BRV-03775,Extension / ajout matériel,14442.42,FA2025-015319,acompte,4332.73,2025-04-23
+DV25-00401,BRV-03775,Extension / ajout matériel,14442.42,FA2025-015320,installation,10109.69,2025-06-05
+DV25-00404,BRV-03759,Remplacement équipement,6756.77,FA2025-015321,vente_materiel,6756.77,2025-05-13
+DV25-00405,BRV-04587,Remplacement équipement,8412.04,FA2025-015322,vente_materiel,8412.04,2025-06-10
+DV25-00406,BRV-01706,Remplacement équipement,13079.85,FA2025-015323,acompte,3923.95,2025-05-01
+DV25-00406,BRV-01706,Remplacement équipement,13079.85,FA2025-015324,installation,9155.9,2025-06-10
+DV25-00407,BRV-02815,Remplacement équipement,17071.45,FA2025-015325,acompte,5121.44,2025-05-09
+DV25-00407,BRV-02815,Remplacement équipement,17071.45,FA2025-015326,installation,11950.01,2025-05-21
+DV25-00409,BRV-03260,Installation chambre froide / cuisine complète,25224.9,FA2025-015327,acompte,7567.47,2025-04-27
+DV25-00409,BRV-03260,Installation chambre froide / cuisine complète,25224.9,FA2025-015328,installation,17657.43,2025-05-14
+DV25-00411,BRV-04951,Remplacement chambre froide positive,4142.05,FA2025-015329,vente_materiel,4142.05,2025-06-06
+DV25-00412,BRV-02660,Remplacement armoire réfrigérée,5319.88,FA2025-015330,vente_materiel,5319.88,2025-06-12
+DV25-00415,BRV-05023,Remplacement armoire réfrigérée,3745.71,FA2025-015331,vente_materiel,3745.71,2025-05-02
+DV25-00416,BRV-03296,Remplacement armoire réfrigérée,4325.4,FA2025-015332,vente_materiel,4325.4,2025-06-04
+DV25-00420,BRV-02138,Extension / ajout matériel,6908.81,FA2025-015333,vente_materiel,6908.81,2025-05-28
+DV25-00422,BRV-03315,Extension / ajout matériel,16649.92,FA2025-015334,acompte,4994.98,2025-04-22
+DV25-00422,BRV-03315,Extension / ajout matériel,16649.92,FA2025-015335,installation,11654.94,2025-05-10
+DV25-00427,BRV-04328,Remplacement équipement,3683.94,FA2025-015336,vente_materiel,3683.94,2025-07-07
+DV25-00438,BRV-01630,Remplacement équipement,4003.51,FA2025-015337,vente_materiel,4003.51,2025-07-05
+DV25-00448,BRV-03575,Remplacement armoire réfrigérée,10641.99,FA2025-015338,acompte,3192.6,2025-05-04
+DV25-00448,BRV-03575,Remplacement armoire réfrigérée,10641.99,FA2025-015339,installation,7449.39,2025-06-18
+DV25-00449,BRV-04441,Remplacement chambre froide positive,12771.8,FA2025-015340,acompte,3831.54,2025-05-15
+DV25-00449,BRV-04441,Remplacement chambre froide positive,12771.8,FA2025-015341,installation,8940.26,2025-06-09
+DV25-00451,BRV-04992,Extension / ajout matériel,5502.03,FA2025-015342,vente_materiel,5502.03,2025-06-03
+DV25-00457,BRV-02910,Remplacement équipement,13479.31,FA2025-015343,acompte,4043.79,2025-04-16
+DV25-00457,BRV-02910,Remplacement équipement,13479.31,FA2025-015344,installation,9435.52,2025-05-27
+DV25-00460,BRV-02079,Remplacement vitrine réfrigérée,4038.07,FA2025-015345,vente_materiel,4038.07,2025-06-09
+DV25-00461,BRV-04876,Réparation lourde,1084.09,FA2025-015346,reparation,1084.09,2025-05-27
+DV25-00478,BRV-04905,Remplacement équipement,2941.97,FA2025-015347,vente_materiel,2941.97,2025-06-10
+DV25-00487,BRV-02118,Remplacement équipement,13089.86,FA2025-015348,acompte,3926.96,2025-05-04
+DV25-00487,BRV-02118,Remplacement équipement,13089.86,FA2025-015349,installation,9162.9,2025-05-24
+DV25-00488,BRV-03885,Remplacement équipement,15356.34,FA2025-015350,acompte,4606.9,2025-05-19
+DV25-00488,BRV-03885,Remplacement équipement,15356.34,FA2025-015351,installation,10749.44,2025-07-09
+DV25-00489,BRV-05146,Extension / ajout matériel,18757.52,FA2025-015352,acompte,5627.26,2025-04-20
+DV25-00489,BRV-05146,Extension / ajout matériel,18757.52,FA2025-015353,installation,13130.26,2025-06-04
+DV25-00490,BRV-04943,Remplacement vitrine réfrigérée,5664.72,FA2025-015354,vente_materiel,5664.72,2025-05-25
+DV25-00498,BRV-02826,Remplacement vitrine réfrigérée,9076.65,FA2025-015355,vente_materiel,9076.65,2025-06-25
+DV25-00499,BRV-02480,Remplacement saladette / table réfrigérée,5851.68,FA2025-015356,vente_materiel,5851.68,2025-07-16
+DV25-00505,BRV-04838,Remplacement équipement,1859.22,FA2025-015357,vente_materiel,1859.22,2025-07-09
+DV25-00514,BRV-01647,Installation chambre froide / cuisine complète,52693.04,FA2025-015358,acompte,15807.91,2025-04-25
+DV25-00514,BRV-01647,Installation chambre froide / cuisine complète,52693.04,FA2025-015359,installation,36885.13,2025-06-10
+DV25-00524,BRV-04902,Installation chambre froide / cuisine complète,20908.31,FA2025-015360,acompte,6272.49,2025-06-04
+DV25-00524,BRV-04902,Installation chambre froide / cuisine complète,20908.31,FA2025-015361,installation,14635.82,2025-07-15
+DV25-00525,BRV-04470,Remplacement vitrine réfrigérée,7819.57,FA2025-015362,vente_materiel,7819.57,2025-06-02
+DV25-00526,BRV-01540,Réparation lourde,1290.25,FA2025-015363,reparation,1290.25,2025-05-29
+DV25-00540,BRV-04297,Installation chambre froide / cuisine complète,45535.86,FA2025-015364,acompte,13660.76,2025-05-19
+DV25-00540,BRV-04297,Installation chambre froide / cuisine complète,45535.86,FA2025-015365,installation,31875.1,2025-06-22
+DV25-00543,BRV-03211,Réparation lourde,2365.95,FA2025-015366,reparation,2365.95,2025-06-09
+DV25-00553,BRV-01723,Remplacement saladette / table réfrigérée,7365.81,FA2025-015367,vente_materiel,7365.81,2025-08-06
+DV25-00554,BRV-03736,Réparation lourde,2937.47,FA2025-015368,reparation,2937.47,2025-05-22
+DV25-00560,BRV-01482,Remplacement saladette / table réfrigérée,2355.18,FA2025-015369,vente_materiel,2355.18,2025-06-30
+DV25-00561,BRV-01738,Réparation lourde,3118.82,FA2025-015370,reparation,3118.82,2025-06-08
+DV25-00562,BRV-02083,Remplacement équipement,7380.14,FA2025-015371,vente_materiel,7380.14,2025-07-11
+DV25-00565,BRV-02535,Remplacement équipement,17266.42,FA2025-015372,acompte,5179.93,2025-05-04
+DV25-00565,BRV-02535,Remplacement équipement,17266.42,FA2025-015373,installation,12086.49,2025-06-18
+DV25-00568,BRV-05235,Remplacement équipement,2013.1,FA2025-015374,vente_materiel,2013.1,2025-07-02
+DV25-00571,BRV-05150,Réparation lourde,3479.23,FA2025-015375,reparation,3479.23,2025-05-23
+DV25-00572,BRV-02040,Remplacement équipement,12813.0,FA2025-015376,acompte,3843.9,2025-05-28
+DV25-00572,BRV-02040,Remplacement équipement,12813.0,FA2025-015377,installation,8969.1,2025-07-20
+DV25-00585,BRV-01857,Remplacement équipement,5593.3,FA2025-015378,vente_materiel,5593.3,2025-07-04
+DV25-00590,BRV-03731,Remplacement saladette / table réfrigérée,7852.31,FA2025-015379,vente_materiel,7852.31,2025-07-16
+DV25-00595,BRV-03939,Extension / ajout matériel,4253.01,FA2025-015380,vente_materiel,4253.01,2025-06-30
+DV25-00598,BRV-03260,Extension / ajout matériel,13335.42,FA2025-015381,acompte,4000.63,2025-05-30
+DV25-00598,BRV-03260,Extension / ajout matériel,13335.42,FA2025-015382,installation,9334.79,2025-07-14
+DV25-00600,BRV-05255,Remplacement équipement,18906.35,FA2025-015383,acompte,5671.9,2025-06-21
+DV25-00600,BRV-05255,Remplacement équipement,18906.35,FA2025-015384,installation,13234.44,2025-07-09
+DV25-00605,BRV-05145,Remplacement équipement,7600.63,FA2025-015385,vente_materiel,7600.63,2025-07-04
+DV25-00606,BRV-01614,Remplacement équipement,8878.22,FA2025-015386,vente_materiel,8878.22,2025-08-02
+DV25-00610,BRV-01321,Installation chambre froide / cuisine complète,45517.46,FA2025-015387,acompte,13655.24,2025-05-15
+DV25-00610,BRV-01321,Installation chambre froide / cuisine complète,45517.46,FA2025-015388,installation,31862.22,2025-06-15
+DV25-00612,BRV-03061,Remplacement saladette / table réfrigérée,10210.17,FA2025-015389,acompte,3063.05,2025-05-29
+DV25-00612,BRV-03061,Remplacement saladette / table réfrigérée,10210.17,FA2025-015390,installation,7147.12,2025-06-20
+DV25-00617,BRV-04858,Remplacement équipement,16899.99,FA2025-015391,acompte,5070.0,2025-06-18
+DV25-00617,BRV-04858,Remplacement équipement,16899.99,FA2025-015392,installation,11829.99,2025-07-11
+DV25-00630,BRV-04943,Remplacement équipement,18623.58,FA2025-015393,acompte,5587.07,2025-05-23
+DV25-00630,BRV-04943,Remplacement équipement,18623.58,FA2025-015394,installation,13036.51,2025-07-17
+DV25-00634,BRV-03431,Réparation lourde,3059.64,FA2025-015395,reparation,3059.64,2025-06-19
+DV25-00638,BRV-01991,Réparation lourde,956.82,FA2025-015396,reparation,956.82,2025-07-02
+DV25-00647,BRV-02629,Remplacement équipement,13201.48,FA2025-015397,acompte,3960.44,2025-06-25
+DV25-00647,BRV-02629,Remplacement équipement,13201.48,FA2025-015398,installation,9241.04,2025-07-13
+DV25-00648,BRV-04100,Extension / ajout matériel,14868.2,FA2025-015399,acompte,4460.46,2025-05-28
+DV25-00648,BRV-04100,Extension / ajout matériel,14868.2,FA2025-015400,installation,10407.74,2025-07-26
+DV25-00650,BRV-02698,Réparation lourde,3431.67,FA2025-015401,reparation,3431.67,2025-06-13
+DV25-00656,BRV-01816,Remplacement armoire réfrigérée,1917.55,FA2025-015402,vente_materiel,1917.55,2025-08-08
+DV25-00667,BRV-01994,Réparation lourde,2160.81,FA2025-015403,reparation,2160.81,2025-07-05
+DV25-00672,BRV-03757,Réparation lourde,2664.21,FA2025-015404,reparation,2664.21,2025-06-30
+DV25-00676,BRV-04180,Remplacement équipement,9666.81,FA2025-015405,vente_materiel,9666.81,2025-08-30
+DV25-00678,BRV-02851,Extension / ajout matériel,16983.16,FA2025-015406,acompte,5094.95,2025-06-17
+DV25-00678,BRV-02851,Extension / ajout matériel,16983.16,FA2025-015407,installation,11888.21,2025-07-21
+DV25-00680,BRV-05003,Réparation lourde,2007.87,FA2025-015408,reparation,2007.87,2025-07-10
+DV25-00682,BRV-05120,Réparation lourde,3269.66,FA2025-015409,reparation,3269.66,2025-07-23
+DV25-00683,BRV-04491,Remplacement équipement,4587.01,FA2025-015410,vente_materiel,4587.01,2025-08-06
+DV25-00689,BRV-03274,Remplacement équipement,18214.21,FA2025-015411,acompte,5464.26,2025-06-20
+DV25-00689,BRV-03274,Remplacement équipement,18214.21,FA2025-015412,installation,12749.95,2025-08-07
+DV25-00691,BRV-05220,Remplacement armoire réfrigérée,7519.8,FA2025-015413,vente_materiel,7519.8,2025-08-01
+DV25-00692,BRV-02251,Remplacement chambre froide positive,10749.53,FA2025-015414,acompte,3224.86,2025-06-29
+DV25-00692,BRV-02251,Remplacement chambre froide positive,10749.53,FA2025-015415,installation,7524.67,2025-08-11
+DV25-00694,BRV-04345,Remplacement équipement,4428.94,FA2025-015416,vente_materiel,4428.94,2025-08-08
+DV25-00695,BRV-02672,Installation chambre froide / cuisine complète,13492.69,FA2025-015417,acompte,4047.81,2025-06-03
+DV25-00695,BRV-02672,Installation chambre froide / cuisine complète,13492.69,FA2025-015418,installation,9444.88,2025-06-17
+DV25-00696,BRV-03047,Remplacement équipement,15255.12,FA2025-015419,acompte,4576.54,2025-07-08
+DV25-00696,BRV-03047,Remplacement équipement,15255.12,FA2025-015420,installation,10678.58,2025-08-30
+DV25-00704,BRV-03390,Remplacement équipement,8133.29,FA2025-015421,vente_materiel,8133.29,2025-07-02
+DV25-00705,BRV-02143,Remplacement équipement,12104.83,FA2025-015422,acompte,3631.45,2025-06-26
+DV25-00705,BRV-02143,Remplacement équipement,12104.83,FA2025-015423,installation,8473.38,2025-07-22
+DV25-00708,BRV-03023,Remplacement cellule de refroidissement,7627.99,FA2025-015424,vente_materiel,7627.99,2025-06-28
+DV25-00711,BRV-04378,Remplacement saladette / table réfrigérée,8360.08,FA2025-015425,vente_materiel,8360.08,2025-08-08
+DV25-00717,BRV-03882,Remplacement équipement,18029.04,FA2025-015426,acompte,5408.71,2025-06-30
+DV25-00717,BRV-03882,Remplacement équipement,18029.04,FA2025-015427,installation,12620.33,2025-08-25
+DV25-00723,BRV-03083,Extension / ajout matériel,10341.93,FA2025-015428,acompte,3102.58,2025-06-30
+DV25-00723,BRV-03083,Extension / ajout matériel,10341.93,FA2025-015429,installation,7239.35,2025-08-25
+DV25-00726,BRV-03343,Remplacement équipement,17820.5,FA2025-015430,acompte,5346.15,2025-07-07
+DV25-00726,BRV-03343,Remplacement équipement,17820.5,FA2025-015431,installation,12474.35,2025-08-10
+DV25-00730,BRV-04559,Remplacement vitrine réfrigérée,7888.61,FA2025-015432,vente_materiel,7888.61,2025-08-09
+DV25-00737,BRV-03090,Remplacement équipement,13686.05,FA2025-015433,acompte,4105.81,2025-06-14
+DV25-00737,BRV-03090,Remplacement équipement,13686.05,FA2025-015434,installation,9580.23,2025-08-04
+DV25-00746,BRV-05010,Remplacement équipement,11453.69,FA2025-015435,acompte,3436.11,2025-07-20
+DV25-00746,BRV-05010,Remplacement équipement,11453.69,FA2025-015436,installation,8017.58,2025-09-07
+DV25-00749,BRV-02501,Remplacement chambre froide négative,13912.59,FA2025-015437,acompte,4173.78,2025-07-07
+DV25-00749,BRV-02501,Remplacement chambre froide négative,13912.59,FA2025-015438,installation,9738.81,2025-08-30
+DV25-00752,BRV-03820,Remplacement vitrine réfrigérée,13696.52,FA2025-015439,acompte,4108.96,2025-06-27
+DV25-00752,BRV-03820,Remplacement vitrine réfrigérée,13696.52,FA2025-015440,installation,9587.56,2025-07-19
+DV25-00753,BRV-02898,Réparation lourde,905.97,FA2025-015441,reparation,905.97,2025-07-17
+DV25-00757,BRV-04422,Remplacement équipement,12808.15,FA2025-015442,acompte,3842.44,2025-07-09
+DV25-00757,BRV-04422,Remplacement équipement,12808.15,FA2025-015443,installation,8965.7,2025-09-05
+DV25-00763,BRV-04698,Remplacement vitrine réfrigérée,2921.43,FA2025-015444,vente_materiel,2921.43,2025-07-22
+DV25-00769,BRV-04515,Extension / ajout matériel,21270.61,FA2025-015445,acompte,6381.18,2025-07-12
+DV25-00769,BRV-04515,Extension / ajout matériel,21270.61,FA2025-015446,installation,14889.43,2025-08-19
+DV25-00781,BRV-04145,Remplacement équipement,2739.54,FA2025-015447,vente_materiel,2739.54,2025-09-15
+DV25-00793,BRV-02189,Remplacement vitrine réfrigérée,12294.37,FA2025-015448,acompte,3688.31,2025-07-18
+DV25-00793,BRV-02189,Remplacement vitrine réfrigérée,12294.37,FA2025-015449,installation,8606.06,2025-08-26
+DV25-00799,BRV-04854,Remplacement vitrine réfrigérée,8709.53,FA2025-015450,vente_materiel,8709.53,2025-08-30
+DV25-00802,BRV-03855,Réparation lourde,3097.75,FA2025-015451,reparation,3097.75,2025-07-25
+DV25-00803,BRV-01973,Extension / ajout matériel,3445.02,FA2025-015452,vente_materiel,3445.02,2025-10-01
+DV25-00804,BRV-04010,Remplacement équipement,12242.37,FA2025-015453,acompte,3672.71,2025-07-25
+DV25-00804,BRV-04010,Remplacement équipement,12242.37,FA2025-015454,installation,8569.66,2025-09-05
+DV25-00805,BRV-04725,Extension / ajout matériel,13213.98,FA2025-015455,acompte,3964.19,2025-07-22
+DV25-00805,BRV-04725,Extension / ajout matériel,13213.98,FA2025-015456,installation,9249.79,2025-09-16
+DV25-00806,BRV-04226,Remplacement équipement,15032.79,FA2025-015457,acompte,4509.84,2025-07-17
+DV25-00806,BRV-04226,Remplacement équipement,15032.79,FA2025-015458,installation,10522.95,2025-09-14
+DV25-00808,BRV-02817,Remplacement équipement,16184.31,FA2025-015459,acompte,4855.29,2025-07-22
+DV25-00808,BRV-02817,Remplacement équipement,16184.31,FA2025-015460,installation,11329.02,2025-09-04
+DV25-00810,BRV-01876,Remplacement armoire réfrigérée,13401.93,FA2025-015461,acompte,4020.58,2025-07-25
+DV25-00810,BRV-01876,Remplacement armoire réfrigérée,13401.93,FA2025-015462,installation,9381.35,2025-08-14
+DV25-00814,BRV-02392,Réparation lourde,2522.31,FA2025-015463,reparation,2522.31,2025-07-19
+DV25-00840,BRV-02029,Remplacement vitrine réfrigérée,5154.34,FA2025-015464,vente_materiel,5154.34,2025-08-29
+DV25-00841,BRV-02993,Remplacement saladette / table réfrigérée,10888.09,FA2025-015465,acompte,3266.43,2025-06-30
+DV25-00841,BRV-02993,Remplacement saladette / table réfrigérée,10888.09,FA2025-015466,installation,7621.66,2025-07-20
+DV25-00847,BRV-03241,Extension / ajout matériel,13186.66,FA2025-015467,acompte,3956.0,2025-08-02
+DV25-00847,BRV-03241,Extension / ajout matériel,13186.66,FA2025-015468,installation,9230.66,2025-09-09
+DV25-00853,BRV-04885,Remplacement équipement,5074.42,FA2025-015469,vente_materiel,5074.42,2025-10-04
+DV25-00854,BRV-03934,Remplacement équipement,5142.93,FA2025-015470,vente_materiel,5142.93,2025-08-30
+DV25-00856,BRV-03560,Remplacement équipement,17088.04,FA2025-015471,acompte,5126.41,2025-07-29
+DV25-00856,BRV-03560,Remplacement équipement,17088.04,FA2025-015472,installation,11961.63,2025-09-27
+DV25-00858,BRV-03130,Installation chambre froide / cuisine complète,68329.86,FA2025-015473,acompte,20498.96,2025-08-03
+DV25-00858,BRV-03130,Installation chambre froide / cuisine complète,68329.86,FA2025-015474,installation,47830.9,2025-08-26
+DV25-00859,BRV-02565,Remplacement armoire réfrigérée,1847.21,FA2025-015475,vente_materiel,1847.21,2025-10-04
+DV25-00866,BRV-03967,Installation chambre froide / cuisine complète,47615.92,FA2025-015476,acompte,14284.78,2025-07-24
+DV25-00866,BRV-03967,Installation chambre froide / cuisine complète,47615.92,FA2025-015477,installation,33331.14,2025-08-28
+DV25-00869,BRV-02968,Réparation lourde,2305.56,FA2025-015478,reparation,2305.56,2025-08-15
+DV25-00871,BRV-04462,Extension / ajout matériel,3239.49,FA2025-015479,vente_materiel,3239.49,2025-09-14
+DV25-00873,BRV-02468,Extension / ajout matériel,4815.28,FA2025-015480,vente_materiel,4815.28,2025-09-04
+DV25-00875,BRV-01825,Réparation lourde,1755.06,FA2025-015481,reparation,1755.06,2025-09-15
+DV25-00876,BRV-05213,Remplacement équipement,7630.23,FA2025-015482,vente_materiel,7630.23,2025-08-07
+DV25-00885,BRV-01829,Remplacement équipement,13980.46,FA2025-015483,acompte,4194.14,2025-08-12
+DV25-00885,BRV-01829,Remplacement équipement,13980.46,FA2025-015484,installation,9786.32,2025-10-09
+DV25-00891,BRV-02723,Réparation lourde,2493.72,FA2025-015485,reparation,2493.72,2025-08-16
+DV25-00894,BRV-02309,Extension / ajout matériel,17170.99,FA2025-015486,acompte,5151.3,2025-07-25
+DV25-00894,BRV-02309,Extension / ajout matériel,17170.99,FA2025-015487,installation,12019.69,2025-09-04
+DV25-00896,BRV-03728,Réparation lourde,780.94,FA2025-015488,reparation,780.94,2025-08-27
+DV25-00898,BRV-04894,Remplacement équipement,10352.85,FA2025-015489,acompte,3105.86,2025-08-05
+DV25-00898,BRV-04894,Remplacement équipement,10352.85,FA2025-015490,installation,7246.99,2025-08-26
+DV25-00913,BRV-02789,Remplacement chambre froide négative,4106.55,FA2025-015491,vente_materiel,4106.55,2025-10-13
+DV25-00914,BRV-04634,Réparation lourde,736.36,FA2025-015492,reparation,736.36,2025-09-13
+DV25-00919,BRV-03792,Extension / ajout matériel,7049.05,FA2025-015493,vente_materiel,7049.05,2025-08-25
+DV25-00920,BRV-03033,Extension / ajout matériel,12428.12,FA2025-015494,acompte,3728.44,2025-07-27
+DV25-00920,BRV-03033,Extension / ajout matériel,12428.12,FA2025-015495,installation,8699.68,2025-09-06
+DV25-00935,BRV-04865,Remplacement vitrine réfrigérée,11447.53,FA2025-015496,acompte,3434.26,2025-08-10
+DV25-00935,BRV-04865,Remplacement vitrine réfrigérée,11447.53,FA2025-015497,installation,8013.27,2025-09-23
+DV25-00936,BRV-02946,Remplacement vitrine réfrigérée,11245.2,FA2025-015498,acompte,3373.56,2025-08-13
+DV25-00936,BRV-02946,Remplacement vitrine réfrigérée,11245.2,FA2025-015499,installation,7871.64,2025-09-13
+DV25-00940,BRV-02966,Remplacement équipement,2328.4,FA2025-015500,vente_materiel,2328.4,2025-10-13
+DV25-00944,BRV-01552,Remplacement équipement,18228.11,FA2025-015501,acompte,5468.43,2025-07-22
+DV25-00944,BRV-01552,Remplacement équipement,18228.11,FA2025-015502,installation,12759.68,2025-08-18
+DV25-00950,BRV-02509,Réparation lourde,1273.17,FA2025-015503,reparation,1273.17,2025-09-07
+DV25-00955,BRV-04720,Réparation lourde,776.89,FA2025-015504,reparation,776.89,2025-09-03
+DV25-00959,BRV-05011,Extension / ajout matériel,21015.85,FA2025-015505,acompte,6304.75,2025-07-26
+DV25-00959,BRV-05011,Extension / ajout matériel,21015.85,FA2025-015506,installation,14711.09,2025-08-17
+DV25-00962,BRV-02698,Réparation lourde,2232.46,FA2025-015507,reparation,2232.46,2025-09-15
+DV25-00963,BRV-03761,Remplacement équipement,2978.45,FA2025-015508,vente_materiel,2978.45,2025-08-28
+DV25-00965,BRV-05011,Extension / ajout matériel,13134.07,FA2025-015509,acompte,3940.22,2025-07-24
+DV25-00965,BRV-05011,Extension / ajout matériel,13134.07,FA2025-015510,installation,9193.85,2025-09-02
+DV25-00967,BRV-01432,Remplacement vitrine réfrigérée,3564.21,FA2025-015511,vente_materiel,3564.21,2025-08-29
+DV25-00971,BRV-04373,Remplacement vitrine réfrigérée,9173.5,FA2025-015512,vente_materiel,9173.5,2025-10-07
+DV25-00975,BRV-03045,Remplacement équipement,2240.67,FA2025-015513,vente_materiel,2240.67,2025-09-20
+DV25-00981,BRV-04783,Réparation lourde,2680.22,FA2025-015514,reparation,2680.22,2025-10-11
+DV25-00982,BRV-02940,Extension / ajout matériel,3321.79,FA2025-015515,vente_materiel,3321.79,2025-10-08
+DV25-00986,BRV-03482,Remplacement équipement,15806.03,FA2025-015516,acompte,4741.81,2025-09-24
+DV25-00986,BRV-03482,Remplacement équipement,15806.03,FA2025-015517,installation,11064.22,2025-11-08
+DV25-00995,BRV-01943,Remplacement équipement,3175.29,FA2025-015518,vente_materiel,3175.29,2025-10-02
+DV25-01000,BRV-05056,Remplacement équipement,15730.91,FA2025-015519,acompte,4719.27,2025-08-07
+DV25-01000,BRV-05056,Remplacement équipement,15730.91,FA2025-015520,installation,11011.64,2025-08-20
+DV25-01002,BRV-04615,Remplacement armoire réfrigérée,2641.38,FA2025-015521,vente_materiel,2641.38,2025-09-14
+DV25-01006,BRV-02593,Remplacement équipement,2273.4,FA2025-015522,vente_materiel,2273.4,2025-11-01
+DV25-01016,BRV-02280,Extension / ajout matériel,11722.12,FA2025-015523,acompte,3516.64,2025-09-05
+DV25-01016,BRV-02280,Extension / ajout matériel,11722.12,FA2025-015524,installation,8205.48,2025-10-06
+DV25-01017,BRV-03515,Remplacement équipement,14268.48,FA2025-015525,acompte,4280.54,2025-09-11
+DV25-01017,BRV-03515,Remplacement équipement,14268.48,FA2025-015526,installation,9987.94,2025-10-01
+DV25-01018,BRV-04775,Extension / ajout matériel,18082.18,FA2025-015527,acompte,5424.65,2025-09-21
+DV25-01018,BRV-04775,Extension / ajout matériel,18082.18,FA2025-015528,installation,12657.53,2025-10-30
+DV25-01019,BRV-04848,Installation chambre froide / cuisine complète,31671.15,FA2025-015529,acompte,9501.34,2025-09-04
+DV25-01019,BRV-04848,Installation chambre froide / cuisine complète,31671.15,FA2025-015530,installation,22169.81,2025-09-30
+DV25-01020,BRV-03397,Remplacement cellule de refroidissement,6084.35,FA2025-015531,vente_materiel,6084.35,2025-09-25
+DV25-01026,BRV-05005,Installation chambre froide / cuisine complète,50225.86,FA2025-015532,acompte,15067.76,2025-10-02
+DV25-01026,BRV-05005,Installation chambre froide / cuisine complète,50225.86,FA2025-015533,installation,35158.1,2025-11-08
+DV25-01027,BRV-04834,Installation chambre froide / cuisine complète,67077.05,FA2025-015534,acompte,20123.12,2025-08-20
+DV25-01027,BRV-04834,Installation chambre froide / cuisine complète,67077.05,FA2025-015535,installation,46953.93,2025-09-06
+DV25-01028,BRV-02609,Remplacement cellule de refroidissement,3266.35,FA2025-015536,vente_materiel,3266.35,2025-10-08
+DV25-01029,BRV-05090,Réparation lourde,708.55,FA2025-015537,reparation,708.55,2025-09-03
+DV25-01030,BRV-04550,Réparation lourde,804.19,FA2025-015538,reparation,804.19,2025-09-19
+DV25-01032,BRV-01536,Remplacement équipement,2507.49,FA2025-015539,vente_materiel,2507.49,2025-10-05
+DV25-01037,BRV-03541,Remplacement saladette / table réfrigérée,12710.66,FA2025-015540,acompte,3813.2,2025-09-02
+DV25-01037,BRV-03541,Remplacement saladette / table réfrigérée,12710.66,FA2025-015541,installation,8897.46,2025-10-12
+DV25-01038,BRV-01748,Réparation lourde,653.87,FA2025-015542,reparation,653.87,2025-09-28
+DV25-01044,BRV-02520,Remplacement équipement,14099.57,FA2025-015543,acompte,4229.87,2025-08-24
+DV25-01044,BRV-02520,Remplacement équipement,14099.57,FA2025-015544,installation,9869.7,2025-09-13
+DV25-01045,BRV-03838,Remplacement cellule de refroidissement,4315.88,FA2025-015545,vente_materiel,4315.88,2025-10-08
+DV25-01046,BRV-01398,Remplacement vitrine réfrigérée,7725.11,FA2025-015546,vente_materiel,7725.11,2025-09-17
+DV25-01061,BRV-02183,Extension / ajout matériel,6499.57,FA2025-015547,vente_materiel,6499.57,2025-10-03
+DV25-01064,BRV-04654,Extension / ajout matériel,20095.2,FA2025-015548,acompte,6028.56,2025-08-18
+DV25-01064,BRV-04654,Extension / ajout matériel,20095.2,FA2025-015549,installation,14066.64,2025-09-15
+DV25-01065,BRV-01964,Installation chambre froide / cuisine complète,42672.9,FA2025-015550,acompte,12801.87,2025-08-17
+DV25-01065,BRV-01964,Installation chambre froide / cuisine complète,42672.9,FA2025-015551,installation,29871.03,2025-09-22
+DV25-01069,BRV-04366,Remplacement équipement,4811.55,FA2025-015552,vente_materiel,4811.55,2025-10-13
+DV25-01075,BRV-05116,Extension / ajout matériel,19430.87,FA2025-015553,acompte,5829.26,2025-09-15
+DV25-01075,BRV-05116,Extension / ajout matériel,19430.87,FA2025-015554,installation,13601.61,2025-10-19
+DV25-01078,BRV-01281,Remplacement équipement,9239.34,FA2025-015555,vente_materiel,9239.34,2025-09-25
+DV25-01079,BRV-05229,Extension / ajout matériel,11369.71,FA2025-015556,acompte,3410.91,2025-09-06
+DV25-01079,BRV-05229,Extension / ajout matériel,11369.71,FA2025-015557,installation,7958.8,2025-09-24
+DV25-01081,BRV-05111,Installation chambre froide / cuisine complète,17642.86,FA2025-015558,acompte,5292.86,2025-09-06
+DV25-01081,BRV-05111,Installation chambre froide / cuisine complète,17642.86,FA2025-015559,installation,12350.0,2025-09-29
+DV25-01086,BRV-01336,Remplacement équipement,2150.55,FA2025-015560,vente_materiel,2150.55,2025-11-19
+DV25-01087,BRV-04652,Réparation lourde,2414.9,FA2025-015561,reparation,2414.9,2025-09-09
+DV25-01088,BRV-01882,Réparation lourde,2688.86,FA2025-015562,reparation,2688.86,2025-10-08
+DV25-01089,BRV-02480,Extension / ajout matériel,7891.09,FA2025-015563,vente_materiel,7891.09,2025-11-13
+DV25-01093,BRV-03287,Extension / ajout matériel,18446.42,FA2025-015564,acompte,5533.93,2025-09-18
+DV25-01093,BRV-03287,Extension / ajout matériel,18446.42,FA2025-015565,installation,12912.49,2025-10-08
+DV25-01100,BRV-04151,Remplacement équipement,16303.97,FA2025-015566,acompte,4891.19,2025-09-11
+DV25-01100,BRV-04151,Remplacement équipement,16303.97,FA2025-015567,installation,11412.78,2025-11-03
+DV25-01101,BRV-02666,Installation chambre froide / cuisine complète,16958.48,FA2025-015568,acompte,5087.54,2025-09-24
+DV25-01101,BRV-02666,Installation chambre froide / cuisine complète,16958.48,FA2025-015569,installation,11870.94,2025-10-16
+DV25-01104,BRV-02410,Remplacement équipement,4366.9,FA2025-015570,vente_materiel,4366.9,2025-11-06
+DV25-01107,BRV-03273,Remplacement vitrine réfrigérée,9236.79,FA2025-015571,vente_materiel,9236.79,2025-09-25
+DV25-01109,BRV-05008,Réparation lourde,2692.65,FA2025-015572,reparation,2692.65,2025-09-16
+DV25-01110,BRV-02013,Remplacement équipement,2843.81,FA2025-015573,vente_materiel,2843.81,2025-11-06
+DV25-01113,BRV-04627,Remplacement équipement,4638.37,FA2025-015574,vente_materiel,4638.37,2025-10-19
+DV25-01114,BRV-02946,Remplacement équipement,8254.34,FA2025-015575,vente_materiel,8254.34,2025-10-27
+DV25-01117,BRV-05249,Remplacement vitrine réfrigérée,8588.13,FA2025-015576,vente_materiel,8588.13,2025-10-05
+DV25-01118,BRV-02320,Remplacement vitrine réfrigérée,13169.48,FA2025-015577,acompte,3950.84,2025-08-24
+DV25-01118,BRV-02320,Remplacement vitrine réfrigérée,13169.48,FA2025-015578,installation,9218.64,2025-09-19
+DV25-01129,BRV-02945,Extension / ajout matériel,17294.47,FA2025-015579,acompte,5188.34,2025-10-01
+DV25-01129,BRV-02945,Extension / ajout matériel,17294.47,FA2025-015580,installation,12106.13,2025-12-01
+DV25-01137,BRV-03398,Extension / ajout matériel,18737.29,FA2025-015581,acompte,5621.19,2025-09-10
+DV25-01137,BRV-03398,Extension / ajout matériel,18737.29,FA2025-015582,installation,13116.1,2025-09-30
+DV25-01146,BRV-03975,Remplacement vitrine réfrigérée,3680.73,FA2025-015583,vente_materiel,3680.73,2025-11-14
+DV25-01148,BRV-02539,Remplacement saladette / table réfrigérée,13598.32,FA2025-015584,acompte,4079.5,2025-10-14
+DV25-01148,BRV-02539,Remplacement saladette / table réfrigérée,13598.32,FA2025-015585,installation,9518.82,2025-11-13
+DV25-01152,BRV-04525,Remplacement équipement,13331.81,FA2025-015586,acompte,3999.54,2025-09-29
+DV25-01152,BRV-04525,Remplacement équipement,13331.81,FA2025-015587,installation,9332.27,2025-11-11
+DV25-01153,BRV-02634,Remplacement équipement,14995.3,FA2026-014782,acompte,4498.59,2026-01-21
+DV25-01153,BRV-02634,Remplacement équipement,14995.3,FA2026-014783,installation,10496.71,2026-02-09
+DV25-01154,BRV-03670,Remplacement équipement,15849.86,FA2025-015588,acompte,4754.96,2025-09-20
+DV25-01154,BRV-03670,Remplacement équipement,15849.86,FA2025-015589,installation,11094.9,2025-11-10
+DV25-01157,BRV-03986,Remplacement vitrine réfrigérée,2120.83,FA2025-015590,vente_materiel,2120.83,2025-10-12
+DV25-01158,BRV-02915,Remplacement cellule de refroidissement,12419.38,FA2025-015591,acompte,3725.81,2025-09-04
+DV25-01158,BRV-02915,Remplacement cellule de refroidissement,12419.38,FA2025-015592,installation,8693.57,2025-10-31
+DV25-01159,BRV-02215,Réparation lourde,2635.04,FA2025-015593,reparation,2635.04,2025-10-01
+DV25-01160,BRV-04606,Réparation lourde,3288.15,FA2025-015594,reparation,3288.15,2025-10-01
+DV25-01166,BRV-03804,Remplacement équipement,11873.23,FA2025-015595,acompte,3561.97,2025-09-05
+DV25-01166,BRV-03804,Remplacement équipement,11873.23,FA2025-015596,installation,8311.26,2025-11-04
+DV25-01167,BRV-03443,Installation chambre froide / cuisine complète,30958.95,FA2025-015597,acompte,9287.68,2025-09-09
+DV25-01167,BRV-03443,Installation chambre froide / cuisine complète,30958.95,FA2025-015598,installation,21671.26,2025-10-13
+DV25-01171,BRV-04201,Installation chambre froide / cuisine complète,28492.67,FA2025-015599,acompte,8547.8,2025-09-22
+DV25-01171,BRV-04201,Installation chambre froide / cuisine complète,28492.67,FA2025-015600,installation,19944.87,2025-11-11
+DV25-01181,BRV-03800,Extension / ajout matériel,14284.51,FA2025-015601,acompte,4285.35,2025-09-20
+DV25-01181,BRV-03800,Extension / ajout matériel,14284.51,FA2025-015602,installation,9999.16,2025-10-22
+DV25-01182,BRV-01287,Remplacement équipement,18399.84,FA2025-015603,acompte,5519.95,2025-09-15
+DV25-01182,BRV-01287,Remplacement équipement,18399.84,FA2025-015604,installation,12879.89,2025-11-04
+DV25-01184,BRV-01336,Remplacement chambre froide négative,5004.27,FA2025-015605,vente_materiel,5004.27,2025-10-04
+DV25-01191,BRV-01738,Extension / ajout matériel,8228.52,FA2025-015606,vente_materiel,8228.52,2025-10-29
+DV25-01196,BRV-03731,Remplacement vitrine réfrigérée,4433.3,FA2025-015607,vente_materiel,4433.3,2025-12-17
+DV25-01198,BRV-05179,Remplacement vitrine réfrigérée,4298.28,FA2025-015608,vente_materiel,4298.28,2025-10-22
+DV25-01201,BRV-01416,Réparation lourde,662.41,FA2025-015609,reparation,662.41,2025-10-21
+DV25-01205,BRV-04327,Remplacement équipement,10093.73,FA2025-015610,acompte,3028.12,2025-09-15
+DV25-01205,BRV-04327,Remplacement équipement,10093.73,FA2025-015611,installation,7065.61,2025-11-14
+DV25-01206,BRV-02133,Remplacement équipement,13167.48,FA2025-015612,acompte,3950.24,2025-10-07
+DV25-01206,BRV-02133,Remplacement équipement,13167.48,FA2025-015613,installation,9217.24,2025-11-15
+DV25-01214,BRV-04354,Extension / ajout matériel,4761.97,FA2025-015614,vente_materiel,4761.97,2025-10-29
+DV25-01218,BRV-03758,Installation chambre froide / cuisine complète,30804.45,FA2025-015615,acompte,9241.33,2025-10-07
+DV25-01218,BRV-03758,Installation chambre froide / cuisine complète,30804.45,FA2025-015616,installation,21563.11,2025-11-14
+DV25-01220,BRV-04486,Remplacement armoire réfrigérée,12803.98,FA2025-015617,acompte,3841.19,2025-10-06
+DV25-01220,BRV-04486,Remplacement armoire réfrigérée,12803.98,FA2025-015618,installation,8962.79,2025-11-19
+DV25-01228,BRV-01802,Remplacement armoire réfrigérée,13428.5,FA2025-015619,acompte,4028.55,2025-10-02
+DV25-01228,BRV-01802,Remplacement armoire réfrigérée,13428.5,FA2025-015620,installation,9399.95,2025-11-12
+DV25-01234,BRV-04639,Remplacement équipement,9384.79,FA2025-015621,vente_materiel,9384.79,2025-11-09
+DV25-01235,BRV-03272,Remplacement équipement,10004.21,FA2025-015622,acompte,3001.26,2025-10-13
+DV25-01235,BRV-03272,Remplacement équipement,10004.21,FA2025-015623,installation,7002.95,2025-11-29
+DV25-01236,BRV-01334,Remplacement équipement,12197.61,FA2025-015624,acompte,3659.28,2025-10-29
+DV25-01236,BRV-01334,Remplacement équipement,12197.61,FA2025-015625,installation,8538.33,2025-12-01
+DV25-01238,BRV-04633,Remplacement équipement,7788.72,FA2025-015626,vente_materiel,7788.72,2025-11-25
+DV25-01239,BRV-02085,Remplacement équipement,16701.08,FA2025-015627,acompte,5010.32,2025-09-29
+DV25-01239,BRV-02085,Remplacement équipement,16701.08,FA2025-015628,installation,11690.76,2025-11-07
+DV25-01248,BRV-03591,Remplacement chambre froide négative,8954.21,FA2025-015629,vente_materiel,8954.21,2025-10-20
+DV25-01250,BRV-03986,Réparation lourde,1510.62,FA2025-015630,reparation,1510.62,2025-10-25
+DV25-01256,BRV-02209,Remplacement équipement,6254.3,FA2025-015631,vente_materiel,6254.3,2025-11-18
+DV25-01258,BRV-03546,Extension / ajout matériel,10584.97,FA2025-015632,acompte,3175.49,2025-10-10
+DV25-01258,BRV-03546,Extension / ajout matériel,10584.97,FA2025-015633,installation,7409.48,2025-12-01
+DV25-01267,BRV-02537,Installation chambre froide / cuisine complète,47005.67,FA2025-015634,acompte,14101.7,2025-10-15
+DV25-01267,BRV-02537,Installation chambre froide / cuisine complète,47005.67,FA2025-015635,installation,32903.97,2025-11-17
+DV25-01268,BRV-04573,Installation chambre froide / cuisine complète,49209.02,FA2025-015636,acompte,14762.71,2025-10-14
+DV25-01268,BRV-04573,Installation chambre froide / cuisine complète,49209.02,FA2025-015637,installation,34446.31,2025-11-22
+DV25-01270,BRV-04304,Remplacement vitrine réfrigérée,9950.33,FA2025-015638,vente_materiel,9950.33,2025-10-31
+DV25-01275,BRV-02532,Remplacement équipement,18208.46,FA2025-015639,acompte,5462.54,2025-10-17
+DV25-01275,BRV-02532,Remplacement équipement,18208.46,FA2025-015640,installation,12745.92,2025-11-26
+DV25-01279,BRV-03593,Remplacement équipement,2772.33,FA2025-015641,vente_materiel,2772.33,2025-10-19
+DV25-01280,BRV-04105,Remplacement équipement,7391.56,FA2025-015642,vente_materiel,7391.56,2025-12-12
+DV25-01283,BRV-05153,Installation chambre froide / cuisine complète,30627.48,FA2025-015643,acompte,9188.24,2025-10-28
+DV25-01283,BRV-05153,Installation chambre froide / cuisine complète,30627.48,FA2025-015644,installation,21439.24,2025-12-24
+DV25-01284,BRV-05201,Remplacement vitrine réfrigérée,7763.96,FA2025-015645,vente_materiel,7763.96,2025-12-16
+DV25-01285,BRV-03210,Remplacement armoire réfrigérée,9960.03,FA2025-015646,vente_materiel,9960.03,2025-11-11
+DV25-01288,BRV-04128,Réparation lourde,2548.88,FA2025-015647,reparation,2548.88,2025-11-25
+DV25-01289,BRV-03179,Remplacement équipement,6560.84,FA2025-015648,vente_materiel,6560.84,2025-10-28
+DV25-01291,BRV-03037,Remplacement équipement,10721.33,FA2025-015649,acompte,3216.4,2025-11-02
+DV25-01291,BRV-03037,Remplacement équipement,10721.33,FA2025-015650,installation,7504.93,2025-12-16
+DV25-01292,BRV-02531,Remplacement équipement,16200.2,FA2025-015651,acompte,4860.06,2025-10-28
+DV25-01292,BRV-02531,Remplacement équipement,16200.2,FA2025-015652,installation,11340.14,2025-12-01
+DV25-01293,BRV-04839,Réparation lourde,765.06,FA2025-015653,reparation,765.06,2025-10-26
+DV25-01299,BRV-04875,Remplacement équipement,2350.3,FA2025-015654,vente_materiel,2350.3,2025-12-24
+DV25-01300,BRV-04124,Remplacement équipement,3118.23,FA2025-015655,vente_materiel,3118.23,2025-11-16
+DV25-01302,BRV-01337,Extension / ajout matériel,9444.12,FA2025-015656,vente_materiel,9444.12,2025-11-27
+DV25-01307,BRV-01285,Remplacement armoire réfrigérée,1943.19,FA2025-015657,vente_materiel,1943.19,2025-11-15
+DV25-01308,BRV-04906,Remplacement vitrine réfrigérée,13407.51,FA2025-015658,acompte,4022.25,2025-09-25
+DV25-01308,BRV-04906,Remplacement vitrine réfrigérée,13407.51,FA2025-015659,installation,9385.26,2025-10-15
+DV25-01313,BRV-01789,Réparation lourde,2860.73,FA2025-015660,reparation,2860.73,2025-11-04
+DV25-01317,BRV-02927,Extension / ajout matériel,19886.66,FA2025-015661,acompte,5966.0,2025-10-24
+DV25-01317,BRV-02927,Extension / ajout matériel,19886.66,FA2025-015662,installation,13920.66,2025-11-03
+DV25-01318,BRV-03524,Remplacement vitrine réfrigérée,9977.85,FA2025-015663,vente_materiel,9977.85,2025-12-26
+DV25-01322,BRV-04877,Remplacement équipement,8776.81,FA2025-015664,vente_materiel,8776.81,2025-12-03
+DV25-01324,BRV-02382,Remplacement équipement,11740.5,FA2025-015665,acompte,3522.15,2025-10-25
+DV25-01324,BRV-02382,Remplacement équipement,11740.5,FA2025-015666,installation,8218.35,2025-11-26
+DV25-01330,BRV-01347,Réparation lourde,3088.19,FA2025-015667,reparation,3088.19,2025-10-10
+DV25-01332,BRV-04559,Remplacement équipement,6142.27,FA2025-015668,vente_materiel,6142.27,2025-12-22
+DV25-01333,BRV-04040,Extension / ajout matériel,6306.78,FA2025-015669,vente_materiel,6306.78,2025-10-30
+DV25-01334,BRV-02161,Remplacement équipement,6614.82,FA2025-015670,vente_materiel,6614.82,2025-12-05
+DV25-01335,BRV-04818,Remplacement équipement,12852.2,FA2025-015671,acompte,3855.66,2025-10-21
+DV25-01335,BRV-04818,Remplacement équipement,12852.2,FA2025-015672,installation,8996.54,2025-11-06
+DV25-01344,BRV-03711,Remplacement équipement,12081.36,FA2025-015673,acompte,3624.41,2025-11-02
+DV25-01344,BRV-03711,Remplacement équipement,12081.36,FA2025-015674,installation,8456.95,2025-11-19
+DV25-01346,BRV-01230,Remplacement équipement,18366.31,FA2025-015675,acompte,5509.89,2025-10-13
+DV25-01346,BRV-01230,Remplacement équipement,18366.31,FA2025-015676,installation,12856.42,2025-12-08
+DV25-01347,BRV-02560,Installation chambre froide / cuisine complète,31813.01,FA2025-015677,acompte,9543.9,2025-10-09
+DV25-01347,BRV-02560,Installation chambre froide / cuisine complète,31813.01,FA2025-015678,installation,22269.11,2025-10-23
+DV25-01348,BRV-01427,Réparation lourde,616.75,FA2025-015679,reparation,616.75,2025-11-11
+DV25-01349,BRV-05187,Réparation lourde,1635.47,FA2025-015680,reparation,1635.47,2025-11-10
+DV25-01352,BRV-03736,Remplacement équipement,6327.55,FA2026-014784,vente_materiel,6327.55,2026-01-16
+DV25-01357,BRV-03644,Installation chambre froide / cuisine complète,106696.1,FA2025-015681,acompte,32008.83,2025-10-21
+DV25-01357,BRV-03644,Installation chambre froide / cuisine complète,106696.1,FA2025-015682,installation,74687.27,2025-11-24
+DV25-01358,BRV-03281,Remplacement équipement,5889.49,FA2025-015683,vente_materiel,5889.49,2025-11-09
+DV25-01359,BRV-01876,Extension / ajout matériel,10313.84,FA2025-015684,acompte,3094.15,2025-10-18
+DV25-01359,BRV-01876,Extension / ajout matériel,10313.84,FA2025-015685,installation,7219.69,2025-11-28
+DV25-01363,BRV-03414,Extension / ajout matériel,18214.69,FA2025-015686,acompte,5464.41,2025-10-20
+DV25-01363,BRV-03414,Extension / ajout matériel,18214.69,FA2025-015687,installation,12750.28,2025-11-22
+DV25-01371,BRV-04492,Remplacement équipement,8895.28,FA2025-015688,vente_materiel,8895.28,2025-12-29
+DV25-01372,BRV-04268,Extension / ajout matériel,17669.6,FA2025-015689,acompte,5300.88,2025-10-21
+DV25-01372,BRV-04268,Extension / ajout matériel,17669.6,FA2025-015690,installation,12368.72,2025-11-20
+DV25-01376,BRV-04563,Remplacement équipement,4134.59,FA2025-015691,vente_materiel,4134.59,2025-11-28
+DV25-01377,BRV-01771,Extension / ajout matériel,10025.36,FA2025-015692,acompte,3007.61,2025-11-18
+DV25-01377,BRV-01771,Extension / ajout matériel,10025.36,FA2025-015693,installation,7017.75,2025-12-28
+DV25-01383,BRV-05024,Réparation lourde,3163.03,FA2025-015694,reparation,3163.03,2025-12-02
+DV25-01388,BRV-05152,Remplacement équipement,6092.55,FA2025-015695,vente_materiel,6092.55,2025-12-12
+DV25-01389,BRV-05044,Extension / ajout matériel,10527.04,FA2025-015696,acompte,3158.11,2025-11-13
+DV25-01389,BRV-05044,Extension / ajout matériel,10527.04,FA2025-015697,installation,7368.93,2025-12-16
+DV25-01391,BRV-03331,Remplacement chambre froide négative,9024.22,FA2025-015698,vente_materiel,9024.22,2025-11-03
+DV25-01393,BRV-03021,Remplacement armoire réfrigérée,5625.7,FA2025-015699,vente_materiel,5625.7,2025-12-30
+DV25-01398,BRV-05125,Réparation lourde,2956.67,FA2025-015700,reparation,2956.67,2025-12-07
+DV25-01400,BRV-03420,Remplacement équipement,7961.01,FA2025-015701,vente_materiel,7961.01,2025-12-05
+DV25-01401,BRV-04907,Remplacement équipement,18545.92,FA2025-015702,acompte,5563.78,2025-11-13
+DV25-01401,BRV-04907,Remplacement équipement,18545.92,FA2025-015703,installation,12982.14,2025-12-24
+DV25-01402,BRV-03215,Remplacement équipement,5498.62,FA2025-015704,vente_materiel,5498.62,2025-12-22
+DV25-01404,BRV-01695,Extension / ajout matériel,13458.11,FA2025-015705,acompte,4037.43,2025-10-31
+DV25-01404,BRV-01695,Extension / ajout matériel,13458.11,FA2025-015706,installation,9420.68,2025-12-20
+DV25-01411,BRV-04029,Remplacement équipement,4590.92,FA2025-015707,vente_materiel,4590.92,2025-11-14
+DV25-01414,BRV-03046,Extension / ajout matériel,9941.47,FA2025-015708,vente_materiel,9941.47,2025-12-15
+DV25-01416,BRV-01893,Remplacement équipement,11321.67,FA2025-015709,acompte,3396.5,2025-11-21
+DV25-01416,BRV-01893,Remplacement équipement,11321.67,FA2026-014785,installation,7925.17,2026-01-14
+DV25-01422,BRV-02763,Remplacement équipement,18183.91,FA2025-015710,acompte,5455.17,2025-11-03
+DV25-01422,BRV-02763,Remplacement équipement,18183.91,FA2025-015711,installation,12728.74,2025-12-27
+DV25-01425,BRV-02029,Réparation lourde,1202.11,FA2025-015712,reparation,1202.11,2025-10-25
+DV25-01431,BRV-02772,Remplacement équipement,4651.57,FA2025-015713,vente_materiel,4651.57,2025-12-16
+DV25-01433,BRV-05079,Extension / ajout matériel,18437.61,FA2025-015714,acompte,5531.28,2025-11-24
+DV25-01433,BRV-05079,Extension / ajout matériel,18437.61,FA2025-015715,installation,12906.33,2025-12-09
+DV25-01440,BRV-02592,Réparation lourde,853.74,FA2025-015716,reparation,853.74,2025-11-19
+DV25-01444,BRV-01616,Remplacement équipement,17275.83,FA2025-015717,acompte,5182.75,2025-11-03
+DV25-01444,BRV-01616,Remplacement équipement,17275.83,FA2025-015718,installation,12093.08,2025-12-03
+DV25-01447,BRV-02687,Réparation lourde,1306.56,FA2025-015719,reparation,1306.56,2025-12-11
+DV25-01449,BRV-02305,Réparation lourde,3444.71,FA2025-015720,reparation,3444.71,2025-12-04
+DV25-01450,BRV-05206,Remplacement équipement,15353.19,FA2025-015721,acompte,4605.96,2025-11-10
+DV25-01450,BRV-05206,Remplacement équipement,15353.19,FA2025-015722,installation,10747.23,2025-11-28
+DV25-01459,BRV-03368,Remplacement équipement,7207.78,FA2025-015723,vente_materiel,7207.78,2025-12-09
+DV25-01461,BRV-02850,Installation chambre froide / cuisine complète,13900.64,FA2025-015724,acompte,4170.19,2025-10-30
+DV25-01461,BRV-02850,Installation chambre froide / cuisine complète,13900.64,FA2025-015725,installation,9730.45,2025-12-09
+DV25-01466,BRV-03746,Réparation lourde,3196.08,FA2025-015726,reparation,3196.08,2025-11-16
+DV25-01469,BRV-03297,Extension / ajout matériel,16682.32,FA2025-015727,acompte,5004.7,2025-11-23
+DV25-01469,BRV-03297,Extension / ajout matériel,16682.32,FA2026-014786,installation,11677.62,2026-01-02
+DV25-01478,BRV-02610,Remplacement groupe de condensation,6056.35,FA2025-015728,vente_materiel,6056.35,2025-12-28
+DV25-01479,BRV-02601,Remplacement armoire réfrigérée,3007.06,FA2025-015729,vente_materiel,3007.06,2025-12-28
+DV25-01491,BRV-03854,Extension / ajout matériel,20793.01,FA2025-015730,acompte,6237.9,2025-11-29
+DV25-01491,BRV-03854,Extension / ajout matériel,20793.01,FA2025-015731,installation,14555.11,2025-12-19
+DV25-01505,BRV-01669,Remplacement équipement,4989.41,FA2026-014787,vente_materiel,4989.41,2026-01-30
+DV25-01508,BRV-01436,Installation chambre froide / cuisine complète,44256.52,FA2025-015732,acompte,13276.96,2025-12-20
+DV25-01508,BRV-01436,Installation chambre froide / cuisine complète,44256.52,FA2026-014788,installation,30979.56,2026-02-13
+DV25-01510,BRV-01956,Réparation lourde,2410.42,FA2025-015733,reparation,2410.42,2025-12-23
+DV25-01516,BRV-04344,Réparation lourde,1208.83,FA2026-014789,reparation,1208.83,2026-01-10
+DV25-01517,BRV-02340,Réparation lourde,1414.98,FA2025-015734,reparation,1414.98,2025-12-20
+DV25-01521,BRV-04811,Extension / ajout matériel,3857.62,FA2025-015735,vente_materiel,3857.62,2025-12-31
+DV25-01523,BRV-03139,Installation chambre froide / cuisine complète,62361.07,FA2025-015736,acompte,18708.32,2025-11-08
+DV25-01523,BRV-03139,Installation chambre froide / cuisine complète,62361.07,FA2025-015737,installation,43652.75,2025-12-15
+DV25-01527,BRV-01270,Réparation lourde,2766.45,FA2025-015738,reparation,2766.45,2025-12-23
+DV25-01531,BRV-04885,Remplacement équipement,10150.84,FA2025-015739,acompte,3045.25,2025-12-05
+DV25-01531,BRV-04885,Remplacement équipement,10150.84,FA2026-014790,installation,7105.59,2026-01-25
+DV25-01535,BRV-01824,Remplacement équipement,2349.2,FA2025-015740,vente_materiel,2349.2,2025-12-29
+DV25-01536,BRV-01681,Remplacement équipement,2517.65,FA2026-014791,vente_materiel,2517.65,2026-01-05
+DV25-01538,BRV-01364,Remplacement équipement,3856.17,FA2025-015741,vente_materiel,3856.17,2025-12-16
+DV25-01539,BRV-02991,Extension / ajout matériel,4443.45,FA2025-015742,vente_materiel,4443.45,2025-12-01
+DV25-01540,BRV-03167,Remplacement équipement,17024.19,FA2025-015743,acompte,5107.26,2025-11-29
+DV25-01540,BRV-03167,Remplacement équipement,17024.19,FA2026-014792,installation,11916.93,2026-01-08
+DV25-01541,BRV-03575,Installation chambre froide / cuisine complète,26991.68,FA2025-015744,acompte,8097.5,2025-11-25
+DV25-01541,BRV-03575,Installation chambre froide / cuisine complète,26991.68,FA2025-015745,installation,18894.18,2025-12-10
+DV25-01545,BRV-03694,Remplacement équipement,5739.17,FA2025-015746,vente_materiel,5739.17,2025-12-07
+DV25-01548,BRV-01662,Réparation lourde,2220.63,FA2025-015747,reparation,2220.63,2025-12-19
+DV25-01549,BRV-04469,Remplacement équipement,3166.97,FA2025-015748,vente_materiel,3166.97,2025-12-10
+DV25-01550,BRV-02915,Remplacement équipement,3242.02,FA2026-014793,vente_materiel,3242.02,2026-01-08
+DV25-01554,BRV-05018,Extension / ajout matériel,12091.98,FA2025-015749,acompte,3627.59,2025-12-01
+DV25-01554,BRV-05018,Extension / ajout matériel,12091.98,FA2026-014794,installation,8464.39,2026-01-02
+DV25-01555,BRV-03335,Remplacement équipement,13244.45,FA2025-015750,acompte,3973.34,2025-12-14
+DV25-01555,BRV-03335,Remplacement équipement,13244.45,FA2026-014795,installation,9271.11,2026-01-13
+DV25-01566,BRV-03347,Installation chambre froide / cuisine complète,39765.25,FA2025-015751,acompte,11929.57,2025-11-16
+DV25-01566,BRV-03347,Installation chambre froide / cuisine complète,39765.25,FA2025-015752,installation,27835.67,2025-12-12
+DV25-01568,BRV-03211,Extension / ajout matériel,2582.45,FA2026-014796,vente_materiel,2582.45,2026-01-06
+DV25-01572,BRV-01237,Remplacement équipement,14681.27,FA2026-014797,acompte,4404.38,2026-02-10
+DV25-01572,BRV-01237,Remplacement équipement,14681.27,FA2026-014798,installation,10276.89,2026-04-01
+DV25-01573,BRV-02849,Extension / ajout matériel,14931.54,FA2025-015753,acompte,4479.46,2025-11-16
+DV25-01573,BRV-02849,Extension / ajout matériel,14931.54,FA2026-014799,installation,10452.08,2026-01-04
+DV25-01576,BRV-04743,Remplacement armoire réfrigérée,5490.31,FA2026-014800,vente_materiel,5490.31,2026-01-17
+DV25-01577,BRV-03867,Remplacement chambre froide négative,13532.31,FA2025-015754,acompte,4059.69,2025-12-17
+DV25-01577,BRV-03867,Remplacement chambre froide négative,13532.31,FA2026-014801,installation,9472.62,2026-01-17
+DV25-01578,BRV-04512,Réparation lourde,1164.71,FA2025-015755,reparation,1164.71,2025-12-27
+DV25-01582,BRV-03166,Installation chambre froide / cuisine complète,40534.66,FA2025-015756,acompte,12160.4,2025-11-25
+DV25-01582,BRV-03166,Installation chambre froide / cuisine complète,40534.66,FA2026-014802,installation,28374.26,2026-01-12
+DV25-01583,BRV-01593,Réparation lourde,1722.52,FA2025-015757,reparation,1722.52,2025-12-09
+DV25-01586,BRV-03231,Réparation lourde,1576.02,FA2025-015758,reparation,1576.02,2025-12-24
+DV25-01587,BRV-04325,Remplacement équipement,8286.17,FA2025-015759,vente_materiel,8286.17,2025-12-15
+DV25-01588,BRV-02724,Remplacement équipement,9174.85,FA2026-014803,vente_materiel,9174.85,2026-02-18
+DV25-01592,BRV-03921,Installation chambre froide / cuisine complète,42809.43,FA2025-015760,acompte,12842.83,2025-12-08
+DV25-01592,BRV-03921,Installation chambre froide / cuisine complète,42809.43,FA2026-014804,installation,29966.6,2026-01-14
+DV25-01594,BRV-04331,Remplacement vitrine réfrigérée,1916.54,FA2025-015761,vente_materiel,1916.54,2025-12-29
+DV25-01607,BRV-01819,Remplacement équipement,1891.97,FA2026-014805,vente_materiel,1891.97,2026-02-01
+DV25-01610,BRV-03438,Réparation lourde,3056.06,FA2025-015762,reparation,3056.06,2025-12-11
+DV25-01615,BRV-05259,Remplacement chambre froide positive,11166.51,FA2026-014806,acompte,3349.95,2026-01-11
+DV25-01615,BRV-05259,Remplacement chambre froide positive,11166.51,FA2026-014807,installation,7816.56,2026-02-17
+DV25-01616,BRV-02077,Remplacement vitrine réfrigérée,6558.38,FA2026-014808,vente_materiel,6558.38,2026-02-20
+DV25-01620,BRV-05015,Remplacement équipement,3578.73,FA2026-014809,vente_materiel,3578.73,2026-01-08
+DV25-01626,BRV-01447,Réparation lourde,1626.72,FA2026-014810,reparation,1626.72,2026-01-01
+DV25-01637,BRV-02490,Extension / ajout matériel,19221.78,FA2026-014811,acompte,5766.53,2026-01-16
+DV25-01637,BRV-02490,Extension / ajout matériel,19221.78,FA2026-014812,installation,13455.25,2026-02-01
+DV25-01642,BRV-01909,Remplacement équipement,9211.61,FA2026-014813,vente_materiel,9211.61,2026-01-29
+DV25-01644,BRV-02019,Réparation lourde,1950.67,FA2026-014814,reparation,1950.67,2026-01-20
+DV25-01652,BRV-04506,Remplacement équipement,14125.2,FA2025-015763,acompte,4237.56,2025-12-23
+DV25-01652,BRV-04506,Remplacement équipement,14125.2,FA2026-014815,installation,9887.64,2026-01-08
+DV25-01654,BRV-05170,Extension / ajout matériel,16711.58,FA2025-015764,acompte,5013.47,2025-12-20
+DV25-01654,BRV-05170,Extension / ajout matériel,16711.58,FA2026-014816,installation,11698.11,2026-01-26
+DV25-01667,BRV-04574,Installation chambre froide / cuisine complète,53971.21,FA2026-014817,acompte,16191.36,2026-01-26
+DV25-01667,BRV-04574,Installation chambre froide / cuisine complète,53971.21,FA2026-014818,installation,37779.85,2026-02-13
+DV25-01669,BRV-05065,Remplacement vitrine réfrigérée,3221.94,FA2026-014819,vente_materiel,3221.94,2026-02-02
+DV25-01685,BRV-05154,Réparation lourde,1100.21,FA2026-014820,reparation,1100.21,2026-01-21
+DV25-01690,BRV-02910,Remplacement équipement,10451.98,FA2025-015765,acompte,3135.59,2025-12-11
+DV25-01690,BRV-02910,Remplacement équipement,10451.98,FA2026-014821,installation,7316.39,2026-01-07
+DV25-01691,BRV-03255,Remplacement équipement,18594.97,FA2026-014822,acompte,5578.49,2026-01-19
+DV25-01691,BRV-03255,Remplacement équipement,18594.97,FA2026-014823,installation,13016.48,2026-02-17
+DV25-01692,BRV-01729,Extension / ajout matériel,20296.39,FA2026-014824,acompte,6088.92,2026-01-26
+DV25-01692,BRV-01729,Extension / ajout matériel,20296.39,FA2026-014825,installation,14207.47,2026-03-21
+DV25-01694,BRV-02067,Remplacement équipement,6426.19,FA2026-014826,vente_materiel,6426.19,2026-02-03
+DV25-01696,BRV-03314,Extension / ajout matériel,21165.89,FA2026-014827,acompte,6349.77,2026-01-19
+DV25-01696,BRV-03314,Extension / ajout matériel,21165.89,FA2026-014828,installation,14816.12,2026-02-11
+DV25-01698,BRV-01748,Remplacement vitrine réfrigérée,6919.21,FA2026-014829,vente_materiel,6919.21,2026-01-16
+DV25-01700,BRV-04638,Réparation lourde,663.81,FA2026-014830,reparation,663.81,2026-01-29
+DV25-01714,BRV-03745,Réparation lourde,3382.67,FA2026-014831,reparation,3382.67,2026-01-19
+DV25-01715,BRV-02556,Remplacement équipement,12852.48,FA2026-014832,acompte,3855.74,2026-01-14
+DV25-01715,BRV-02556,Remplacement équipement,12852.48,FA2026-014833,installation,8996.74,2026-02-20
+DV25-01719,BRV-04560,Réparation lourde,2762.98,FA2026-014834,reparation,2762.98,2026-01-16
+DV25-01720,BRV-03059,Remplacement équipement,8981.2,FA2026-014835,vente_materiel,8981.2,2026-01-27
+DV25-01727,BRV-04493,Remplacement équipement,3638.1,FA2026-014836,vente_materiel,3638.1,2026-02-16
+DV25-01730,BRV-01287,Remplacement équipement,12906.89,FA2026-014837,acompte,3872.07,2026-01-02
+DV25-01730,BRV-01287,Remplacement équipement,12906.89,FA2026-014838,installation,9034.82,2026-02-11
+DV25-01736,BRV-03070,Remplacement équipement,17335.41,FA2026-014839,acompte,5200.62,2026-01-16
+DV25-01736,BRV-03070,Remplacement équipement,17335.41,FA2026-014840,installation,12134.79,2026-02-13
+DV25-01742,BRV-02498,Remplacement équipement,13229.3,FA2026-014841,acompte,3968.79,2026-01-14
+DV25-01742,BRV-02498,Remplacement équipement,13229.3,FA2026-014842,installation,9260.51,2026-03-04
+DV25-01743,BRV-02355,Extension / ajout matériel,13523.5,FA2026-014843,acompte,4057.05,2026-01-24
+DV25-01743,BRV-02355,Extension / ajout matériel,13523.5,FA2026-014844,installation,9466.45,2026-02-05
+DV25-01747,BRV-04727,Installation chambre froide / cuisine complète,63673.16,FA2026-014845,acompte,19101.95,2026-01-13
+DV25-01747,BRV-04727,Installation chambre froide / cuisine complète,63673.16,FA2026-014846,installation,44571.21,2026-01-29
+DV25-01748,BRV-02721,Remplacement cellule de refroidissement,4310.91,FA2026-014847,vente_materiel,4310.91,2026-02-21
+DV25-01753,BRV-04156,Remplacement équipement,11308.92,FA2026-014848,acompte,3392.68,2026-01-16
+DV25-01753,BRV-04156,Remplacement équipement,11308.92,FA2026-014849,installation,7916.24,2026-02-11
+DV25-01756,BRV-04946,Remplacement équipement,13178.47,FA2026-014850,acompte,3953.54,2026-01-13
+DV25-01756,BRV-04946,Remplacement équipement,13178.47,FA2026-014851,installation,9224.93,2026-02-15
+DV25-01757,BRV-01632,Extension / ajout matériel,13969.63,FA2025-015766,acompte,4190.89,2025-12-25
+DV25-01757,BRV-01632,Extension / ajout matériel,13969.63,FA2026-014852,installation,9778.74,2026-02-11
+DV25-01766,BRV-01949,Remplacement équipement,12190.57,FA2025-015767,acompte,3657.17,2025-12-26
+DV25-01766,BRV-01949,Remplacement équipement,12190.57,FA2026-014853,installation,8533.4,2026-01-28
+DV25-01768,BRV-03728,Remplacement équipement,15105.54,FA2026-014854,acompte,4531.66,2026-02-02
+DV25-01768,BRV-03728,Remplacement équipement,15105.54,FA2026-014855,installation,10573.88,2026-03-04
+DV25-01772,BRV-04316,Réparation lourde,2261.16,FA2026-014856,reparation,2261.16,2026-01-24
+DV25-01776,BRV-03714,Remplacement équipement,16432.13,FA2026-014857,acompte,4929.64,2026-02-04
+DV25-01776,BRV-03714,Remplacement équipement,16432.13,FA2026-014858,installation,11502.49,2026-03-26
+DV25-01778,BRV-01897,Réparation lourde,675.0,FA2026-014859,reparation,675.0,2026-02-20
+DV25-01782,BRV-03500,Remplacement équipement,7912.14,FA2026-014860,vente_materiel,7912.14,2026-02-14
+DV25-01783,BRV-04408,Remplacement équipement,11606.86,FA2026-014861,acompte,3482.06,2026-02-04
+DV25-01783,BRV-04408,Remplacement équipement,11606.86,FA2026-014862,installation,8124.8,2026-03-16
+DV25-01791,BRV-01583,Réparation lourde,2936.44,FA2026-014863,reparation,2936.44,2026-01-28
+DV25-01794,BRV-04796,Remplacement équipement,8513.98,FA2026-014864,vente_materiel,8513.98,2026-02-17
+DV25-01798,BRV-01731,Réparation lourde,2788.05,FA2026-014865,reparation,2788.05,2026-01-22
+DV25-01804,BRV-05002,Extension / ajout matériel,19344.04,FA2026-014866,acompte,5803.21,2026-01-09
+DV25-01804,BRV-05002,Extension / ajout matériel,19344.04,FA2026-014867,installation,13540.83,2026-03-02
+DV25-01807,BRV-04137,Remplacement vitrine réfrigérée,9058.08,FA2026-014868,vente_materiel,9058.08,2026-03-02
+DV25-01812,BRV-04659,Remplacement équipement,12583.15,FA2026-014869,acompte,3774.94,2026-01-16
+DV25-01812,BRV-04659,Remplacement équipement,12583.15,FA2026-014870,installation,8808.2,2026-03-13
+DV25-01821,BRV-01617,Installation chambre froide / cuisine complète,31084.54,FA2026-014871,acompte,9325.36,2026-01-07
+DV25-01821,BRV-01617,Installation chambre froide / cuisine complète,31084.54,FA2026-014872,installation,21759.18,2026-02-05
+DV25-01843,BRV-04342,Remplacement vitrine réfrigérée,4597.45,FA2026-014873,vente_materiel,4597.45,2026-02-06
+DV26-00002,BRV-02447,Remplacement vitrine réfrigérée,5853.92,FA2026-014874,vente_materiel,5853.92,2026-02-22
+DV26-00008,BRV-02285,Remplacement équipement,17017.83,FA2026-014875,acompte,5105.35,2026-01-07
+DV26-00008,BRV-02285,Remplacement équipement,17017.83,FA2026-014876,installation,11912.48,2026-02-20
+DV26-00010,BRV-05172,Réparation lourde,3026.74,FA2026-014877,reparation,3026.74,2026-02-16
+DV26-00011,BRV-01573,Remplacement équipement,6938.7,FA2026-014878,vente_materiel,6938.7,2026-02-25
+DV26-00012,BRV-01546,Remplacement équipement,7669.87,FA2026-014879,vente_materiel,7669.87,2026-02-25
+DV26-00013,BRV-03930,Remplacement équipement,8255.9,FA2026-014880,vente_materiel,8255.9,2026-02-06
+DV26-00015,BRV-02435,Extension / ajout matériel,14870.86,FA2026-014881,acompte,4461.26,2026-01-12
+DV26-00015,BRV-02435,Extension / ajout matériel,14870.86,FA2026-014882,installation,10409.6,2026-02-10
+DV26-00018,BRV-05014,Remplacement équipement,17832.68,FA2026-014883,acompte,5349.8,2026-02-19
+DV26-00018,BRV-05014,Remplacement équipement,17832.68,FA2026-014884,installation,12482.88,2026-03-25
+DV26-00027,BRV-03010,Installation chambre froide / cuisine complète,81915.72,FA2026-014885,acompte,24574.72,2026-02-06
+DV26-00027,BRV-03010,Installation chambre froide / cuisine complète,81915.72,FA2026-014886,installation,57341.0,2026-03-31
+DV26-00033,BRV-04657,Remplacement équipement,4435.44,FA2026-014887,vente_materiel,4435.44,2026-03-18
+DV26-00034,BRV-04339,Extension / ajout matériel,6781.93,FA2026-014888,vente_materiel,6781.93,2026-03-10
+DV26-00038,BRV-04757,Réparation lourde,2142.87,FA2026-014889,reparation,2142.87,2026-03-01
+DV26-00040,BRV-01678,Remplacement équipement,11099.03,FA2026-014890,acompte,3329.71,2026-01-29
+DV26-00040,BRV-01678,Remplacement équipement,11099.03,FA2026-014891,installation,7769.32,2026-03-04
+DV26-00042,BRV-03222,Installation chambre froide / cuisine complète,79540.7,FA2026-014892,acompte,23862.21,2026-01-27
+DV26-00042,BRV-03222,Installation chambre froide / cuisine complète,79540.7,FA2026-014893,installation,55678.49,2026-03-22
+DV26-00046,BRV-04510,Réparation lourde,3015.35,FA2026-014894,reparation,3015.35,2026-02-03
+DV26-00050,BRV-02205,Remplacement équipement,18049.82,FA2026-014895,acompte,5414.95,2026-02-06
+DV26-00050,BRV-02205,Remplacement équipement,18049.82,FA2026-014896,installation,12634.87,2026-04-02
+DV26-00054,BRV-03519,Remplacement équipement,4820.45,FA2026-014897,vente_materiel,4820.45,2026-02-21
+DV26-00055,BRV-01286,Extension / ajout matériel,13577.52,FA2026-014898,acompte,4073.26,2026-01-31
+DV26-00055,BRV-01286,Extension / ajout matériel,13577.52,FA2026-014899,installation,9504.26,2026-03-14
+DV26-00059,BRV-03819,Réparation lourde,2176.17,FA2026-014900,reparation,2176.17,2026-03-19
+DV26-00061,BRV-05179,Remplacement équipement,3653.29,FA2026-014901,vente_materiel,3653.29,2026-04-02
+DV26-00063,BRV-01731,Remplacement équipement,14304.57,FA2026-014902,acompte,4291.37,2026-02-13
+DV26-00063,BRV-01731,Remplacement équipement,14304.57,FA2026-014903,installation,10013.2,2026-03-31
+DV26-00064,BRV-01600,Remplacement vitrine réfrigérée,5060.89,FA2026-014904,vente_materiel,5060.89,2026-02-28
+DV26-00065,BRV-03274,Réparation lourde,1312.75,FA2026-014905,reparation,1312.75,2026-03-04
+DV26-00074,BRV-05211,Remplacement équipement,13542.34,FA2026-014906,acompte,4062.7,2026-02-01
+DV26-00074,BRV-05211,Remplacement équipement,13542.34,FA2026-014907,installation,9479.64,2026-03-04
+DV26-00075,BRV-04915,Remplacement saladette / table réfrigérée,10369.67,FA2026-014908,acompte,3110.9,2026-02-21
+DV26-00075,BRV-04915,Remplacement saladette / table réfrigérée,10369.67,FA2026-014909,installation,7258.77,2026-03-23
+DV26-00078,BRV-04525,Réparation lourde,2599.57,FA2026-014910,reparation,2599.57,2026-03-14
+DV26-00081,BRV-01468,Remplacement vitrine réfrigérée,10155.89,FA2026-014911,acompte,3046.77,2026-02-02
+DV26-00081,BRV-01468,Remplacement vitrine réfrigérée,10155.89,FA2026-014912,installation,7109.12,2026-03-03
+DV26-00085,BRV-04541,Extension / ajout matériel,7338.61,FA2026-014913,vente_materiel,7338.61,2026-03-24
+DV26-00086,BRV-02912,Remplacement équipement,10950.37,FA2026-014914,acompte,3285.11,2026-03-11
+DV26-00086,BRV-02912,Remplacement équipement,10950.37,FA2026-014915,installation,7665.26,2026-04-09
+DV26-00087,BRV-01800,Remplacement équipement,11051.15,FA2026-014916,acompte,3315.34,2026-03-05
+DV26-00087,BRV-01800,Remplacement équipement,11051.15,FA2026-014917,installation,7735.8,2026-03-28
+DV26-00092,BRV-01508,Remplacement équipement,8850.22,FA2026-014918,vente_materiel,8850.22,2026-03-07
+DV26-00094,BRV-03631,Remplacement équipement,14071.75,FA2026-014919,acompte,4221.52,2026-02-15
+DV26-00094,BRV-03631,Remplacement équipement,14071.75,FA2026-014920,installation,9850.22,2026-03-23
+DV26-00096,BRV-04835,Remplacement vitrine réfrigérée,11590.02,FA2026-014921,acompte,3477.01,2026-01-29
+DV26-00096,BRV-04835,Remplacement vitrine réfrigérée,11590.02,FA2026-014922,installation,8113.01,2026-02-26
+DV26-00101,BRV-04617,Installation chambre froide / cuisine complète,77570.9,FA2026-014923,acompte,23271.27,2026-02-19
+DV26-00101,BRV-04617,Installation chambre froide / cuisine complète,77570.9,FA2026-014924,installation,54299.63,2026-03-28
+DV26-00108,BRV-05168,Remplacement équipement,7975.9,FA2026-014925,vente_materiel,7975.9,2026-05-06
+DV26-00110,BRV-02989,Remplacement équipement,16694.9,FA2026-014926,acompte,5008.47,2026-01-29
+DV26-00110,BRV-02989,Remplacement équipement,16694.9,FA2026-014927,installation,11686.43,2026-02-28
+DV26-00111,BRV-04396,Installation chambre froide / cuisine complète,62013.18,FA2026-014928,acompte,18603.95,2026-02-04
+DV26-00111,BRV-04396,Installation chambre froide / cuisine complète,62013.18,FA2026-014929,installation,43409.23,2026-03-15
+DV26-00123,BRV-01484,Extension / ajout matériel,5690.93,FA2026-014930,vente_materiel,5690.93,2026-05-09
+DV26-00124,BRV-01568,Remplacement équipement,10240.32,FA2026-014931,acompte,3072.1,2026-03-03
+DV26-00124,BRV-01568,Remplacement équipement,10240.32,FA2026-014932,installation,7168.22,2026-03-25
+DV26-00129,BRV-04703,Extension / ajout matériel,4512.58,FA2026-014933,vente_materiel,4512.58,2026-03-27
+DV26-00130,BRV-03920,Remplacement équipement,9967.62,FA2026-014934,vente_materiel,9967.62,2026-05-06
+DV26-00133,BRV-02971,Remplacement équipement,17698.76,FA2026-014935,acompte,5309.63,2026-02-10
+DV26-00133,BRV-02971,Remplacement équipement,17698.76,FA2026-014936,installation,12389.13,2026-03-16
+DV26-00139,BRV-03807,Remplacement équipement,12825.0,FA2026-014937,acompte,3847.5,2026-02-15
+DV26-00139,BRV-03807,Remplacement équipement,12825.0,FA2026-014938,installation,8977.5,2026-03-10
+DV26-00140,BRV-03256,Extension / ajout matériel,14216.32,FA2026-014939,acompte,4264.9,2026-03-06
+DV26-00140,BRV-03256,Extension / ajout matériel,14216.32,FA2026-014940,installation,9951.42,2026-04-22
+DV26-00141,BRV-02731,Remplacement équipement,18591.33,FA2026-014941,acompte,5577.4,2026-02-26
+DV26-00141,BRV-02731,Remplacement équipement,18591.33,FA2026-014942,installation,13013.93,2026-03-20
+DV26-00144,BRV-03975,Remplacement vitrine réfrigérée,12134.5,FA2026-014943,acompte,3640.35,2026-03-13
+DV26-00144,BRV-03975,Remplacement vitrine réfrigérée,12134.5,FA2026-014944,installation,8494.15,2026-04-23
+DV26-00145,BRV-04136,Réparation lourde,2390.1,FA2026-014945,reparation,2390.1,2026-03-27
+DV26-00148,BRV-02279,Remplacement équipement,6632.87,FA2026-014946,vente_materiel,6632.87,2026-03-31
+DV26-00152,BRV-01902,Remplacement équipement,4881.66,FA2026-014947,vente_materiel,4881.66,2026-04-29
+DV26-00156,BRV-04140,Installation chambre froide / cuisine complète,54127.16,FA2026-014948,acompte,16238.15,2026-02-13
+DV26-00156,BRV-04140,Installation chambre froide / cuisine complète,54127.16,FA2026-014949,installation,37889.01,2026-03-27
+DV26-00157,BRV-01431,Installation chambre froide / cuisine complète,120919.25,FA2026-014950,acompte,36275.78,2026-03-06
+DV26-00157,BRV-01431,Installation chambre froide / cuisine complète,120919.25,FA2026-014951,installation,84643.47,2026-04-22
+DV26-00158,BRV-03850,Réparation lourde,2080.57,FA2026-014952,reparation,2080.57,2026-02-26
+DV26-00161,BRV-01512,Remplacement vitrine réfrigérée,4162.31,FA2026-014953,vente_materiel,4162.31,2026-03-21
+DV26-00165,BRV-05026,Réparation lourde,3039.87,FA2026-014954,reparation,3039.87,2026-03-24
+DV26-00180,BRV-03814,Remplacement équipement,4063.4,FA2026-014955,vente_materiel,4063.4,2026-04-24
+DV26-00189,BRV-03654,Extension / ajout matériel,8796.88,FA2026-014956,vente_materiel,8796.88,2026-04-04
+DV26-00194,BRV-01816,Remplacement équipement,3646.76,FA2026-014957,vente_materiel,3646.76,2026-04-15
+DV26-00197,BRV-01713,Remplacement groupe de condensation,11248.92,FA2026-014958,acompte,3374.68,2026-04-02
+DV26-00197,BRV-01713,Remplacement groupe de condensation,11248.92,FA2026-014959,installation,7874.24,2026-04-19
+DV26-00200,BRV-04192,Réparation lourde,2248.95,FA2026-014960,reparation,2248.95,2026-03-26
+DV26-00203,BRV-03128,Extension / ajout matériel,19203.89,FA2026-014961,acompte,5761.17,2026-03-26
+DV26-00203,BRV-03128,Extension / ajout matériel,19203.89,FA2026-014962,installation,13442.72,2026-04-15
+DV26-00205,BRV-01372,Réparation lourde,2373.22,FA2026-014963,reparation,2373.22,2026-03-22
+DV26-00206,BRV-03711,Remplacement équipement,6008.28,FA2026-014964,vente_materiel,6008.28,2026-03-26
+DV26-00207,BRV-02636,Remplacement équipement,14754.35,FA2026-014965,acompte,4426.31,2026-03-17
+DV26-00207,BRV-02636,Remplacement équipement,14754.35,FA2026-014966,installation,10328.05,2026-05-08
+DV26-00212,BRV-02814,Installation chambre froide / cuisine complète,33703.53,FA2026-014967,acompte,10111.06,2026-03-24
+DV26-00212,BRV-02814,Installation chambre froide / cuisine complète,33703.53,FA2026-014968,installation,23592.47,2026-05-21
+DV26-00213,BRV-04234,Remplacement chambre froide négative,8100.67,FA2026-014969,vente_materiel,8100.67,2026-03-26
+DV26-00222,BRV-05045,Remplacement équipement,15062.26,FA2026-014970,acompte,4518.68,2026-03-05
+DV26-00222,BRV-05045,Remplacement équipement,15062.26,FA2026-014971,installation,10543.58,2026-03-31
+DV26-00228,BRV-03544,Remplacement équipement,2711.94,FA2026-014972,vente_materiel,2711.94,2026-04-02
+DV26-00231,BRV-03131,Extension / ajout matériel,9202.03,FA2026-014973,vente_materiel,9202.03,2026-03-18
+DV26-00234,BRV-02657,Remplacement équipement,13453.5,FA2026-014974,acompte,4036.05,2026-03-25
+DV26-00234,BRV-02657,Remplacement équipement,13453.5,FA2026-014975,installation,9417.45,2026-04-18
+DV26-00235,BRV-03652,Remplacement équipement,18880.37,FA2026-014976,acompte,5664.11,2026-03-16
+DV26-00235,BRV-03652,Remplacement équipement,18880.37,FA2026-014977,installation,13216.26,2026-04-14
+DV26-00236,BRV-02831,Installation chambre froide / cuisine complète,58305.6,FA2026-014978,acompte,17491.68,2026-03-16
+DV26-00236,BRV-02831,Installation chambre froide / cuisine complète,58305.6,FA2026-014979,installation,40813.92,2026-05-01
+DV26-00238,BRV-01722,Réparation lourde,1766.14,FA2026-014980,reparation,1766.14,2026-04-09
+DV26-00239,BRV-05181,Remplacement équipement,2372.46,FA2026-014981,vente_materiel,2372.46,2026-05-15
+DV26-00245,BRV-03944,Remplacement équipement,14408.17,FA2026-014982,acompte,4322.45,2026-03-24
+DV26-00245,BRV-03944,Remplacement équipement,14408.17,FA2026-014983,installation,10085.72,2026-04-11
+DV26-00246,BRV-05003,Réparation lourde,979.44,FA2026-014984,reparation,979.44,2026-04-23
+DV26-00256,BRV-04105,Installation chambre froide / cuisine complète,30123.81,FA2026-014985,acompte,9037.14,2026-03-23
+DV26-00256,BRV-04105,Installation chambre froide / cuisine complète,30123.81,FA2026-014986,installation,21086.67,2026-05-09
+DV26-00258,BRV-04482,Remplacement vitrine réfrigérée,3490.04,FA2026-014987,vente_materiel,3490.04,2026-05-02
+DV26-00259,BRV-05198,Remplacement vitrine réfrigérée,6715.53,FA2026-014988,vente_materiel,6715.53,2026-04-23
+DV26-00269,BRV-04176,Remplacement équipement,18405.58,FA2026-014989,acompte,5521.67,2026-03-05
+DV26-00269,BRV-04176,Remplacement équipement,18405.58,FA2026-014990,installation,12883.91,2026-04-25
+DV26-00276,BRV-04392,Remplacement équipement,10245.27,FA2026-014991,acompte,3073.58,2026-03-14
+DV26-00276,BRV-04392,Remplacement équipement,10245.27,FA2026-014992,installation,7171.69,2026-04-26
+DV26-00278,BRV-02038,Extension / ajout matériel,16987.29,FA2026-014993,acompte,5096.19,2026-03-17
+DV26-00278,BRV-02038,Extension / ajout matériel,16987.29,FA2026-014994,installation,11891.1,2026-05-15
+DV26-00282,BRV-01664,Remplacement équipement,17307.58,FA2026-014995,acompte,5192.27,2026-03-24
+DV26-00282,BRV-01664,Remplacement équipement,17307.58,FA2026-014996,installation,12115.31,2026-04-25
+DV26-00284,BRV-02174,Installation chambre froide / cuisine complète,39271.99,FA2026-014997,acompte,11781.6,2026-03-07
+DV26-00284,BRV-02174,Installation chambre froide / cuisine complète,39271.99,FA2026-014998,installation,27490.39,2026-04-11
+DV26-00289,BRV-05133,Remplacement équipement,3025.01,FA2026-014999,vente_materiel,3025.01,2026-05-18
+DV26-00291,BRV-04548,Remplacement équipement,4308.81,FA2026-015000,vente_materiel,4308.81,2026-03-24
+DV26-00294,BRV-01580,Réparation lourde,1654.35,FA2026-015001,reparation,1654.35,2026-04-01
+DV26-00295,BRV-04861,Réparation lourde,1659.89,FA2026-015002,reparation,1659.89,2026-03-31
+DV26-00297,BRV-05141,Remplacement équipement,5606.12,FA2026-015003,vente_materiel,5606.12,2026-05-19
+DV26-00299,BRV-01553,Remplacement équipement,9353.28,FA2026-015004,vente_materiel,9353.28,2026-05-03
+DV26-00301,BRV-02490,Extension / ajout matériel,21981.38,FA2026-015005,acompte,6594.41,2026-03-22
+DV26-00301,BRV-02490,Extension / ajout matériel,21981.38,FA2026-015006,installation,15386.97,2026-04-14
+DV26-00303,BRV-04537,Réparation lourde,651.72,FA2026-015007,reparation,651.72,2026-04-10
+DV26-00307,BRV-01508,Remplacement équipement,3366.35,FA2026-015008,vente_materiel,3366.35,2026-04-20
+DV26-00310,BRV-02950,Remplacement équipement,4547.64,FA2026-015009,vente_materiel,4547.64,2026-04-29
+DV26-00314,BRV-02329,Remplacement équipement,18916.81,FA2026-015010,acompte,5675.04,2026-03-29
+DV26-00314,BRV-02329,Remplacement équipement,18916.81,FA2026-015011,installation,13241.77,2026-04-30
+DV26-00315,BRV-03909,Remplacement vitrine réfrigérée,11546.86,FA2026-015012,acompte,3464.06,2026-03-27
+DV26-00315,BRV-03909,Remplacement vitrine réfrigérée,11546.86,FA2026-015013,installation,8082.8,2026-05-11
+DV26-00317,BRV-02202,Réparation lourde,2069.26,FA2026-015014,reparation,2069.26,2026-03-30
+DV26-00318,BRV-04323,Réparation lourde,3350.2,FA2026-015015,reparation,3350.2,2026-03-17
+DV26-00321,BRV-03131,Remplacement équipement,10459.71,FA2026-015016,acompte,3137.91,2026-04-12
+DV26-00321,BRV-03131,Remplacement équipement,10459.71,FA2026-015017,installation,7321.8,2026-05-31
+DV26-00325,BRV-01306,Réparation lourde,896.57,FA2026-015018,reparation,896.57,2026-04-09
+DV26-00328,BRV-03902,Remplacement équipement,10261.13,FA2026-015019,acompte,3078.34,2026-04-07
+DV26-00328,BRV-03902,Remplacement équipement,10261.13,FA2026-015020,installation,7182.79,2026-05-14
+DV26-00331,BRV-01263,Extension / ajout matériel,14769.66,FA2026-015021,acompte,4430.9,2026-03-17
+DV26-00331,BRV-01263,Extension / ajout matériel,14769.66,FA2026-015022,installation,10338.76,2026-04-21
+DV26-00332,BRV-04381,Remplacement équipement,14850.13,FA2026-015023,acompte,4455.04,2026-04-18
+DV26-00332,BRV-04381,Remplacement équipement,14850.13,FA2026-015024,installation,10395.09,2026-06-16
+DV26-00334,BRV-03132,Remplacement groupe de condensation,7034.37,FA2026-015025,vente_materiel,7034.37,2026-04-04
+DV26-00338,BRV-02846,Remplacement vitrine réfrigérée,5719.15,FA2026-015026,vente_materiel,5719.15,2026-04-13
+DV26-00343,BRV-04368,Remplacement équipement,4963.38,FA2026-015027,vente_materiel,4963.38,2026-05-04
+DV26-00351,BRV-02595,Remplacement équipement,6534.0,FA2026-015028,vente_materiel,6534.0,2026-04-04
+DV26-00355,BRV-05207,Réparation lourde,2627.15,FA2026-015029,reparation,2627.15,2026-04-18
+DV26-00358,BRV-04237,Extension / ajout matériel,9940.86,FA2026-015030,vente_materiel,9940.86,2026-04-22
+DV26-00360,BRV-04187,Remplacement équipement,17159.37,FA2026-015031,acompte,5147.81,2026-04-01
+DV26-00360,BRV-04187,Remplacement équipement,17159.37,FA2026-015032,installation,12011.56,2026-04-23
+DV26-00366,BRV-01992,Extension / ajout matériel,12262.76,FA2026-015033,acompte,3678.83,2026-03-18
+DV26-00366,BRV-01992,Extension / ajout matériel,12262.76,FA2026-015034,installation,8583.93,2026-05-05
+DV26-00367,BRV-03794,Remplacement équipement,16791.01,FA2026-015035,acompte,5037.3,2026-04-12
+DV26-00367,BRV-03794,Remplacement équipement,16791.01,FA2026-015036,installation,11753.71,2026-05-05
+DV26-00371,BRV-03642,Remplacement équipement,14121.39,FA2026-015037,acompte,4236.42,2026-03-27
+DV26-00371,BRV-03642,Remplacement équipement,14121.39,FA2026-015038,installation,9884.97,2026-04-21
+DV26-00375,BRV-02185,Remplacement équipement,3593.01,FA2026-015039,vente_materiel,3593.01,2026-05-11
+DV26-00377,BRV-01533,Remplacement équipement,14298.03,FA2026-015040,acompte,4289.41,2026-04-17
+DV26-00377,BRV-01533,Remplacement équipement,14298.03,FA2026-015041,installation,10008.62,2026-05-13
+DV26-00378,BRV-04759,Remplacement armoire réfrigérée,5364.55,FA2026-015042,vente_materiel,5364.55,2026-05-22
+DV26-00379,BRV-02983,Remplacement armoire réfrigérée,11036.48,FA2026-015043,acompte,3310.94,2026-03-26
+DV26-00379,BRV-02983,Remplacement armoire réfrigérée,11036.48,FA2026-015044,installation,7725.54,2026-05-20
+DV26-00381,BRV-03895,Réparation lourde,2053.32,FA2026-015045,reparation,2053.32,2026-05-17
+DV26-00384,BRV-02761,Extension / ajout matériel,15801.9,FA2026-015046,acompte,4740.57,2026-04-07
+DV26-00384,BRV-02761,Extension / ajout matériel,15801.9,FA2026-015047,installation,11061.33,2026-05-15
+DV26-00386,BRV-03833,Remplacement équipement,3784.59,FA2026-015048,vente_materiel,3784.59,2026-05-26
+DV26-00389,BRV-03545,Réparation lourde,2020.87,FA2026-015049,reparation,2020.87,2026-05-14
+DV26-00391,BRV-01489,Remplacement équipement,3158.54,FA2026-015050,vente_materiel,3158.54,2026-05-05
+DV26-00395,BRV-04676,Extension / ajout matériel,16232.6,FA2026-015051,acompte,4869.78,2026-04-13
+DV26-00395,BRV-04676,Extension / ajout matériel,16232.6,FA2026-015052,installation,11362.82,2026-06-05
+DV26-00401,BRV-02360,Remplacement armoire réfrigérée,5870.26,FA2026-015053,vente_materiel,5870.26,2026-06-06
+DV26-00408,BRV-02493,Remplacement équipement,8699.06,FA2026-015054,vente_materiel,8699.06,2026-04-21
+DV26-00409,BRV-02292,Remplacement équipement,10060.69,FA2026-015055,acompte,3018.21,2026-05-21
+DV26-00409,BRV-02292,Remplacement équipement,10060.69,FA2026-015056,installation,7042.48,2026-07-04
+DV26-00413,BRV-02288,Extension / ajout matériel,19884.47,FA2026-015057,acompte,5965.34,2026-04-09
+DV26-00413,BRV-02288,Extension / ajout matériel,19884.47,FA2026-015058,installation,13919.13,2026-05-03
+DV26-00415,BRV-04058,Remplacement armoire réfrigérée,4640.88,FA2026-015059,vente_materiel,4640.88,2026-05-14
+DV26-00418,BRV-01685,Réparation lourde,3379.39,FA2026-015060,reparation,3379.39,2026-04-19
+DV26-00421,BRV-04164,Installation chambre froide / cuisine complète,37283.22,FA2026-015061,acompte,11184.97,2026-03-31
+DV26-00421,BRV-04164,Installation chambre froide / cuisine complète,37283.22,FA2026-015062,installation,26098.25,2026-04-13
+DV26-00425,BRV-01395,Réparation lourde,2703.07,FA2026-015063,reparation,2703.07,2026-04-23
+DV26-00427,BRV-03296,Réparation lourde,1961.49,FA2026-015064,reparation,1961.49,2026-04-27
+DV26-00434,BRV-04155,Extension / ajout matériel,11604.02,FA2026-015065,acompte,3481.21,2026-04-27
+DV26-00434,BRV-04155,Extension / ajout matériel,11604.02,FA2026-015066,installation,8122.81,2026-05-21
+DV26-00438,BRV-04180,Remplacement équipement,18674.61,FA2026-015067,acompte,5602.38,2026-04-10
+DV26-00438,BRV-04180,Remplacement équipement,18674.61,FA2026-015068,installation,13072.23,2026-06-08
+DV26-00445,BRV-02616,Remplacement équipement,11083.98,FA2026-015069,acompte,3325.19,2026-04-25
+DV26-00445,BRV-02616,Remplacement équipement,11083.98,FA2026-015070,installation,7758.79,2026-06-17
+DV26-00448,BRV-03739,Extension / ajout matériel,16065.62,FA2026-015071,acompte,4819.69,2026-04-29
+DV26-00448,BRV-03739,Extension / ajout matériel,16065.62,FA2026-015072,installation,11245.93,2026-05-21
+DV26-00449,BRV-03397,Remplacement équipement,18810.42,FA2026-015073,acompte,5643.13,2026-04-03
+DV26-00449,BRV-03397,Remplacement équipement,18810.42,FA2026-015074,installation,13167.29,2026-04-25
+DV26-00455,BRV-01261,Remplacement équipement,16171.75,FA2026-015075,acompte,4851.52,2026-04-06
+DV26-00455,BRV-01261,Remplacement équipement,16171.75,FA2026-015076,installation,11320.22,2026-04-19
+DV26-00458,BRV-02916,Réparation lourde,2831.12,FA2026-015077,reparation,2831.12,2026-05-11
+DV26-00463,BRV-02931,Remplacement équipement,15984.95,FA2026-015078,acompte,4795.48,2026-05-28
+DV26-00463,BRV-02931,Remplacement équipement,15984.95,FA2026-015079,installation,11189.47,2026-06-19
+DV26-00465,BRV-03102,Réparation lourde,1655.2,FA2026-015080,reparation,1655.2,2026-05-10
+DV26-00468,BRV-02124,Remplacement équipement,11135.44,FA2026-015081,acompte,3340.63,2026-04-10
+DV26-00468,BRV-02124,Remplacement équipement,11135.44,FA2026-015082,installation,7794.81,2026-04-27
+DV26-00475,BRV-02658,Remplacement équipement,11795.57,FA2026-015083,acompte,3538.67,2026-04-28
+DV26-00475,BRV-02658,Remplacement équipement,11795.57,FA2026-015084,installation,8256.9,2026-06-28
+DV26-00476,BRV-04399,Remplacement équipement,17019.86,FA2026-015085,acompte,5105.96,2026-04-16
+DV26-00476,BRV-04399,Remplacement équipement,17019.86,FA2026-015086,installation,11913.9,2026-05-31
+DV26-00485,BRV-04817,Réparation lourde,1017.56,FA2026-015087,reparation,1017.56,2026-05-09
+DV26-00489,BRV-02639,Remplacement équipement,13702.42,FA2026-015088,acompte,4110.73,2026-04-11
+DV26-00489,BRV-02639,Remplacement équipement,13702.42,FA2026-015089,installation,9591.69,2026-05-01
+DV26-00490,BRV-04689,Remplacement équipement,14923.99,FA2026-015090,acompte,4477.2,2026-05-22
+DV26-00490,BRV-04689,Remplacement équipement,14923.99,FA2026-015091,installation,10446.79,2026-07-07
+DV26-00495,BRV-03356,Remplacement vitrine réfrigérée,4159.82,FA2026-015092,vente_materiel,4159.82,2026-06-13
+DV26-00499,BRV-01976,Extension / ajout matériel,4642.31,FA2026-015093,vente_materiel,4642.31,2026-06-06
+DV26-00503,BRV-03972,Extension / ajout matériel,6637.96,FA2026-015094,vente_materiel,6637.96,2026-05-23
+DV26-00505,BRV-02750,Remplacement vitrine réfrigérée,6155.82,FA2026-015095,vente_materiel,6155.82,2026-06-20
+DV26-00508,BRV-02182,Remplacement équipement,1916.11,FA2026-015096,vente_materiel,1916.11,2026-06-08
+DV26-00520,BRV-03512,Remplacement équipement,16310.87,FA2026-015097,acompte,4893.26,2026-05-13
+DV26-00520,BRV-03512,Remplacement équipement,16310.87,FA2026-015098,installation,11417.61,2026-07-09
+DV26-00524,BRV-03274,Remplacement armoire réfrigérée,10141.72,FA2026-015099,acompte,3042.52,2026-05-28
+DV26-00524,BRV-03274,Remplacement armoire réfrigérée,10141.72,FA2026-015100,installation,7099.2,2026-07-14
+DV26-00526,BRV-01726,Réparation lourde,2789.47,FA2026-015101,reparation,2789.47,2026-06-02
+DV26-00532,BRV-03016,Remplacement équipement,15273.85,FA2026-015102,acompte,4582.15,2026-05-05
+DV26-00532,BRV-03016,Remplacement équipement,15273.85,FA2026-015103,installation,10691.69,2026-05-22
+DV26-00543,BRV-01363,Réparation lourde,1305.93,FA2026-015104,reparation,1305.93,2026-06-18
+DV26-00550,BRV-04244,Remplacement équipement,11847.04,FA2026-015105,acompte,3554.11,2026-05-10
+DV26-00550,BRV-04244,Remplacement équipement,11847.04,FA2026-015106,installation,8292.93,2026-07-04
+DV26-00556,BRV-04793,Remplacement équipement,4617.59,FA2026-015107,vente_materiel,4617.59,2026-07-14
+DV26-00560,BRV-04919,Réparation lourde,1599.23,FA2026-015108,reparation,1599.23,2026-06-06
+DV26-00568,BRV-02604,Installation chambre froide / cuisine complète,84860.57,FA2026-015109,acompte,25458.17,2026-05-09
+DV26-00568,BRV-02604,Installation chambre froide / cuisine complète,84860.57,FA2026-015110,installation,59402.4,2026-06-29
+DV26-00572,BRV-03367,Réparation lourde,2767.26,FA2026-015111,reparation,2767.26,2026-07-10
+DV26-00575,BRV-02444,Remplacement équipement,14107.73,FA2026-015112,acompte,4232.32,2026-05-08
+DV26-00575,BRV-02444,Remplacement équipement,14107.73,FA2026-015113,installation,9875.41,2026-05-31
+DV26-00579,BRV-04994,Remplacement chambre froide positive,2364.65,FA2026-015114,vente_materiel,2364.65,2026-07-11
+DV26-00581,BRV-01314,Réparation lourde,2798.01,FA2026-015115,reparation,2798.01,2026-05-10
+DV26-00585,BRV-02653,Remplacement équipement,10446.07,FA2026-015116,acompte,3133.82,2026-06-03
+DV26-00585,BRV-02653,Remplacement équipement,10446.07,FA2026-015117,installation,7312.25,2026-07-13
+DV26-00586,BRV-05237,Remplacement équipement,13778.05,FA2026-015118,acompte,4133.41,2026-05-13
+DV26-00586,BRV-05237,Remplacement équipement,13778.05,FA2026-015119,installation,9644.63,2026-06-15
+DV26-00587,BRV-03519,Remplacement équipement,16765.96,FA2026-015120,acompte,5029.79,2026-05-23
+DV26-00587,BRV-03519,Remplacement équipement,16765.96,FA2026-015121,installation,11736.17,2026-06-23
+DV26-00590,BRV-02611,Remplacement saladette / table réfrigérée,13200.19,FA2026-015122,acompte,3960.06,2026-06-04
+DV26-00590,BRV-02611,Remplacement saladette / table réfrigérée,13200.19,FA2026-015123,installation,9240.13,2026-07-09
+DV26-00594,BRV-03874,Extension / ajout matériel,15776.25,FA2026-015124,acompte,4732.88,2026-05-30
+DV26-00594,BRV-03874,Extension / ajout matériel,15776.25,FA2026-015125,installation,11043.38,2026-06-29
+DV26-00595,BRV-02060,Réparation lourde,2411.52,FA2026-015126,reparation,2411.52,2026-06-18
+DV26-00598,BRV-01430,Remplacement équipement,8172.94,FA2026-015127,vente_materiel,8172.94,2026-06-26
+DV26-00600,BRV-02155,Remplacement équipement,18064.88,FA2026-015128,acompte,5419.46,2026-06-07
+DV26-00600,BRV-02155,Remplacement équipement,18064.88,FA2026-015129,installation,12645.42,2026-06-24
+DV26-00601,BRV-02986,Installation chambre froide / cuisine complète,71163.45,FA2026-015130,acompte,21349.03,2026-05-26
+DV26-00601,BRV-02986,Installation chambre froide / cuisine complète,71163.45,FA2026-015131,installation,49814.41,2026-07-17
+DV26-00602,BRV-03767,Réparation lourde,2665.91,FA2026-015132,reparation,2665.91,2026-06-09
+DV26-00608,BRV-04818,Remplacement groupe de condensation,11645.06,FA2026-015133,acompte,3493.52,2026-05-22
+DV26-00608,BRV-04818,Remplacement groupe de condensation,11645.06,FA2026-015134,installation,8151.54,2026-07-06
+DV26-00611,BRV-05035,Réparation lourde,2191.5,FA2026-015135,reparation,2191.5,2026-05-25
+DV26-00623,BRV-04380,Extension / ajout matériel,11450.42,FA2026-015136,acompte,3435.13,2026-06-08
+DV26-00623,BRV-04380,Extension / ajout matériel,11450.42,FA2026-015137,installation,8015.29,2026-06-27
+DV26-00627,BRV-04178,Remplacement chambre froide négative,5760.5,FA2026-015138,vente_materiel,5760.5,2026-06-24
+DV26-00633,BRV-01883,Remplacement armoire réfrigérée,13230.52,FA2026-015139,acompte,3969.16,2026-06-12
+DV26-00633,BRV-01883,Remplacement armoire réfrigérée,13230.52,FA2026-015140,installation,9261.36,2026-07-17
+DV26-00636,BRV-04860,Réparation lourde,2006.26,FA2026-015141,reparation,2006.26,2026-07-24
+DV26-00640,BRV-03921,Extension / ajout matériel,12284.26,FA2026-015142,acompte,3685.28,2026-06-21
+DV26-00640,BRV-03921,Extension / ajout matériel,12284.26,FA2026-015143,installation,8598.98,2026-08-08
+DV26-00657,BRV-05144,Réparation lourde,1657.78,FA2026-015144,reparation,1657.78,2026-07-12
+DV26-00658,BRV-01700,Réparation lourde,3235.27,FA2026-015145,reparation,3235.27,2026-06-19
+DV26-00662,BRV-03421,Extension / ajout matériel,13145.36,FA2026-015146,acompte,3943.61,2026-06-17
+DV26-00662,BRV-03421,Extension / ajout matériel,13145.36,FA2026-015147,installation,9201.75,2026-07-13
+DV26-00664,BRV-01662,Installation chambre froide / cuisine complète,82733.01,FA2026-015148,acompte,24819.9,2026-05-29
+DV26-00664,BRV-01662,Installation chambre froide / cuisine complète,82733.01,FA2026-015149,installation,57913.11,2026-07-09
+DV26-00666,BRV-04014,Remplacement saladette / table réfrigérée,11613.69,FA2026-015150,acompte,3484.11,2026-07-03
+DV26-00666,BRV-04014,Remplacement saladette / table réfrigérée,11613.69,FA2026-015151,installation,8129.58,2026-08-06
+DV26-00668,BRV-03962,Réparation lourde,3495.42,FA2026-015152,reparation,3495.42,2026-07-10
+DV26-00673,BRV-03949,Remplacement équipement,17558.19,FA2026-015153,acompte,5267.46,2026-05-24
+DV26-00673,BRV-03949,Remplacement équipement,17558.19,FA2026-015154,installation,12290.73,2026-07-09
+DV26-00674,BRV-04972,Installation chambre froide / cuisine complète,93302.42,FA2026-015155,acompte,27990.73,2026-06-23
+DV26-00674,BRV-04972,Installation chambre froide / cuisine complète,93302.42,FA2026-015156,installation,65311.69,2026-07-16
+DV26-00675,BRV-03420,Réparation lourde,1555.86,FA2026-015157,reparation,1555.86,2026-07-18
+DV26-00677,BRV-01444,Réparation lourde,3316.93,FA2026-015158,reparation,3316.93,2026-06-26
+DV26-00685,BRV-03265,Remplacement équipement,2785.87,FA2026-015159,vente_materiel,2785.87,2026-08-23
+DV26-00692,BRV-04920,Remplacement équipement,7736.44,FA2026-015160,vente_materiel,7736.44,2026-07-27
+DV26-00697,BRV-04128,Réparation lourde,1442.09,FA2026-015161,reparation,1442.09,2026-06-07
+DV26-00699,BRV-01726,Remplacement équipement,9955.25,FA2026-015162,vente_materiel,9955.25,2026-07-28
+DV26-00700,BRV-02172,Remplacement équipement,11348.05,FA2026-015163,acompte,3404.41,2026-06-04
+DV26-00700,BRV-02172,Remplacement équipement,11348.05,FA2026-015164,installation,7943.63,2026-08-01
+DV26-00703,BRV-03289,Remplacement équipement,6290.96,FA2026-015165,vente_materiel,6290.96,2026-07-03
+DV26-00705,BRV-01524,Remplacement équipement,15132.62,FA2026-015166,acompte,4539.79,2026-05-29
+DV26-00705,BRV-01524,Remplacement équipement,15132.62,FA2026-015167,installation,10592.83,2026-07-31
+DV26-00707,BRV-02300,Réparation lourde,1817.1,FA2026-015168,reparation,1817.1,2026-07-04
+DV26-00712,BRV-02521,Installation chambre froide / cuisine complète,19328.87,FA2026-015169,acompte,5798.66,2026-07-02
+DV26-00712,BRV-02521,Installation chambre froide / cuisine complète,19328.87,FA2026-015170,installation,13530.21,2026-08-09
+DV26-00715,BRV-01724,Remplacement équipement,3073.1,FA2026-015171,vente_materiel,3073.1,2026-08-30
+DV26-00721,BRV-03504,Réparation lourde,1976.5,FA2026-015172,reparation,1976.5,2026-07-20
+DV26-00730,BRV-04468,Extension / ajout matériel,16341.77,FA2026-015173,acompte,4902.53,2026-06-11
+DV26-00730,BRV-04468,Extension / ajout matériel,16341.77,FA2026-015174,installation,11439.24,2026-07-31
+DV26-00733,BRV-05007,Réparation lourde,2770.13,FA2026-015175,reparation,2770.13,2026-07-03
+DV26-00735,BRV-01494,Extension / ajout matériel,10288.5,FA2026-015176,acompte,3086.55,2026-07-21
+DV26-00735,BRV-01494,Extension / ajout matériel,10288.5,FA2026-015177,installation,7201.95,2026-09-18
+DV26-00738,BRV-03450,Extension / ajout matériel,18087.91,FA2026-015178,acompte,5426.37,2026-06-28
+DV26-00738,BRV-03450,Extension / ajout matériel,18087.91,FA2026-015179,installation,12661.54,2026-08-02
+DV26-00741,BRV-01330,Remplacement équipement,5923.17,FA2026-015180,vente_materiel,5923.17,2026-08-15
+DV26-00743,BRV-01853,Remplacement équipement,9150.94,FA2026-015181,vente_materiel,9150.94,2026-07-09
+DV26-00744,BRV-02775,Remplacement équipement,9526.85,FA2026-015182,vente_materiel,9526.85,2026-07-28
+DV26-00745,BRV-03713,Remplacement équipement,11768.45,FA2026-015183,acompte,3530.54,2026-06-21
+DV26-00745,BRV-03713,Remplacement équipement,11768.45,FA2026-015184,installation,8237.92,2026-07-13
+DV26-00752,BRV-05229,Extension / ajout matériel,21054.78,FA2026-015185,acompte,6316.43,2026-07-09
+DV26-00752,BRV-05229,Extension / ajout matériel,21054.78,FA2026-015186,installation,14738.35,2026-08-13
+DV26-00753,BRV-03783,Installation chambre froide / cuisine complète,91391.9,FA2026-015187,acompte,27417.57,2026-08-03
+DV26-00753,BRV-03783,Installation chambre froide / cuisine complète,91391.9,FA2026-015188,installation,63974.33,2026-09-03
+DV26-00756,BRV-02843,Réparation lourde,1917.91,FA2026-015189,reparation,1917.91,2026-07-14
+DV26-00763,BRV-04151,Remplacement équipement,13021.72,FA2026-015190,acompte,3906.52,2026-07-06
+DV26-00763,BRV-04151,Remplacement équipement,13021.72,FA2026-015191,installation,9115.2,2026-08-24
+DV26-00764,BRV-01262,Installation chambre froide / cuisine complète,15254.43,FA2026-015192,acompte,4576.33,2026-07-20
+DV26-00764,BRV-01262,Installation chambre froide / cuisine complète,15254.43,FA2026-015193,installation,10678.1,2026-08-30
+DV26-00765,BRV-04742,Remplacement équipement,16997.7,FA2026-015194,acompte,5099.31,2026-07-13
+DV26-00765,BRV-04742,Remplacement équipement,16997.7,FA2026-015195,installation,11898.39,2026-07-25
+DV26-00768,BRV-03486,Remplacement équipement,9797.08,FA2026-015196,vente_materiel,9797.08,2026-08-11
+DV26-00771,BRV-03872,Remplacement armoire réfrigérée,3303.79,FA2026-015197,vente_materiel,3303.79,2026-08-11
+DV26-00773,BRV-04585,Remplacement équipement,3068.2,FA2026-015198,vente_materiel,3068.2,2026-09-01
+DV26-00775,BRV-03848,Remplacement vitrine réfrigérée,13903.54,FA2026-015199,acompte,4171.06,2026-07-10
+DV26-00775,BRV-03848,Remplacement vitrine réfrigérée,13903.54,FA2026-015200,installation,9732.48,2026-08-29
+DV26-00780,BRV-03926,Réparation lourde,1366.65,FA2026-015201,reparation,1366.65,2026-07-29
+DV26-00786,BRV-02623,Extension / ajout matériel,11389.23,FA2026-015202,acompte,3416.77,2026-06-18
+DV26-00786,BRV-02623,Extension / ajout matériel,11389.23,FA2026-015203,installation,7972.46,2026-08-16
+DV26-00795,BRV-04600,Remplacement équipement,11880.77,FA2026-015204,acompte,3564.23,2026-07-12
+DV26-00795,BRV-04600,Remplacement équipement,11880.77,FA2026-015205,installation,8316.54,2026-08-26
+DV26-00797,BRV-02964,Remplacement équipement,8300.29,FA2026-015206,vente_materiel,8300.29,2026-08-05
+DV26-00798,BRV-04213,Remplacement équipement,9805.99,FA2026-015207,vente_materiel,9805.99,2026-09-09
+DV26-00800,BRV-02056,Remplacement vitrine réfrigérée,11382.63,FA2026-015208,acompte,3414.79,2026-07-01
+DV26-00800,BRV-02056,Remplacement vitrine réfrigérée,11382.63,FA2026-015209,installation,7967.84,2026-08-21
+DV26-00802,BRV-01531,Réparation lourde,943.14,FA2026-015210,reparation,943.14,2026-07-13
+DV26-00803,BRV-04958,Réparation lourde,2869.49,FA2026-015211,reparation,2869.49,2026-08-12
+DV26-00804,BRV-01282,Remplacement équipement,4483.71,FA2026-015212,vente_materiel,4483.71,2026-09-02
+DV26-00805,BRV-01864,Remplacement équipement,4917.88,FA2026-015213,vente_materiel,4917.88,2026-08-20
+DV26-00806,BRV-03806,Remplacement équipement,10462.62,FA2026-015214,acompte,3138.79,2026-07-01
+DV26-00806,BRV-03806,Remplacement équipement,10462.62,FA2026-015215,installation,7323.83,2026-08-19
+DV26-00818,BRV-02578,Remplacement vitrine réfrigérée,12187.52,FA2026-015216,acompte,3656.26,2026-07-02
+DV26-00818,BRV-02578,Remplacement vitrine réfrigérée,12187.52,FA2026-015217,installation,8531.26,2026-08-15
+DV26-00824,BRV-03393,Remplacement équipement,11141.57,FA2026-015218,acompte,3342.47,2026-08-01
+DV26-00824,BRV-03393,Remplacement équipement,11141.57,FA2026-015219,installation,7799.1,2026-08-18
+DV26-00826,BRV-01735,Remplacement équipement,15277.27,FA2026-015220,acompte,4583.18,2026-07-16
+DV26-00826,BRV-01735,Remplacement équipement,15277.27,FA2026-015221,installation,10694.09,2026-08-26
+DV26-00827,BRV-03818,Remplacement équipement,15723.11,FA2026-015222,acompte,4716.93,2026-06-26
+DV26-00827,BRV-03818,Remplacement équipement,15723.11,FA2026-015223,installation,11006.18,2026-07-22
+DV26-00831,BRV-02911,Réparation lourde,664.74,FA2026-015224,reparation,664.74,2026-07-25
+DV26-00832,BRV-03634,Réparation lourde,1563.01,FA2026-015225,reparation,1563.01,2026-08-18
+DV26-00833,BRV-04542,Remplacement équipement,1865.38,FA2026-015226,vente_materiel,1865.38,2026-08-19
+DV26-00836,BRV-02124,Remplacement équipement,15377.86,FA2026-015227,acompte,4613.36,2026-07-04
+DV26-00836,BRV-02124,Remplacement équipement,15377.86,FA2026-015228,installation,10764.5,2026-08-14
+DV26-00838,BRV-03031,Remplacement saladette / table réfrigérée,3924.97,FA2026-015229,vente_materiel,3924.97,2026-07-19
+DV26-00841,BRV-03942,Extension / ajout matériel,8363.67,FA2026-015230,vente_materiel,8363.67,2026-08-09
+DV26-00849,BRV-02750,Remplacement équipement,11324.23,FA2026-015231,acompte,3397.27,2026-07-29
+DV26-00849,BRV-02750,Remplacement équipement,11324.23,FA2026-015232,installation,7926.96,2026-08-25
+DV26-00851,BRV-03893,Installation chambre froide / cuisine complète,50064.9,FA2026-015233,acompte,15019.47,2026-08-02
+DV26-00851,BRV-03893,Installation chambre froide / cuisine complète,50064.9,FA2026-015234,installation,35045.43,2026-09-29
+DV26-00852,BRV-02536,Remplacement cellule de refroidissement,5386.73,FA2026-015235,vente_materiel,5386.73,2026-07-30
+DV26-00853,BRV-04434,Remplacement armoire réfrigérée,8579.59,FA2026-015236,vente_materiel,8579.59,2026-07-27
+DV26-00857,BRV-01627,Réparation lourde,1549.61,FA2026-015237,reparation,1549.61,2026-07-22
+DV26-00865,BRV-03574,Extension / ajout matériel,5550.28,FA2026-015238,vente_materiel,5550.28,2026-09-15
+DV26-00866,BRV-05063,Remplacement équipement,14575.57,FA2026-015239,acompte,4372.67,2026-07-30
+DV26-00866,BRV-05063,Remplacement équipement,14575.57,FA2026-015240,installation,10202.9,2026-09-09
+DV26-00869,BRV-04041,Réparation lourde,1065.31,FA2026-015241,reparation,1065.31,2026-08-09
+DV26-00872,BRV-03688,Installation chambre froide / cuisine complète,28779.45,FA2026-015242,acompte,8633.83,2026-07-10
+DV26-00872,BRV-03688,Installation chambre froide / cuisine complète,28779.45,FA2026-015243,installation,20145.61,2026-08-22
+DV26-00875,BRV-03915,Remplacement équipement,6599.86,FA2026-015244,vente_materiel,6599.86,2026-09-27
+DV26-00883,BRV-03257,Remplacement équipement,11710.61,FA2026-015245,acompte,3513.18,2026-08-05
+DV26-00883,BRV-03257,Remplacement équipement,11710.61,FA2026-015246,installation,8197.43,2026-08-17
+DV26-00887,BRV-03722,Remplacement saladette / table réfrigérée,4423.49,FA2026-015247,vente_materiel,4423.49,2026-09-18
+DV26-00888,BRV-03939,Réparation lourde,1836.87,FA2026-015248,reparation,1836.87,2026-08-29
+DV26-00889,BRV-01404,Remplacement équipement,6496.45,FA2026-015249,vente_materiel,6496.45,2026-09-11
+DV26-00894,BRV-03594,Extension / ajout matériel,12104.75,FA2026-015250,acompte,3631.42,2026-08-06
+DV26-00894,BRV-03594,Extension / ajout matériel,12104.75,FA2026-015251,installation,8473.32,2026-09-08
+DV26-00895,BRV-04662,Remplacement équipement,15035.25,FA2026-015252,acompte,4510.57,2026-08-02
+DV26-00895,BRV-04662,Remplacement équipement,15035.25,FA2026-015253,installation,10524.67,2026-09-17
+DV26-00898,BRV-05118,Remplacement vitrine réfrigérée,5936.12,FA2026-015254,vente_materiel,5936.12,2026-09-30
+DV26-00903,BRV-01961,Extension / ajout matériel,12240.7,FA2026-015255,acompte,3672.21,2026-08-15
+DV26-00903,BRV-01961,Extension / ajout matériel,12240.7,FA2026-015256,installation,8568.49,2026-10-08
+DV26-00904,BRV-02777,Extension / ajout matériel,15562.26,FA2026-015257,acompte,4668.68,2026-07-28
+DV26-00904,BRV-02777,Extension / ajout matériel,15562.26,FA2026-015258,installation,10893.58,2026-09-11
+DV26-00906,BRV-05241,Installation chambre froide / cuisine complète,24482.93,FA2026-015259,acompte,7344.88,2026-08-01
+DV26-00906,BRV-05241,Installation chambre froide / cuisine complète,24482.93,FA2026-015260,installation,17138.05,2026-09-12
+DV26-00911,BRV-03854,Remplacement équipement,4268.8,FA2026-015261,vente_materiel,4268.8,2026-12-03
+DV26-00914,BRV-03872,Réparation lourde,1785.59,FA2026-015262,reparation,1785.59,2026-08-12
+DV26-00916,BRV-03527,Réparation lourde,3354.96,FA2026-015263,reparation,3354.96,2026-08-07
+DV26-00921,BRV-03593,Extension / ajout matériel,12721.37,FA2026-015264,acompte,3816.41,2026-08-05
+DV26-00921,BRV-03593,Extension / ajout matériel,12721.37,FA2026-015265,installation,8904.96,2026-09-08
+DV26-00926,BRV-04718,Remplacement groupe de condensation,11997.68,FA2026-015266,acompte,3599.3,2026-08-17
+DV26-00926,BRV-04718,Remplacement groupe de condensation,11997.68,FA2026-015267,installation,8398.38,2026-10-01
+DV26-00929,BRV-05063,Réparation lourde,2534.95,FA2026-015268,reparation,2534.95,2026-08-15
+DV26-00932,BRV-05018,Remplacement équipement,16906.59,FA2026-015269,acompte,5071.98,2026-07-21
+DV26-00932,BRV-05018,Remplacement équipement,16906.59,FA2026-015270,installation,11834.61,2026-08-22
+DV26-00938,BRV-02920,Réparation lourde,2448.94,FA2026-015271,reparation,2448.94,2026-09-04
+DV26-00941,BRV-01643,Remplacement équipement,5919.16,FA2026-015272,vente_materiel,5919.16,2026-09-26
+DV26-00942,BRV-05113,Remplacement équipement,6239.57,FA2026-015273,vente_materiel,6239.57,2026-08-29
+DV26-00943,BRV-05130,Installation chambre froide / cuisine complète,35424.26,FA2026-015274,acompte,10627.28,2026-08-20
+DV26-00943,BRV-05130,Installation chambre froide / cuisine complète,35424.26,FA2026-015275,installation,24796.98,2026-10-10
+DV26-00953,BRV-01484,Remplacement équipement,12381.15,FA2026-015276,acompte,3714.34,2026-08-18
+DV26-00953,BRV-01484,Remplacement équipement,12381.15,FA2026-015277,installation,8666.8,2026-09-22
+DV26-00954,BRV-02253,Remplacement équipement,15681.14,FA2026-015278,acompte,4704.34,2026-08-02
+DV26-00954,BRV-02253,Remplacement équipement,15681.14,FA2026-015279,installation,10976.8,2026-09-14
+DV26-00956,BRV-04621,Installation chambre froide / cuisine complète,69568.77,FA2026-015280,acompte,20870.63,2026-08-04
+DV26-00956,BRV-04621,Installation chambre froide / cuisine complète,69568.77,FA2026-015281,installation,48698.14,2026-09-30
+DV26-00965,BRV-01824,Extension / ajout matériel,19914.02,FA2026-015282,acompte,5974.21,2026-08-10
+DV26-00965,BRV-01824,Extension / ajout matériel,19914.02,FA2026-015283,installation,13939.81,2026-09-22
+DV26-00970,BRV-02163,Remplacement groupe de condensation,3008.7,FA2026-015284,vente_materiel,3008.7,2026-09-28
+DV26-00973,BRV-03094,Réparation lourde,980.69,FA2026-015285,reparation,980.69,2026-09-06
+DV26-00975,BRV-05083,Réparation lourde,2551.38,FA2026-015286,reparation,2551.38,2026-08-29
+DV26-00979,BRV-04014,Remplacement équipement,11201.55,FA2026-015287,acompte,3360.46,2026-08-07
+DV26-00979,BRV-04014,Remplacement équipement,11201.55,FA2026-015288,installation,7841.08,2026-08-25
+DV26-00980,BRV-02151,Réparation lourde,639.95,FA2026-015289,reparation,639.95,2026-08-12
+DV26-00983,BRV-02813,Réparation lourde,2478.22,FA2026-015290,reparation,2478.22,2026-10-09
+DV26-00989,BRV-02676,Remplacement vitrine réfrigérée,4289.91,FA2026-015291,vente_materiel,4289.91,2026-09-14
+DV26-00993,BRV-02010,Extension / ajout matériel,3586.43,FA2026-015292,vente_materiel,3586.43,2026-10-10
+DV26-00996,BRV-03451,Réparation lourde,2147.53,FA2026-015293,reparation,2147.53,2026-09-10
+DV26-01004,BRV-03626,Réparation lourde,1518.35,FA2026-015294,reparation,1518.35,2026-09-23
+DV26-01006,BRV-02506,Remplacement équipement,18795.04,FA2026-015295,acompte,5638.51,2026-10-22
+DV26-01006,BRV-02506,Remplacement équipement,18795.04,FA2026-015296,installation,13156.53,2026-11-06
+DV26-01012,BRV-03369,Remplacement équipement,6757.81,FA2026-015297,vente_materiel,6757.81,2026-10-14
+DV26-01013,BRV-05001,Remplacement équipement,10326.88,FA2026-015298,acompte,3098.06,2026-09-18
+DV26-01013,BRV-05001,Remplacement équipement,10326.88,FA2026-015299,installation,7228.82,2026-11-09
+DV26-01014,BRV-04230,Extension / ajout matériel,13163.76,FA2026-015300,acompte,3949.13,2026-08-12
+DV26-01014,BRV-04230,Extension / ajout matériel,13163.76,FA2026-015301,installation,9214.63,2026-09-04
+DV26-01015,BRV-04606,Remplacement armoire réfrigérée,9471.76,FA2026-015302,vente_materiel,9471.76,2026-10-08
+DV26-01016,BRV-02809,Remplacement groupe de condensation,8531.7,FA2026-015303,vente_materiel,8531.7,2026-09-27
+DV26-01017,BRV-01412,Remplacement cellule de refroidissement,5725.9,FA2026-015304,vente_materiel,5725.9,2026-09-23
+DV26-01018,BRV-03261,Extension / ajout matériel,3882.0,FA2026-015305,vente_materiel,3882.0,2026-10-05
+DV26-01020,BRV-03287,Remplacement équipement,14711.65,FA2026-015306,acompte,4413.49,2026-08-22
+DV26-01020,BRV-03287,Remplacement équipement,14711.65,FA2026-015307,installation,10298.15,2026-10-09
+DV26-01027,BRV-03198,Réparation lourde,890.44,FA2026-015308,reparation,890.44,2026-08-22
+DV26-01034,BRV-03374,Réparation lourde,2312.61,FA2026-015309,reparation,2312.61,2026-09-16
+DV26-01035,BRV-04563,Réparation lourde,2503.72,FA2026-015310,reparation,2503.72,2026-09-11
+DV26-01037,BRV-03653,Remplacement équipement,11251.18,FA2026-015311,acompte,3375.35,2026-09-13
+DV26-01037,BRV-03653,Remplacement équipement,11251.18,FA2026-015312,installation,7875.83,2026-10-24
+DV26-01040,BRV-01753,Remplacement équipement,15978.85,FA2026-015313,acompte,4793.65,2026-08-19
+DV26-01040,BRV-01753,Remplacement équipement,15978.85,FA2026-015314,installation,11185.19,2026-10-13
+DV26-01041,BRV-04845,Remplacement vitrine réfrigérée,7717.03,FA2026-015315,vente_materiel,7717.03,2026-08-29
+DV26-01042,BRV-03377,Remplacement cellule de refroidissement,3369.05,FA2026-015316,vente_materiel,3369.05,2026-09-25
+DV26-01050,BRV-03923,Remplacement équipement,17604.6,FA2026-015317,acompte,5281.38,2026-08-06
+DV26-01050,BRV-03923,Remplacement équipement,17604.6,FA2026-015318,installation,12323.22,2026-09-17
+DV26-01051,BRV-03581,Remplacement équipement,2058.48,FA2026-015319,vente_materiel,2058.48,2026-10-04
+DV26-01053,BRV-02430,Réparation lourde,2258.4,FA2026-015320,reparation,2258.4,2026-08-30
+DV26-01058,BRV-02139,Réparation lourde,1532.87,FA2026-015321,reparation,1532.87,2026-08-30
+DV26-01060,BRV-01405,Remplacement équipement,3672.87,FA2026-015322,vente_materiel,3672.87,2026-11-29
+DV26-01062,BRV-01471,Remplacement équipement,5235.74,FA2026-015323,vente_materiel,5235.74,2026-10-09
+DV26-01063,BRV-04203,Remplacement équipement,12099.25,FA2026-015324,acompte,3629.78,2026-08-26
+DV26-01063,BRV-04203,Remplacement équipement,12099.25,FA2026-015325,installation,8469.48,2026-10-29
+DV26-01064,BRV-04633,Installation chambre froide / cuisine complète,32140.12,FA2026-015326,acompte,9642.04,2026-09-13
+DV26-01064,BRV-04633,Installation chambre froide / cuisine complète,32140.12,FA2026-015327,installation,22498.08,2026-09-29
+DV26-01071,BRV-04516,Remplacement équipement,9899.46,FA2026-015328,vente_materiel,9899.46,2026-09-07
+DV26-01076,BRV-04742,Réparation lourde,1848.75,FA2026-015329,reparation,1848.75,2026-09-22
+DV26-01087,BRV-03114,Réparation lourde,2250.56,FA2026-015330,reparation,2250.56,2026-08-30
+DV26-01089,BRV-02490,Remplacement équipement,9605.99,FA2026-015331,vente_materiel,9605.99,2026-10-14
+DV26-01093,BRV-02666,Installation chambre froide / cuisine complète,69913.82,FA2026-015332,acompte,20974.15,2026-09-02
+DV26-01093,BRV-02666,Installation chambre froide / cuisine complète,69913.82,FA2026-015333,installation,48939.67,2026-10-22
+DV26-01094,BRV-01331,Remplacement armoire réfrigérée,11198.79,FA2026-015334,acompte,3359.64,2026-08-23
+DV26-01094,BRV-01331,Remplacement armoire réfrigérée,11198.79,FA2026-015335,installation,7839.15,2026-10-10
+DV26-01103,BRV-02610,Installation chambre froide / cuisine complète,59981.02,FA2026-015336,acompte,17994.31,2026-09-25
+DV26-01103,BRV-02610,Installation chambre froide / cuisine complète,59981.02,FA2026-015337,installation,41986.71,2026-11-03
+DV26-01105,BRV-04734,Remplacement équipement,3594.59,FA2026-015338,vente_materiel,3594.59,2026-10-27
+DV26-01107,BRV-02534,Remplacement équipement,9191.09,FA2026-015339,vente_materiel,9191.09,2026-10-20
+DV26-01108,BRV-02287,Remplacement équipement,14312.13,FA2026-015340,acompte,4293.64,2026-09-27
+DV26-01108,BRV-02287,Remplacement équipement,14312.13,FA2026-015341,installation,10018.49,2026-10-30
+DV26-01114,BRV-02807,Réparation lourde,3045.44,FA2026-015342,reparation,3045.44,2026-09-23
+DV26-01117,BRV-02287,Remplacement équipement,4272.58,FA2026-015343,vente_materiel,4272.58,2026-10-13
+DV26-01120,BRV-03052,Installation chambre froide / cuisine complète,49833.77,FA2026-015344,acompte,14950.13,2026-09-27
+DV26-01120,BRV-03052,Installation chambre froide / cuisine complète,49833.77,FA2026-015345,installation,34883.64,2026-10-29
+DV26-01130,BRV-01977,Réparation lourde,1729.91,FA2026-015346,reparation,1729.91,2026-10-21
+DV26-01134,BRV-02816,Remplacement équipement,9791.78,FA2026-015347,vente_materiel,9791.78,2026-10-15
+DV26-01135,BRV-04916,Remplacement équipement,11721.51,FA2026-015348,acompte,3516.45,2026-10-03
+DV26-01135,BRV-04916,Remplacement équipement,11721.51,FA2026-015349,installation,8205.06,2026-11-08
+DV26-01138,BRV-04851,Réparation lourde,1595.28,FA2026-015350,reparation,1595.28,2026-10-13
+DV26-01150,BRV-02590,Extension / ajout matériel,21063.76,FA2026-015351,acompte,6319.13,2026-09-08
+DV26-01150,BRV-02590,Extension / ajout matériel,21063.76,FA2026-015352,installation,14744.63,2026-09-28
+DV26-01153,BRV-04792,Remplacement vitrine réfrigérée,13727.52,FA2026-015353,acompte,4118.26,2026-08-29
+DV26-01153,BRV-04792,Remplacement vitrine réfrigérée,13727.52,FA2026-015354,installation,9609.26,2026-09-28
+DV26-01155,BRV-04073,Réparation lourde,2515.24,FA2026-015355,reparation,2515.24,2026-10-11
+DV26-01159,BRV-03389,Remplacement équipement,18811.71,FA2026-015356,acompte,5643.51,2026-09-12
+DV26-01159,BRV-03389,Remplacement équipement,18811.71,FA2026-015357,installation,13168.2,2026-10-25
+DV26-01164,BRV-04395,Installation chambre froide / cuisine complète,31231.37,FA2026-015358,acompte,9369.41,2026-08-31
+DV26-01164,BRV-04395,Installation chambre froide / cuisine complète,31231.37,FA2026-015359,installation,21861.96,2026-09-28
+DV26-01167,BRV-03386,Réparation lourde,1711.31,FA2026-015360,reparation,1711.31,2026-11-10
+DV26-01169,BRV-01912,Extension / ajout matériel,5374.62,FA2026-015361,vente_materiel,5374.62,2026-10-20
+DV26-01171,BRV-05057,Remplacement équipement,9856.86,FA2026-015362,vente_materiel,9856.86,2026-10-12
+DV26-01180,BRV-05131,Remplacement équipement,14014.95,FA2026-015363,acompte,4204.48,2026-09-07
+DV26-01180,BRV-05131,Remplacement équipement,14014.95,FA2026-015364,installation,9810.47,2026-10-15
+DV26-01181,BRV-02351,Extension / ajout matériel,15117.13,FA2026-015365,acompte,4535.14,2026-09-30
+DV26-01181,BRV-02351,Extension / ajout matériel,15117.13,FA2026-015366,installation,10581.99,2026-11-10
+DV26-01183,BRV-03276,Remplacement vitrine réfrigérée,7250.0,FA2026-015367,vente_materiel,7250.0,2026-10-10
+DV26-01184,BRV-04268,Remplacement saladette / table réfrigérée,8801.61,FA2026-015368,vente_materiel,8801.61,2026-11-24
+DV26-01193,BRV-03742,Remplacement armoire réfrigérée,5653.89,FA2026-015369,vente_materiel,5653.89,2026-10-02
+DV26-01194,BRV-03247,Réparation lourde,881.61,FA2026-015370,reparation,881.61,2026-11-01
+DV26-01196,BRV-01896,Extension / ajout matériel,21551.83,FA2026-015371,acompte,6465.55,2026-09-23
+DV26-01196,BRV-01896,Extension / ajout matériel,21551.83,FA2026-015372,installation,15086.28,2026-10-24
+DV26-01197,BRV-02912,Installation chambre froide / cuisine complète,23845.63,FA2026-015373,acompte,7153.69,2026-10-06
+DV26-01197,BRV-02912,Installation chambre froide / cuisine complète,23845.63,FA2026-015374,installation,16691.94,2026-11-18
+DV26-01198,BRV-03941,Remplacement vitrine réfrigérée,12872.77,FA2026-015375,acompte,3861.83,2026-09-09
+DV26-01198,BRV-03941,Remplacement vitrine réfrigérée,12872.77,FA2026-015376,installation,9010.94,2026-10-05
+DV26-01205,BRV-04525,Remplacement équipement,14284.36,FA2026-015377,acompte,4285.31,2026-09-21
+DV26-01205,BRV-04525,Remplacement équipement,14284.36,FA2026-015378,installation,9999.05,2026-11-05
+DV26-01208,BRV-02456,Remplacement vitrine réfrigérée,7715.09,FA2026-015379,vente_materiel,7715.09,2026-11-02
+DV26-01209,BRV-01948,Réparation lourde,2566.43,FA2026-015380,reparation,2566.43,2026-11-01
+DV26-01210,BRV-01400,Réparation lourde,3120.23,FA2026-015381,reparation,3120.23,2026-09-29
+DV26-01212,BRV-04567,Remplacement vitrine réfrigérée,2434.3,FA2026-015382,vente_materiel,2434.3,2026-10-01
+DV26-01213,BRV-04529,Remplacement vitrine réfrigérée,3403.37,FA2026-015383,vente_materiel,3403.37,2026-11-14
+DV26-01216,BRV-03401,Réparation lourde,3045.76,FA2026-015384,reparation,3045.76,2026-09-23
+DV26-01219,BRV-03031,Remplacement équipement,7516.29,FA2026-015385,vente_materiel,7516.29,2026-09-18
+DV26-01220,BRV-04908,Remplacement équipement,10517.98,FA2026-015386,acompte,3155.39,2026-10-07
+DV26-01220,BRV-04908,Remplacement équipement,10517.98,FA2026-015387,installation,7362.59,2026-11-19
+DV26-01222,BRV-04478,Remplacement vitrine réfrigérée,12866.75,FA2026-015388,acompte,3860.02,2026-09-28
+DV26-01222,BRV-04478,Remplacement vitrine réfrigérée,12866.75,FA2026-015389,installation,9006.72,2026-11-09
+DV26-01227,BRV-03994,Extension / ajout matériel,11039.35,FA2026-015390,acompte,3311.8,2026-09-21
+DV26-01227,BRV-03994,Extension / ajout matériel,11039.35,FA2026-015391,installation,7727.55,2026-11-25
+DV26-01231,BRV-03166,Installation chambre froide / cuisine complète,47141.19,FA2026-015392,acompte,14142.36,2026-09-24
+DV26-01231,BRV-03166,Installation chambre froide / cuisine complète,47141.19,FA2026-015393,installation,32998.83,2026-10-19
+DV26-01233,BRV-03730,Remplacement vitrine réfrigérée,4851.7,FA2026-015394,vente_materiel,4851.7,2026-11-08
+DV26-01235,BRV-03752,Remplacement vitrine réfrigérée,12889.9,FA2026-015395,acompte,3866.97,2026-09-17
+DV26-01235,BRV-03752,Remplacement vitrine réfrigérée,12889.9,FA2026-015396,installation,9022.93,2026-10-26
+DV26-01238,BRV-02394,Remplacement équipement,11566.27,FA2026-015397,acompte,3469.88,2026-09-07
+DV26-01238,BRV-02394,Remplacement équipement,11566.27,FA2026-015398,installation,8096.39,2026-09-23
+DV26-01239,BRV-03131,Remplacement équipement,17491.93,FA2026-015399,acompte,5247.58,2026-09-08
+DV26-01239,BRV-03131,Remplacement équipement,17491.93,FA2026-015400,installation,12244.35,2026-10-08
+DV26-01240,BRV-02501,Remplacement équipement,18641.82,FA2026-015401,acompte,5592.55,2026-10-04
+DV26-01240,BRV-02501,Remplacement équipement,18641.82,FA2026-015402,installation,13049.27,2026-10-28
+DV26-01245,BRV-03344,Remplacement équipement,5506.59,FA2026-015403,vente_materiel,5506.59,2026-11-29
+DV26-01250,BRV-02042,Installation chambre froide / cuisine complète,113010.5,FA2026-015404,acompte,33903.15,2026-10-15
+DV26-01250,BRV-02042,Installation chambre froide / cuisine complète,113010.5,FA2026-015405,installation,79107.35,2026-12-08
+DV26-01251,BRV-04489,Remplacement armoire réfrigérée,10476.98,FA2026-015406,acompte,3143.09,2026-09-23
+DV26-01251,BRV-04489,Remplacement armoire réfrigérée,10476.98,FA2026-015407,installation,7333.89,2026-10-30
+DV26-01252,BRV-03427,Réparation lourde,834.06,FA2026-015408,reparation,834.06,2026-10-04
+DV26-01254,BRV-05119,Remplacement équipement,3134.85,FA2026-015409,vente_materiel,3134.85,2026-10-01
+DV26-01255,BRV-04716,Remplacement équipement,10436.34,FA2026-015410,acompte,3130.9,2026-10-01
+DV26-01255,BRV-04716,Remplacement équipement,10436.34,FA2026-015411,installation,7305.44,2026-11-05
+DV26-01261,BRV-02966,Réparation lourde,3447.61,FA2026-015412,reparation,3447.61,2026-10-09
+DV26-01262,BRV-03540,Remplacement équipement,3606.82,FA2026-015413,vente_materiel,3606.82,2026-10-30
+DV26-01273,BRV-04742,Réparation lourde,1059.66,FA2026-015414,reparation,1059.66,2026-10-26
+DV26-01274,BRV-01760,Réparation lourde,1540.37,FA2026-015415,reparation,1540.37,2026-10-13
+DV26-01285,BRV-04287,Remplacement équipement,8477.28,FA2026-015416,vente_materiel,8477.28,2026-11-21
+DV26-01289,BRV-01786,Remplacement armoire réfrigérée,12766.64,FA2026-015417,acompte,3829.99,2026-10-05
+DV26-01289,BRV-01786,Remplacement armoire réfrigérée,12766.64,FA2026-015418,installation,8936.65,2026-10-30
+DV26-01291,BRV-03711,Réparation lourde,3023.12,FA2026-015419,reparation,3023.12,2026-11-06
+DV26-01298,BRV-02988,Remplacement chambre froide négative,13738.91,FA2026-015420,acompte,4121.67,2026-10-18
+DV26-01298,BRV-02988,Remplacement chambre froide négative,13738.91,FA2026-015421,installation,9617.24,2026-12-03
+DV26-01309,BRV-04070,Installation chambre froide / cuisine complète,64858.42,FA2026-015422,acompte,19457.53,2026-10-04
+DV26-01309,BRV-04070,Installation chambre froide / cuisine complète,64858.42,FA2026-015423,installation,45400.89,2026-11-09
+DV26-01311,BRV-04850,Réparation lourde,2157.56,FA2026-015424,reparation,2157.56,2026-10-10
+DV26-01315,BRV-04643,Remplacement équipement,18483.94,FA2026-015425,acompte,5545.18,2026-09-26
+DV26-01315,BRV-04643,Remplacement équipement,18483.94,FA2026-015426,installation,12938.76,2026-11-09
+DV26-01317,BRV-01281,Remplacement cellule de refroidissement,7424.4,FA2026-015427,vente_materiel,7424.4,2026-11-12
+DV26-01323,BRV-03134,Remplacement équipement,12013.67,FA2026-015428,acompte,3604.1,2026-10-04
+DV26-01323,BRV-03134,Remplacement équipement,12013.67,FA2026-015429,installation,8409.57,2026-12-04
+DV26-01328,BRV-03189,Installation chambre froide / cuisine complète,50555.49,FA2026-015430,acompte,15166.65,2026-10-31
+DV26-01328,BRV-03189,Installation chambre froide / cuisine complète,50555.49,FA2026-015431,installation,35388.84,2026-12-06
+DV26-01329,BRV-01794,Installation chambre froide / cuisine complète,77124.67,FA2026-015432,acompte,23137.4,2026-10-22
+DV26-01329,BRV-01794,Installation chambre froide / cuisine complète,77124.67,FA2026-015433,installation,53987.27,2026-12-04
+DV26-01330,BRV-04331,Installation chambre froide / cuisine complète,87755.75,FA2026-015434,acompte,26326.72,2026-09-28
+DV26-01330,BRV-04331,Installation chambre froide / cuisine complète,87755.75,FA2026-015435,installation,61429.02,2026-11-12
+DV26-01334,BRV-03937,Remplacement équipement,13670.78,FA2026-015436,acompte,4101.23,2026-10-16
+DV26-01334,BRV-03937,Remplacement équipement,13670.78,FA2026-015437,installation,9569.55,2026-11-25
+DV26-01336,BRV-01730,Remplacement équipement,17404.75,FA2026-015438,acompte,5221.43,2026-10-04
+DV26-01336,BRV-01730,Remplacement équipement,17404.75,FA2026-015439,installation,12183.32,2026-11-20
+DV26-01345,BRV-03393,Remplacement équipement,10555.86,FA2026-015440,acompte,3166.76,2026-10-12
+DV26-01345,BRV-03393,Remplacement équipement,10555.86,FA2026-015441,installation,7389.1,2026-11-18
+DV26-01347,BRV-05123,Installation chambre froide / cuisine complète,36281.2,FA2026-015442,acompte,10884.36,2026-10-04
+DV26-01347,BRV-05123,Installation chambre froide / cuisine complète,36281.2,FA2026-015443,installation,25396.84,2026-10-21
+DV26-01353,BRV-04987,Extension / ajout matériel,16104.66,FA2026-015444,acompte,4831.4,2026-10-10
+DV26-01353,BRV-04987,Extension / ajout matériel,16104.66,FA2026-015445,installation,11273.26,2026-11-26
+DV26-01358,BRV-02377,Remplacement équipement,1873.61,FA2026-015446,vente_materiel,1873.61,2026-11-18
+DV26-01368,BRV-01793,Remplacement équipement,17654.41,FA2026-015447,acompte,5296.32,2026-10-03
+DV26-01368,BRV-01793,Remplacement équipement,17654.41,FA2026-015448,installation,12358.09,2026-11-17
+DV26-01371,BRV-03892,Réparation lourde,2766.18,FA2026-015449,reparation,2766.18,2026-11-12
+DV26-01375,BRV-05213,Remplacement cellule de refroidissement,2056.98,FA2026-015450,vente_materiel,2056.98,2026-12-02
+DV26-01378,BRV-01354,Remplacement équipement,4244.07,FA2026-015451,vente_materiel,4244.07,2026-11-22
+DV26-01383,BRV-01730,Réparation lourde,1996.95,FA2026-015452,reparation,1996.95,2026-11-04
+DV26-01393,BRV-04197,Remplacement équipement,2100.58,FA2026-015453,vente_materiel,2100.58,2026-12-02
+DV26-01395,BRV-04779,Réparation lourde,3092.06,FA2026-015454,reparation,3092.06,2026-11-18
+DV26-01402,BRV-04127,Remplacement armoire réfrigérée,8690.46,FA2026-015455,vente_materiel,8690.46,2026-11-15
+DV26-01405,BRV-01391,Remplacement équipement,9223.48,FA2026-015456,vente_materiel,9223.48,2026-11-25
+DV26-01408,BRV-04777,Installation chambre froide / cuisine complète,29126.99,FA2026-015457,acompte,8738.1,2026-10-21
+DV26-01408,BRV-04777,Installation chambre froide / cuisine complète,29126.99,FA2026-015458,installation,20388.89,2026-11-16
+DV26-01421,BRV-02763,Extension / ajout matériel,17864.77,FA2026-015459,acompte,5359.43,2026-10-08
+DV26-01421,BRV-02763,Extension / ajout matériel,17864.77,FA2026-015460,installation,12505.34,2026-11-14
+DV26-01447,BRV-04880,Installation chambre froide / cuisine complète,20155.8,FA2026-015461,acompte,6046.74,2026-10-16
+DV26-01447,BRV-04880,Installation chambre froide / cuisine complète,20155.8,FA2026-015462,installation,14109.06,2026-11-29
+DV26-01453,BRV-02842,Remplacement équipement,11062.97,FA2026-015463,acompte,3318.89,2026-10-28
+DV26-01453,BRV-02842,Remplacement équipement,11062.97,FA2026-015464,installation,7744.08,2026-11-28
+DV26-01454,BRV-04217,Remplacement équipement,12997.01,FA2026-015465,acompte,3899.1,2026-10-23
+DV26-01454,BRV-04217,Remplacement équipement,12997.01,FA2026-015466,installation,9097.91,2026-11-17
+DV26-01486,BRV-02454,Réparation lourde,2293.87,FA2026-015467,reparation,2293.87,2026-11-12
+DV26-01491,BRV-02391,Extension / ajout matériel,5539.55,FA2026-015468,vente_materiel,5539.55,2026-11-19
+DV26-01510,BRV-03701,Remplacement équipement,13218.54,FA2026-015469,acompte,3965.56,2026-10-23
+DV26-01510,BRV-03701,Remplacement équipement,13218.54,FA2026-015470,installation,9252.98,2026-12-04
+DV26-01515,BRV-02295,Remplacement équipement,3424.56,FA2026-015471,vente_materiel,3424.56,2026-12-08
+DV26-01529,BRV-05205,Remplacement vitrine réfrigérée,7648.42,FA2026-015472,vente_materiel,7648.42,2026-12-01
+DV26-01550,BRV-01413,Remplacement équipement,16638.96,FA2026-015473,acompte,4991.69,2026-11-03
+DV26-01550,BRV-01413,Remplacement équipement,16638.96,FA2026-015474,installation,11647.27,2026-11-19
+DV26-01554,BRV-03167,Réparation lourde,823.29,FA2026-015475,reparation,823.29,2026-11-16
+DV26-01571,BRV-04128,Installation chambre froide / cuisine complète,39432.76,FA2026-015476,acompte,11829.83,2026-11-09
+DV26-01571,BRV-04128,Installation chambre froide / cuisine complète,39432.76,FA2026-015477,installation,27602.93,2026-12-03
+DV26-01583,BRV-02854,Remplacement équipement,9931.71,FA2026-015478,vente_materiel,9931.71,2026-12-03
+DV26-01610,BRV-04586,Remplacement équipement,16740.7,FA2026-015479,acompte,5022.21,2026-11-06
+DV26-01610,BRV-04586,Remplacement équipement,16740.7,FA2026-015480,installation,11718.49,2026-11-20
+DV26-01622,BRV-04135,Réparation lourde,1467.22,FA2026-015481,reparation,1467.22,2026-11-29

@@ -46,7 +46,8 @@ class VertexAIGateway:
             # Test mode has no speech-to-text. A sample file may ship with its own
             # transcript next to it (same name, .txt) so the whole chain can be tested.
             sidecar = Path(audio_path).with_suffix(".txt")
-            if sidecar.exists():
+            samples = (Path(os.getenv("DATA_DIR", "data")) / "samples").resolve()
+            if sidecar.exists() and sidecar.resolve().parent == samples:
                 return sidecar.read_text(encoding="utf-8").strip()
             return (
                 f"[VSA-MOCK] Mémo vocal ({Path(audio_path).name}) : "

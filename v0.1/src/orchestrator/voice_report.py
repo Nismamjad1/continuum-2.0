@@ -94,41 +94,58 @@ def normalize(text: str, keep_periods: bool = True) -> str:
     t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
     t = re.sub(r"(\d)\s*h\s*(\d)", r"\1 h \2", t)  # 1h15 -> 1 h 15
     t = re.sub(r"(\d)\s*h\b", r"\1 h", t)
-    t = re.sub(r"[.;:!?\n]+", " . " if keep_periods else " ", t)
+    t = re.sub(r"(?<=\d)[.,](?=\d)", " ", t)  # 15,39 stays one clause
+    t = re.sub(r"[.,;:!?\n]+", " . ", t)  # clause ends: number words must not merge across them
     t = re.sub(r"[^a-z0-9.]+", " ", t)
     t = _NUMBER_RE.sub(lambda m: _WORD_TO_NUM[m.group(1)], t)
+    if not keep_periods:
+        t = t.replace(".", " ")
     return re.sub(r"\s+", " ", t).strip()
 
 
-def _minutes_in(norm: str) -> int | None:
-    m = re.search(
-        r"(?<!\ba )(?<!vers )\b(\d{1,2}) (?:heures?|h)\b(?: et)?(?: (quart|demie?|\d{1,2})\b(?! (?:degres|pieces?|kg|bar)))?",
-        norm,
-    )
-    if m and int(m.group(1)) <= 12:
-        extra = {"quart": 15, "demi": 30, "demie": 30}.get(m.group(2) or "", None)
+_HOURS_RE = re.compile(
+    r"(?<!\ba )(?<!vers )(?<!depuis )(?<!jusqu a )(?<!avant )(?<!apres )\b(\d{1,2}) (?:heures?|h)\b(?! a \d)(?! du )"
+    r"(?: et)?(?: (quart|demie?|\d{1,2})\b(?! (?:degres|pieces?|kg|bar|h|heures?|minutes? (?:apres|plus tard))\b))?"
+)
+_MINUTES_RE = re.compile(r"(?<!bout de )(?<!depuis )(?<!toutes les )(?<!tous les )\b(\d{1,3}) (?:minutes?|min|mn)\b")
+_FIXED_SPANS = ((r"\b3 quarts d heure\b", 45), (r"\bdemi heure\b", 30), (r"\bquart d heure\b", 15))
+
+
+def _minutes_in(norm: str, pick_last: bool = False) -> int | None:
+    """Every duration written in this piece of text; the first one (or the last) is returned."""
+    found: list[tuple[int, int]] = []
+    hour_spans: list[tuple[int, int]] = []
+    for m in _HOURS_RE.finditer(norm):
+        if int(m.group(1)) > 12:
+            continue
+        extra = {"quart": 15, "demi": 30, "demie": 30}.get(m.group(2) or "")
         if extra is None:
             extra = int(m.group(2)) if (m.group(2) or "").isdigit() and int(m.group(2)) < 60 else 0
-        return int(m.group(1)) * 60 + extra
-    if re.search(r"\b3 quarts d heure\b", norm):
-        return 45
-    if re.search(r"\bdemi heure\b", norm):
-        return 30
-    if re.search(r"\bquart d heure\b", norm):
-        return 15
-    m = re.search(r"\b(\d{1,3}) (?:minutes?|min|mn)\b", norm)
-    return int(m.group(1)) if m else None
+        found.append((m.start(), int(m.group(1)) * 60 + extra))
+        hour_spans.append(m.span())
+    for pattern, value in _FIXED_SPANS:
+        found.extend((m.start(), value) for m in re.finditer(pattern, norm))
+    for m in _MINUTES_RE.finditer(norm):
+        if not any(a <= m.start() < b for a, b in hour_spans):  # the "15" of "1 heure 15 minutes"
+            found.append((m.start(), int(m.group(1))))
+    found = sorted(f for f in found if 5 <= f[1] <= 600)
+    if not found:
+        return None
+    return found[-1][1] if pick_last else found[0][1]
 
 
 def parse_minutes(text: str) -> int | None:
     """Minutes on site as said by the technician, or None. Never a guess."""
     norm = normalize(text)
-    scopes = [m.group(1) for m in re.finditer(r"\b(?:duree|dure|sur place|temps passe)\b(.{0,40})", norm)]
-    for scope in [*scopes, norm]:
-        value = _minutes_in(scope)
-        if value is not None and 5 <= value <= 600:
+    for m in re.finditer(r"\b(?:duree|dure|temps passe)\b(.{0,40})", norm):
+        value = _minutes_in(m.group(1))
+        if value is not None:
             return value
-    return None
+    for m in re.finditer(r"(.{0,40})\bsur place\b(.{0,40})", norm):
+        value = _minutes_in(m.group(1), pick_last=True) or _minutes_in(m.group(2))
+        if value is not None:
+            return value
+    return _minutes_in(norm)
 
 
 # --------------------------------------------------------------------------- #
@@ -137,16 +154,20 @@ def parse_minutes(text: str) -> int | None:
 
 _FOLLOW_RE = re.compile(
     r"\bdevis\b|\bprevoir\b|fin de vie|vetuste|\ba remplacer\b|\ba changer\b|conseill|recommand|\ba envisager\b|\ba surveiller\b"
+    r"|\ba revoir\b"
 )
+# "pas de devis", "aucun devis à prévoir", "rien à prévoir": the technician says no follow-up is needed.
+_NO_FOLLOW_RE = re.compile(r"\b(?:pas|aucun|sans|ni)\b.{0,15}\bdevis\b|pas besoin|rien a prevoir|rien a signaler|aucune suite")
 _QUOTE_RE = re.compile(
     r"\bdevis\b|fin de vie|vetuste|\ba remplacer\b|\ba changer\b|remplacement a prevoir|prevoir (?:1 |le |son |leur )?remplacement"
 )
-_RESULT_RE = re.compile(r"resolu|\brepare\b|remis en service|refonctionne|retabli|\bduree\b|en attente de piece|a revoir")
-_UNRESOLVED_RE = re.compile(r"non resolu|pas resolu|a revoir|en attente de piece|piece a commander|reste en panne|toujours en panne")
+_RESULT_RE = re.compile(r"resolu|\brepare\b|remis en service|refonctionne|retabli|\bduree\b|en attente de piece")
+_UNRESOLVED_RE = re.compile(r"non resolu|pas resolu|en attente de piece|piece a commander|reste en panne|toujours en panne")
 _RESOLVED_RE = re.compile(r"resolu|\brepare\b|remis en service|refonctionne|retabli|fonctionne de nouveau")
 _WORK_RE = re.compile(
-    r"remplac|\bchange\b|\bchangee?s?\b|\bj ai\b|nettoy|degivr|recharg|regl|\btest|controle|remis|repar|resserr|purg|\bpose\b"
+    r"remplac|\bchange\b|\bchangee?s?\b|nettoy|degivr|recharg|regl|\btest|controle|remis|repar|resserr|purg|\bpose\b|recoll|debouch"
 )
+_SEEN_RE = re.compile(r"constat|trouv|relev|observ|remarqu")  # "j'ai constaté une fuite" is a fault, not work
 _FAULT_RE = re.compile(
     r"panne|hors service|\bhs\b|defaut|fuite|ne fonctionn|ne tenait|ne tient|ne refroidi|ne descend|bruit|givre|alarme|bloque|casse"
     r"|disjonct|ne demarr|trop chaud|temperature trop"
@@ -173,9 +194,11 @@ _MACHINE_WORDS: list[tuple[str, list[str]]] = [
     ("groupe froid", ["Groupe de condensation"]),
 ]
 
+_MACHINE_NOUN = r"(?:armoire|vitrine|chambre|cellule|saladette|machine|equipement|meuble|groupe|four|hotte)"
+# A whole machine to replace (not just one of its parts): "remplacement de l'armoire", "machine vétuste, à remplacer".
 _REPLACE_MACHINE_RE = re.compile(
-    r"remplacement (?:de |d )?(?:l |la |le |du |cette |cet )?(?:armoire|vitrine|chambre|cellule|saladette|machine|equipement|meuble|groupe|four|hotte)"
-    r"|remplacement complet|fin de vie|vetuste"
+    rf"remplacement (?:de |d )?(?:l |la |le |du |1 |cette |cet )?{_MACHINE_NOUN}"
+    rf"|remplacement complet|\b{_MACHINE_NOUN}\b.{{0,30}}(?:a remplacer|a changer|vetuste|fin de vie)"
 )
 
 
@@ -257,7 +280,8 @@ class JobReportReader:
                 return {
                     "client_ref": in_branch[0]["client_ref"],
                     "name": in_branch[0]["name"],
-                    "match": "nom",
+                    # "Chez Marcel", "La Mamma": two short words with no number can be ordinary speech.
+                    "match": "nom" if (any(ch.isdigit() for ch in stem) or len(stem.split()) > 2 or len(stem) > 12) else "proche",
                     "similar_count": similar,
                     "candidates": [],
                 }
@@ -362,11 +386,13 @@ class JobReportReader:
                 unresolved = True
             elif _RESOLVED_RE.search(norm):
                 resolved = True
-            if _FOLLOW_RE.search(norm):
+            if _FOLLOW_RE.search(norm) and not _NO_FOLLOW_RE.search(norm):
                 follow.append(sentence)
                 quote = quote or bool(_QUOTE_RE.search(norm))
             elif _RESULT_RE.search(norm) and not _WORK_RE.search(norm):
                 continue
+            elif _SEEN_RE.search(norm) and _FAULT_RE.search(norm):
+                fault.append(sentence)
             elif _WORK_RE.search(norm):
                 work.append(sentence)
             elif _FAULT_RE.search(norm):
@@ -417,13 +443,23 @@ class JobReportReader:
 
         parts = [p for p in facts.get("parts_verified", []) if p.get("sell_ht_eur") is not None]
         work_done = pick("work_done")
-        if not parts and _REPLACED_RE.search(normalize(work_done or text, keep_periods=False)):
+        # Only what was done counts here: "armoire à remplacer" is a follow-up, not a part fitted today.
+        if not parts and _REPLACED_RE.search(normalize(work_done, keep_periods=False)):
             checks.append("PART_REF_MISSING: pièce remplacée sans référence reconnue — à préciser avant facturation")
         if minutes_source == "par défaut":
             checks.append("DURATION_DEFAULT_USED: durée non dite — 1 heure comptée par défaut, à confirmer")
 
-        result = pick("availability_or_result")
+        # Result: what the technician said (code reading) wins; the AI's wording is only read, never copied.
+        result = code_read.availability_or_result
+        if result not in ("resolu", "non_resolu"):
+            ai_result = normalize(str(fields.get("availability_or_result") or ""), keep_periods=False)
+            if ai_result.startswith("resolu"):
+                result = "resolu"
+            elif ai_result.startswith(("non resolu", "pas resolu", "piece a commander")):
+                result = "non_resolu"
         follow_up = pick("follow_up")
+        if _NO_FOLLOW_RE.search(normalize(follow_up, keep_periods=False)):
+            follow_up = ""
         report = {
             "client_name": c360.get("name") or "à confirmer",
             "client_ref": client_ref or "",
@@ -440,7 +476,9 @@ class JobReportReader:
             "follow_up": follow_up,
         }
 
-        quote_needed = bool(fields.get("quote_needed")) or code_read.quote_needed
+        # A quote request needs the technician's own words behind it: the AI alone cannot create one.
+        said_follow_up = bool(code_read.follow_up)
+        quote_needed = code_read.quote_needed or (bool(fields.get("quote_needed")) and said_follow_up)
         if not quote_needed or not follow_up:
             return report, None, checks
 

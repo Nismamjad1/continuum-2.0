@@ -414,6 +414,8 @@ CHECK_LABELS: dict[str, tuple[str, str]] = {
     "MACHINE_TO_CONFIRM": ("warn", "Machine à confirmer"),
     "PART_REF_MISSING": ("warn", "Pièce remplacée sans référence reconnue : à préciser avant facturation"),
     "DURATION_DEFAULT_USED": ("warn", "Durée non dite : 1 heure comptée par défaut, à confirmer"),
+    "DURATION_READ_BY_AI": ("warn", "Durée lue par l'IA, pas retrouvée mot pour mot : à confirmer"),
+    "PART_READ_BY_AI": ("warn", "Pièce proposée par l'IA, pas retrouvée dans le texte : non facturée"),
     "QUOTE_REQUEST_READY": ("info", "Demande de devis prête pour l'assistante devis"),
     "QUOTE_REQUEST_HELD_UNPAID": ("stop", "Facture impayée : la demande de devis est retenue"),
     "QUOTE_ALREADY_OPEN": ("warn", "Un devis est déjà ouvert pour ce client"),
@@ -487,7 +489,12 @@ def _report_html(rep: dict[str, Any]) -> str:
     """Section 1 of the voice job report: what the technician said, checked against the data."""
     parts = ", ".join(f"{p.get('label') or p['part_ref']} ({p['part_ref']})" for p in rep.get("parts", []))
     hours, minutes = divmod(int(rep.get("duration_min") or 0), 60)
-    how = {"dit": "dit par le technicien", "saisi": "saisi", "par défaut": "par défaut, à confirmer"}.get(
+    how = {
+        "dit": "dit par le technicien",
+        "saisi": "saisi",
+        "lu par l'IA": "lu par l'IA, à confirmer",
+        "par défaut": "par défaut, à confirmer",
+    }.get(
         str(rep.get("duration_source")), ""
     )
     duration = (f"{hours} h {minutes:02d}" if hours else f"{minutes} min") + (f" · {how}" if how else "")
@@ -600,7 +607,7 @@ def _checks_html(checks: list[str]) -> str:
         code = (re.match(r"[A-Z0-9_]+", raw) or [""])[0]
         level, label = CHECK_LABELS.get(code, ("info", raw.split(":", 1)[-1].strip() or raw))
         detail = re.search(r"\(([^)]{1,40})\)", raw)
-        if detail and code in ("CLIENT_NOT_FOUND", "PART_NOT_FOUND", "OLD_JOB_OVER_6_WEEKS"):
+        if detail and code in ("CLIENT_NOT_FOUND", "PART_NOT_FOUND", "OLD_JOB_OVER_6_WEEKS", "PART_READ_BY_AI"):
             label = f"{label} ({detail.group(1)})"
         if code in ("CLIENT_TO_CONFIRM", "MACHINE_TO_CONFIRM") and ":" in raw:
             label = f"{label} : {raw.split(':', 1)[1].strip()[:140]}"
@@ -813,6 +820,9 @@ def build_gradio_app(
         """Speech to French text. On failure the chain stops and the typed text is kept."""
         if not audio_path:
             raise gr.Error("Aucun son reçu. Réessayez, ou écrivez votre compte-rendu.")
+        if getattr(vertex, "mock_mode", False) and Path(audio_path).resolve() != EXAMPLE_AUDIO.resolve():
+            # Test mode has no speech-to-text: never show words nobody said.
+            raise gr.Error("La dictée n'est pas active sur ce serveur (mode test). Écrivez votre compte-rendu.")
         try:
             spoken = (vertex.transcribe_audio_fr(audio_path) or "").strip() if vertex is not None else ""
         except Exception as exc:  # noqa: BLE001 - the user can always type instead
@@ -825,7 +835,15 @@ def build_gradio_app(
         """A recorded sample report, for a demo without a microphone."""
         if not EXAMPLE_AUDIO.exists():
             raise gr.Error("L'exemple audio n'est pas disponible sur ce serveur.")
-        return str(EXAMPLE_AUDIO), transcribe(str(EXAMPLE_AUDIO), "")
+        try:
+            return str(EXAMPLE_AUDIO), transcribe(str(EXAMPLE_AUDIO), "")
+        except gr.Error:
+            # Live speech-to-text is down: the demo still runs on the written copy of this recording, and says so.
+            written = EXAMPLE_AUDIO.with_suffix(".txt")
+            if not written.exists():
+                raise
+            gr.Warning("Transcription en direct indisponible : texte enregistré de l'exemple utilisé.")
+            return str(EXAMPLE_AUDIO), written.read_text(encoding="utf-8").strip()
 
     def load_audits() -> str:
         return json.dumps(persistence.list_audits(limit=25), indent=2, ensure_ascii=False)

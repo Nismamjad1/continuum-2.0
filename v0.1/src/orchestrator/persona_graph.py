@@ -252,8 +252,9 @@ class PersonaWorkflowGraph:
                 ai_who=str(state.get("fields", {}).get("who") or ""),
             )
             facts["client_match"] = found
+            lookup_branch = "ALL"  # the client named decides the agency, not the radio button
             if found.get("client_ref"):
-                client_query, lookup_branch = found["client_ref"], "ALL"
+                client_query = found["client_ref"]
                 if found.get("match") == "proche":
                     checks.append(f"CLIENT_TO_CONFIRM: nom approchant — {found.get('name')}")
                 elif found.get("similar_count"):
@@ -268,6 +269,9 @@ class PersonaWorkflowGraph:
             matches = self.orm.get_client_graph(client_query=client_query, branch=lookup_branch, limit=3)
             if matches:
                 c = next((m for m in matches if m.client_ref == client_query), matches[0])
+                if role == "technician" and len(matches) > 1 and c.client_ref != client_query:
+                    others = " / ".join(f"{m.name} ({m.client_ref})" for m in matches[1:3])
+                    checks.append(f"CLIENT_TO_CONFIRM: {c.name} retenu, autres possibles : {others}")
                 facts["client_360"] = c.model_dump()
                 facts["citations"].append(c.source_ref)
                 # Fetch active contract tier if present
@@ -287,8 +291,13 @@ class PersonaWorkflowGraph:
         if role == "technician":
             # Every part named in the report (or typed) is checked in the catalogue.
             fields = state.get("fields", {})
-            named = [state.get("part_ref") or "", fields.get("part_ref") or "", *(fields.get("part_refs") or [])]
-            parts, unknown = self.job_reader.find_parts(state.get("text", ""), named)
+            # Billed: parts said in the report or typed by the user. A reference that only the AI
+            # produced (not found in the words) is never billed: it is shown for confirmation.
+            parts, unknown = self.job_reader.find_parts(state.get("text", ""), [state.get("part_ref") or ""])
+            billed = {p["part_ref"].upper() for p in parts}
+            ai_refs = [str(r or "").strip() for r in [fields.get("part_ref"), *(fields.get("part_refs") or [])]]
+            for ref in dict.fromkeys(r for r in ai_refs if r and r.upper() not in billed):
+                checks.append(f"PART_READ_BY_AI ({ref}): non retrouvée dans le compte-rendu — non facturée, à confirmer")
             facts["parts_verified"] = parts
             if parts:
                 facts["part_verified"] = parts[0]
@@ -350,12 +359,22 @@ class PersonaWorkflowGraph:
         if role == "technician":
             valid_parts = [p["part_ref"] for p in facts.get("parts_verified", []) if p.get("sell_ht_eur") is not None]
             # Minutes on site: typed by the user > said in the report > read by the AI > 1 hour by default (flagged).
-            typed_min = int(state.get("duration_min") or 0)
-            said_min = parse_minutes(state.get("text", "")) or int(state.get("fields", {}).get("minutes") or 0)
+            def _whole(value: Any) -> int:
+                try:
+                    return max(0, int(float(value or 0)))
+                except (TypeError, ValueError):
+                    return 0
+
+            typed_min = _whole(state.get("duration_min"))
+            said_min = parse_minutes(state.get("text", "")) or 0
+            ai_min = _whole(state.get("fields", {}).get("minutes"))
             if typed_min > 0:
                 minutes, minutes_source = typed_min, "saisi"
             elif said_min > 0:
                 minutes, minutes_source = said_min, "dit"
+            elif 5 <= ai_min <= 600:
+                minutes, minutes_source = ai_min, "lu par l'IA"
+                checks.append(f"DURATION_READ_BY_AI: {ai_min} min lues par l'IA, non retrouvées mot pour mot — à confirmer")
             else:
                 minutes, minutes_source = 60, "par défaut"
             # Look up actual contract tier if client has one

@@ -418,6 +418,7 @@ CHECK_LABELS: dict[str, tuple[str, str]] = {
     "DURATION_READ_BY_AI": ("warn", "Durée lue par l'IA, pas retrouvée mot pour mot : à confirmer"),
     "DURATION_TO_CONFIRM": ("warn", "Durée saisie de plus de 10 heures : à confirmer"),
     "PART_READ_BY_AI": ("warn", "Pièce proposée par l'IA, pas retrouvée dans le texte : non facturée"),
+    "PART_TO_ORDER": ("warn", "Pièce à commander, pas posée : non facturée"),
     "QUOTE_REQUEST_READY": ("info", "Demande de devis prête pour l'assistante devis"),
     "QUOTE_REQUEST_HELD_UNPAID": ("stop", "Facture impayée : la demande de devis est retenue"),
     "QUOTE_ALREADY_OPEN": ("warn", "Un devis est déjà ouvert pour ce client"),
@@ -609,7 +610,7 @@ def _checks_html(checks: list[str]) -> str:
         code = (re.match(r"[A-Z0-9_]+", raw) or [""])[0]
         level, label = CHECK_LABELS.get(code, ("info", raw.split(":", 1)[-1].strip() or raw))
         detail = re.search(r"\(([^)]{1,40})\)", raw)
-        if detail and code in ("CLIENT_NOT_FOUND", "PART_NOT_FOUND", "OLD_JOB_OVER_6_WEEKS", "PART_READ_BY_AI"):
+        if detail and code in ("CLIENT_NOT_FOUND", "PART_NOT_FOUND", "OLD_JOB_OVER_6_WEEKS", "PART_READ_BY_AI", "PART_TO_ORDER"):
             label = f"{label} ({detail.group(1)})"
         if code in ("CLIENT_TO_CONFIRM", "MACHINE_TO_CONFIRM") and ":" in raw:
             label = f"{label} : {raw.split(':', 1)[1].strip()[:140]}"

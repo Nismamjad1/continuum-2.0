@@ -316,6 +316,9 @@ class PersonaWorkflowGraph:
                 facts["part_verified"] = parts[0]
             facts["citations"].extend(f"catalogue_pieces:{p['part_ref']}" for p in parts)
             checks.extend(f"PART_NOT_FOUND ({ref}): à vérifier dans catalogue_pieces" for ref in unknown)
+            to_order = self.job_reader.parts_not_fitted(state.get("text", ""))
+            facts["parts_to_order"] = [{"part_ref": p["part_ref"], "label": (p.get("label") or "").strip()} for p in to_order]
+            checks.extend(f"PART_TO_ORDER ({p['part_ref']}): citée comme manquante ou à commander — non facturée" for p in to_order)
         elif part_ref:
             rows = self.orm._query_dicts(
                 "SELECT part_ref, label, sell_ht_eur, stock_idf, stock_lyon FROM node_part WHERE part_ref = ?",

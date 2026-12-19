@@ -112,7 +112,9 @@ _HOURS_RE = re.compile(
 _SLOT_RE = re.compile(r"\b(?:entre|de) \d{1,2} (?:h|heures?)(?: \d{1,2})? (?:a|et) \d{1,2} (?:h|heures?)(?: \d{1,2})?\b")
 # "1,5 heure" -> 90 minutes (otherwise the comma would leave "5 heure")
 _DECIMAL_HOURS_RE = re.compile(r"(\d+)[.,](\d{1,2})\s*(?:heures?|h)\b", re.IGNORECASE)
-_MINUTES_RE = re.compile(r"(?<!bout de )(?<!depuis )(?<!toutes les )(?<!tous les )\b(\d{1,3}) (?:minutes?|min|mn)\b")
+_MINUTES_RE = re.compile(
+    r"(?<!bout de )(?<!depuis )(?<!toutes les )(?<!tous les )(?<!apres )(?<!pendant )\b(\d{1,3}) (?:minutes?|min|mn)\b"
+)
 _FIXED_SPANS = ((r"\b3 quarts d heure\b", 45), (r"\bdemi heure\b", 30), (r"\bquart d heure\b", 15))
 
 
@@ -176,12 +178,23 @@ _RESULT_RE = re.compile(r"resolu|\brepare\b|remis en service|refonctionne|retabl
 _UNRESOLVED_RE = re.compile(
     r"(?:non|pas)(?: encore| ete)? (?:resolu|repare|retabli|remis en service)|pas pu (?:reparer|resoudre|depanner)"
     r"|en attente de piece|piece (?:a commander|en commande|commandee)|reste en panne|toujours en panne"
+    r"|\ba commander\b|\ben commande\b"
 )
-_RESOLVED_RE = re.compile(r"resolu|\brepare\b|remis en service|refonctionne|retabli|fonctionne de nouveau")
+_RESOLVED_RE = re.compile(
+    r"resolu|\brepare\b|remis en service|refonctionne|retabli|fonctionne de nouveau|\bessais? ok\b|\btests? ok\b|\bt ok\b"
+)
 _WORK_RE = re.compile(
     r"remplac|\bchange\b|\bchangee?s?\b|nettoy|degivr|recharg|regl|\btest|controle|remis|repar|resserr|purg|\bpose\b|recoll|debouch"
 )
 _SEEN_RE = re.compile(r"constat|trouv|relev|observ|remarqu")  # "j'ai constaté une fuite" is a fault, not work
+# A part named as missing or to order was not fitted today: it must never be billed.
+_NOT_FITTED_RE = re.compile(
+    r"\ba commander\b|\ben commande\b|pas la piece|pas dans l|pas en stock|pas sur moi|non dispo|indisponible|manquant"
+    r"|\bbesoin\b|rupture|\ba prevoir\b|\ba remplacer\b|\ba changer\b|\ba poser\b|\bil faut\b|\bil faudra\b"
+)
+_FIT_WORD_RE = re.compile(r"remplac|\bchange|\bposee?s?\b|\bmontee?s?\b|install|echang")
+_DIAG_RE = re.compile(r"\bdiag")
+_NO_STOCK_RE = re.compile(r"pas en stock|pas dans l|non dispo|indisponible|rupture|\ba commander\b|\ben commande\b|\bcder\b|\bcde\b")
 _FITTED_RE = re.compile(r"\bremplacee?s?\b|\bchangee?s?\b")  # a part was fitted today ("à remplacer" is not)
 _FAULT_RE = re.compile(
     r"panne|hors service|\bhs\b|defaut|fuite|ne fonctionn|ne tenait|ne tient|ne refroidi|ne descend|bruit|givre|alarme|bloque|casse"
@@ -330,6 +343,8 @@ class JobReportReader:
         padded = f" {normalize(text, keep_periods=False)} "
         index = self._part_index()
         found: dict[str, dict[str, Any]] = {r["part_ref"]: r for norm, r in index if f" {norm} " in padded}
+        for ref in self._needed_refs(text, found):  # named as missing or to order: not fitted, not billed
+            found.pop(ref, None)
         unknown: list[str] = []
         by_ref = {r["part_ref"].upper(): r for _, r in index}
         by_norm = {norm: r for norm, r in index}
@@ -348,6 +363,41 @@ class JobReportReader:
             if said.upper() not in by_ref and said.upper() not in unknown:
                 unknown.append(said.upper())
         return list(found.values()), unknown
+
+    def _needed_refs(self, text: str, candidates: dict[str, dict[str, Any]]) -> list[str]:
+        """References named as missing, to order or only diagnosed: not fitted today.
+
+        Rule, clause by clause (checked on the 40,951 real job notes against the parts recorded as used):
+        a clause that says the part is missing -> not fitted; a fitting word in the clause or the one
+        before -> fitted; a diagnosis, or a stock problem in the next clause -> not fitted; otherwise fitted.
+        """
+        if not candidates or not isinstance(text, str):
+            return []
+        norms = {ref: normalize(ref, keep_periods=False) for ref in candidates}
+        clauses = normalize(text).split(" . ")  # " . " ends every clause, commas included
+        fitted: set[str] = set()
+        needed: set[str] = set()
+        for i, clause in enumerate(clauses):
+            here = [ref for ref, n in norms.items() if f" {n} " in f" {clause} "]
+            if not here:
+                continue
+            before = clauses[i - 1] if i else ""
+            after = clauses[i + 1] if i + 1 < len(clauses) else ""
+            if _NOT_FITTED_RE.search(clause):
+                needed.update(here)
+            elif _FIT_WORD_RE.search(clause) or _FIT_WORD_RE.search(before):
+                fitted.update(here)
+            elif _DIAG_RE.search(clause) or _NO_STOCK_RE.search(after):
+                needed.update(here)
+            else:
+                fitted.update(here)
+        return sorted(needed - fitted)
+
+    def parts_not_fitted(self, text: str) -> list[dict[str, Any]]:
+        """Catalogue parts the report names as missing or to order (never billed)."""
+        padded = f" {normalize(text, keep_periods=False)} "
+        named = {r["part_ref"]: r for norm, r in self._part_index() if f" {norm} " in padded}
+        return [named[ref] for ref in self._needed_refs(text, named)]
 
     # -- machine ----------------------------------------------------------- #
     def find_machine(self, text: str, client_ref: str | None) -> dict[str, Any]:

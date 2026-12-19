@@ -40,7 +40,7 @@
 
 ### Fused CRM: one client, one number
 
-> **Status:** built and checked offline on the raw files. Not yet loaded into the live app, which still gives each source account its own ID (`CAN-<old code>`).
+> **Status:** built and checked on the raw files. All 14 linked tables, with the full method, are in [`company_data/`](company_data/README.md). The app's code now builds the fused client list too; loading all the recovered links is the next step.
 
 Paris (Sellsy) and Lyon (EBP) list the same clients twice. In the interviews, the Lyon director asks Paris to stop creating Lyon's clients again in its own CRM (`15_directeur_agence_lyon.md`).
 
@@ -58,11 +58,33 @@ Paris (Sellsy) and Lyon (EBP) list the same clients twice. In the interviews, th
 
 **Checks:** 176 invoices had a different client code from their own job, and the merge explains all 176. Overdue totals match the raw files to the cent. The email method was right 2,097 times out of 2,098 on Paris clients, where the true answer is known.
 
+#### How the files were joined
+
+**The client is the main link.** Almost every file has a client code, but Paris and Lyon code clients differently and some codes are missing. So we worked in this order:
+
+1. **Same format.** Paris and Lyon dates, amounts, durations and names were put in one format.
+2. **One client.** Accounts were merged on SIRET, or phone and address together.
+3. **Known numbers first.** Where a job, contract or machine number exists, we used it.
+4. **Clues for the rest.** Where a number is missing, we combined clues and kept the link only if exactly one answer fits:
+
+| Missing link | Clues used | Found |
+|---|---|---|
+| Invoice → client | Its job, then its contract, then an exact name | 961 of 961 |
+| Lyon job → machine | Same client + machine type + place | 5,468 of 5,808 |
+| Won quote → invoice | Same client + full amount, 30% deposit or 70% balance | 1,235 of 1,292 |
+| Email or parts request → job | Sender or technician + date (+ part number) | 8,602 of 9,815 |
+
+5. **Compare jobs with invoices.** This shows the work never billed: 362 jobs of 2026 older than six weeks (€72,935 excl. VAT).
+
+**The raw files were never changed.** Recovered links sit in their own columns, each saying how it was found. Ten raw files build the fused client list: two client lists, two job files, two invoice files, quotes, contracts, machines and emails. Calls, Teams, stock, parts and warranties are then attached to it.
+
+**Independent check:** all 469 finished installations from a won quote have an invoice, and the 280 final balance invoices we could date all fall 0 to 9 days after the installation. The matching never used the installation date.
+
 ### One company ontology
 
 One model built from three sources: the app's YAML files (operations, clients, KPIs), the fused CRM, and our analysis of 37,462 emails, 10,830 Teams messages and 93,113 calls.
 
-**Solid lines are live** in the app's graph. **Dotted lines are new** and not yet in that graph. The links in the second table were tested on the raw files; requests and decisions are a design only.
+**Solid lines are live** in the app's graph. **Dotted lines are new.** The app's code now adds the merged client, job to machine and quote to invoice links; the others are still to load. The links in the second table were tested on the raw files; requests and decisions are a design only.
 
 ```mermaid
 flowchart LR

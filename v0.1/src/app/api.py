@@ -19,7 +19,9 @@ from src.ontology.build_ontology_db import build_ontology_database
 from src.ontology.langchain_tools import build_ontology_langchain_tools, export_tool_descriptions_json
 from src.ontology.orm import BrevaneOntologyORM
 from src.orchestrator.graph import BrevaneOrchestrator
+from src.orchestrator.persona_graph import PERSONA_META, PersonaWorkflowGraph
 from src.persistence.store import build_persistence_store
+from src.prompts.templates import PROMPT_TEMPLATES
 from src.tools.crm_tools import CRMToolSuite
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "workflows.yaml"
@@ -43,8 +45,9 @@ TOOL_CATALOG = export_tool_descriptions_json(
     ONTOLOGY_TOOLS, ORM.db_path.parent / "tool_descriptions.json"
 )
 PROMPT_CACHE = TransitoryPromptCacheStore(VERTEX)
+PERSONA_GRAPH = PersonaWorkflowGraph(ORM, PROMPT_CACHE, VERTEX, PERSISTENCE)
 
-app = FastAPI(title="Brévane 2.0 Company Brain & AI Orchestrator", version="0.2.0")
+app = FastAPI(title="Brévane 2.0 Company Brain & AI Orchestrator", version="0.3.0")
 
 
 @app.get("/health")
@@ -192,6 +195,35 @@ def reset_demo() -> dict[str, str]:
     return {"status": "demo_state_reset"}
 
 
+@app.get("/prompts")
+def list_prompt_templates() -> list[dict[str, Any]]:
+    return [
+        {
+            "template_id": t.template_id,
+            "name": t.name,
+            "output_fields": t.output_fields,
+            "rules_count": len(t.rules),
+        }
+        for t in PROMPT_TEMPLATES.values()
+    ]
+
+
+@app.post("/persona/run")
+def run_persona_workflow(payload: dict[str, Any]) -> dict[str, Any]:
+    req_id = payload.get("request_id") or f"BG-{str(uuid.uuid4())[:6].upper()}"
+    return PERSONA_GRAPH.run_persona({**payload, "request_id": req_id})
+
+
+@app.post("/persona/decide/{thread_id}")
+def decide_persona_workflow(
+    thread_id: str,
+    decision: str = "VALIDE",
+    approver: str = "Opérateur",
+    note: str = "",
+) -> dict[str, Any]:
+    return PERSONA_GRAPH.decide_persona(thread_id, decision=decision, approver=approver, note=note)
+
+
 @app.get("/workflow")
 def redirect_workflow_singular() -> RedirectResponse:
     return RedirectResponse(url="/workflows/?ui=canvas&__theme=light")
@@ -206,5 +238,7 @@ def redirect_workflows_noslash() -> RedirectResponse:
 nocode_wf = build_nocode_workflow_app(ORM, PROMPT_CACHE, VERTEX)
 app = gr.mount_gradio_app(app, nocode_wf, path="/workflows")
 
-demo_ui = build_gradio_app(CRM, ORCHESTRATOR, PERSISTENCE, CONFIG, orm=ORM, vertex=VERTEX)
+demo_ui = build_gradio_app(
+    CRM, ORCHESTRATOR, PERSISTENCE, CONFIG, orm=ORM, vertex=VERTEX, persona_graph=PERSONA_GRAPH
+)
 app = gr.mount_gradio_app(app, demo_ui, path="/")

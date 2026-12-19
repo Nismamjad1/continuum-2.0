@@ -122,3 +122,51 @@ def test_fastapi_ontology_endpoints_and_nocode_workflows_mount() -> None:
 
     wf_resp = client.get("/workflows/")
     assert wf_resp.status_code == 200
+
+
+def test_8step_persona_graph_guardrails_and_prompts() -> None:
+    prompts = client.get("/prompts").json()
+    assert len(prompts) == 7
+
+    # Guardrail 1 & 2: Technician Lyon job -> deterministic pricing + unknown part flagged 'à vérifier'
+    tech_res = client.post(
+        "/persona/run",
+        json={
+            "role": "technician",
+            "agency": "LYON",
+            "client": "411LY0304",
+            "part_ref": "UNKNOWN-PART-999",
+            "duration_min": 75,
+            "job_date": "2026-09-01",  # > 6 weeks old -> must trigger OLD_JOB_OVER_6_WEEKS
+            "text": "Remplacement sonde 75 min hors contrat",
+        },
+    )
+    assert tech_res.status_code == 200
+    body = tech_res.json()
+    assert body["status"] == "WAITING_HUMAN_APPROVAL"
+    checks = body["state"]["checks"]
+    assert any("PART_NOT_FOUND" in c for c in checks)
+    assert any("OLD_JOB_OVER_6_WEEKS" in c for c in checks)
+    assert body["state"]["facts"]["deterministic_invoice"]["total_ht_eur"] > 0
+
+    # Resume with Valider -> saves approval + next_reminder_date
+    tid = body["thread_id"]
+    dec = client.post(
+        f"/persona/decide/{tid}",
+        params={"decision": "VALIDE", "approver": "Assistante facturation", "note": "OK"},
+    )
+    assert dec.status_code == 200
+    assert dec.json()["status"] == "COMPLETED"
+    assert dec.json()["state"]["audit_record"]["approval"]["decision"] == "VALIDE"
+    assert dec.json()["state"]["next_reminder_date"] is not None
+
+    # Guardrail 3: Management/HR runs plain code (no approval gate, read-only capacity)
+    hr_res = client.post("/persona/run", json={"role": "management", "agency": "ALL"}).json()
+    assert hr_res["status"] == "COMPLETED"
+
+    # Guardrail 4: Collections Group 4 -> hard human-call-only flag
+    col_res = client.post(
+        "/persona/run",
+        json={"role": "collections", "agency": "ALL", "debtor_group": "GROUP_4_STOPPED_HUMAN_CALL"},
+    ).json()
+    assert any("GROUP_4_HUMAN_CALL_ONLY" in c for c in col_res["state"]["checks"])

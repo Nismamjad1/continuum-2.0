@@ -1,6 +1,6 @@
 {
   "schema_version": "2",
-  "name": "Brévane 2.0 — Nisma 6-Agent Company Brain Workflow (17 nodes)",
+  "name": "Brévane 2.0 — Multi-Persona Company Brain Workflow",
   "references": [
     {
       "id": "ref_branch",
@@ -16,25 +16,25 @@
     {
       "id": "ref_client",
       "role": "reference",
-      "label": "Client ID / Nom",
+      "label": "Client ID (CRM Unifié)",
       "asset_type": "text",
       "x": 40,
       "y": 40,
       "inputs": [{"id": "in", "label": "Text", "type": "text"}],
       "outputs": [{"id": "out", "label": "Text", "type": "text"}],
-      "data": {"out": "CLI-10644"}
+      "data": {"out": "411LY0304"}
     },
     {
       "id": "ref_transcript",
       "role": "reference",
-      "label": "Transcript Terrain / SAV (FR · Nov-Déc 2026)",
+      "label": "Transcript Terrain / SAV (FR)",
       "asset_type": "text",
       "x": 40,
       "y": 480,
       "inputs": [{"id": "in", "label": "Text", "type": "text"}],
       "outputs": [{"id": "out", "label": "Text", "type": "text"}],
       "data": {
-        "out": "[Bon LY26-6004 · 30/11/2026] Chez Du Port Sud 55 (411LY0304) : remplacement sonde SONDE-UNI-100 sur armoire positive, 75 min sur site, hors contrat, à facturer."
+        "out": "[Bon LY26-6004 · 30/11/2026] Chez Du Port Sud 55 (411LY0304, agence Lyon) : remplacement sonde SONDE-UNI-100 sur armoire positive, 75 min sur site, hors contrat."
       }
     }
   ],
@@ -44,7 +44,7 @@
       "role": "operator",
       "kind": "fn",
       "fn": "Agent1_Client_Request",
-      "label": "Agent 1 · Demande Client (SAV → Dispatch)",
+      "label": "Agent 1 · Demande Client (SAV)",
       "x": 400,
       "y": 40,
       "inputs": [
@@ -59,7 +59,7 @@
       "role": "operator",
       "kind": "fn",
       "fn": "Agent2_VanKit_StockAlerts",
-      "label": "Agent 2 · Kit Camion 36 & 15 Jobs En Stock",
+      "label": "Agent 2 · Kit Camion & Alertes Stock",
       "x": 400,
       "y": 210,
       "inputs": [
@@ -73,7 +73,7 @@
       "role": "operator",
       "kind": "fn",
       "fn": "Agent3_Field_Transcript_Invoice",
-      "label": "Agent 3 · Compte-Rendu & Facture 2026",
+      "label": "Agent 3 · Compte-Rendu & Facture Déterministe",
       "x": 400,
       "y": 380,
       "inputs": [
@@ -88,7 +88,7 @@
       "role": "operator",
       "kind": "fn",
       "fn": "Agent4_6_Sales_FGas",
-      "label": "Agents 4 & 6 · 34 Devis, 223 Contrats & F-Gas",
+      "label": "Agents 4 & 6 · Devis, Contrats & F-Gas",
       "x": 400,
       "y": 560,
       "inputs": [
@@ -102,7 +102,7 @@
       "role": "operator",
       "kind": "fn",
       "fn": "Agent5_PaymentChasing_4Groups",
-      "label": "Agent 5 · Recouvrement 4 Groupes (€1.90M)",
+      "label": "Agent 5 · Recouvrement (Groupes Débiteurs)",
       "x": 400,
       "y": 730,
       "inputs": [
@@ -116,7 +116,7 @@
       "role": "operator",
       "kind": "fn",
       "fn": "HR_Safeguard_Capacity",
-      "label": "RH · Capacité 150 Salariés (Sauvegarde)",
+      "label": "RH · Capacité Équipes (Lecture Seule)",
       "x": 400,
       "y": 900,
       "inputs": [
@@ -130,7 +130,7 @@
       "role": "operator",
       "kind": "fn",
       "fn": "Ontology_Enricher",
-      "label": "DuckDB Ontology + Ephemeral Qdrant Enricher",
+      "label": "DuckDB Ontology + Qdrant Enricher",
       "x": 780,
       "y": 380,
       "inputs": [
@@ -144,7 +144,7 @@
       "role": "operator",
       "kind": "fn",
       "fn": "Vertex_AI_Copilot",
-      "label": "Vertex AI EU Copilot (Gemini 2.5 + Citations)",
+      "label": "Vertex AI EU (Gemini 2.5 + Citations)",
       "x": 1140,
       "y": 380,
       "inputs": [
@@ -169,7 +169,7 @@
     {
       "id": "sub_vankit",
       "role": "subject",
-      "label": "Sortie · Agent 2 Kit 36 & Alertes Stock",
+      "label": "Sortie · Agent 2 Kit Camion & Stock",
       "asset_type": "text",
       "x": 780,
       "y": 210,
@@ -202,7 +202,7 @@
     {
       "id": "sub_debtors",
       "role": "subject",
-      "label": "Sortie · Agent 5 Recouvrement 4 Groupes",
+      "label": "Sortie · Agent 5 Groupes Débiteurs",
       "asset_type": "text",
       "x": 780,
       "y": 730,
@@ -213,7 +213,7 @@
     {
       "id": "sub_hr",
       "role": "subject",
-      "label": "Sortie · RH Effectifs Sauvegarde",
+      "label": "Sortie · RH Capacité (Sauvegarde)",
       "asset_type": "text",
       "x": 780,
       "y": 900,

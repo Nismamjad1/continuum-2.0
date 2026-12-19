@@ -1,0 +1,472 @@
+from __future__ import annotations
+
+import sqlite3
+import time
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from typing import Any, Literal, TypedDict
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+from pydantic import BaseModel, Field
+from src.gateway.vertex import VertexAIGateway
+from src.memory.prompt_cache_vector import TransitoryPromptCacheStore
+from src.ontology.orm import BrevaneOntologyORM
+from src.persistence.store import PersistenceStore
+from src.prompts.templates import PROMPT_TEMPLATES, build_prompt
+
+PersonaKey = Literal[
+    "sav",
+    "planner",
+    "technician",
+    "sales_admin",
+    "qhse",
+    "collections",
+    "management",
+]
+
+PERSONA_META: dict[str, dict[str, Any]] = {
+    "sav": {
+        "label": "Chargé(e) de clientèle SAV (Agent 1 · Demande client)",
+        "agent_box": "Agent 1",
+        "template_extract": 1,
+        "template_draft": 7,
+        "approver_default": "Planificateur / Dispatch",
+        "requires_approval": True,
+    },
+    "planner": {
+        "label": "Planificateur / Dispatch (Agents 1 & 2 · Créneaux & pièces en stock)",
+        "agent_box": "Agents 1 & 2",
+        "template_extract": None,
+        "template_draft": None,  # Plain code (van kit & stock match need no LLM prompt)
+        "approver_default": "Directeur des opérations",
+        "requires_approval": True,
+    },
+    "technician": {
+        "label": "Technicien terrain (Agent 3 · Compte-rendu & facture déterministe)",
+        "agent_box": "Agent 3",
+        "template_extract": 2,
+        "template_draft": 7,
+        "approver_default": "Technicien + Assistante facturation",
+        "requires_approval": True,
+    },
+    "sales_admin": {
+        "label": "Assistante ADV Devis (Agent 4 · Devis & renouvellements)",
+        "agent_box": "Agent 4",
+        "template_extract": None,
+        "template_draft": 3,
+        "approver_default": "Assistante ADV Devis",
+        "requires_approval": True,
+    },
+    "qhse": {
+        "label": "Responsable QHSE / Fluides (Agent 6 · Rappels contrôles F-Gas)",
+        "agent_box": "Agent 6",
+        "template_extract": None,
+        "template_draft": 5,
+        "approver_default": "Responsable QHSE",
+        "requires_approval": True,
+    },
+    "collections": {
+        "label": "Chargée de recouvrement (Agent 5 · Relances 4 groupes & EMI)",
+        "agent_box": "Agent 5",
+        "template_extract": None,
+        "template_draft": 4,
+        "approver_default": "Chargée de recouvrement",
+        "requires_approval": True,
+    },
+    "management": {
+        "label": "Direction / RH (Capacité seule — aucun jugement sur les personnes)",
+        "agent_box": "HR Box",
+        "template_extract": None,
+        "template_draft": None,  # Plain code — capacity numbers only
+        "approver_default": "Direction (lecture seule)",
+        "requires_approval": False,
+    },
+}
+
+
+class ExtractedFieldsOutput(BaseModel):
+    who: str = "à vérifier"
+    machine: str = "à vérifier"
+    fault: str = "à vérifier"
+    availability_or_result: str = "à vérifier"
+    part_ref: str = ""
+    minutes: int = 60
+    urgency: str = "P2"
+
+
+class DraftMessageOutput(BaseModel):
+    subject_fr: str
+    draft_fr: str
+    tone: str = "professionnel"
+    citations: list[str] = Field(default_factory=list)
+
+
+class PersonaGraphState(TypedDict, total=False):
+    # Shared state traveling through all 8 LangGraph steps
+    request_id: str
+    agency: str
+    client: str
+    role: str
+    text: str
+    part_ref: str
+    duration_min: int
+    job_date: str
+    debtor_group: str
+    fields: dict[str, Any]
+    facts: dict[str, Any]
+    draft: dict[str, Any]
+    checks: list[str]
+    approval: dict[str, Any] | None
+    next_reminder_date: str | None
+    audit_record: dict[str, Any]
+    estimated_cost_eur: float
+    latency_ms: float
+
+
+class PersonaWorkflowGraph:
+    """8-Step LangGraph StateGraph implementing the exact feedback specification.
+
+    1. Route by role and task (Code)
+    2. Read French text into fields — Templates 1, 2, 6 (AI)
+    3. Find client, machine & contract in Unified CRM (Code · DuckDB)
+    4. Apply deterministic rules: price, >6w job flag, unpaid-bill sales block, payment group (Code)
+    5. Draft French message — Templates 3, 4, 5, 7 (AI; skipped for plain-code Planner/HR)
+    6. Check guardrails (Code)
+    7. Pause for human approval via LangGraph interrupt() (Person: Valider / Corriger / Refuser)
+    8. Save approval + audit + next_reminder_date (Code · Firestore/SQLite)
+    """
+
+    def __init__(
+        self,
+        orm: BrevaneOntologyORM,
+        prompt_cache: TransitoryPromptCacheStore,
+        vertex: VertexAIGateway,
+        persistence: PersistenceStore,
+        checkpoint_db: str = ".local_state/persona_checkpoints.sqlite",
+    ) -> None:
+        self.orm = orm
+        self.prompt_cache = prompt_cache
+        self.vertex = vertex
+        self.persistence = persistence
+        db_path = Path(checkpoint_db)
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(str(db_path), check_same_thread=False)
+        self.checkpointer = SqliteSaver(self.conn)
+        self.graph = self._compile()
+
+    def _compile(self) -> Any:
+        b = StateGraph(PersonaGraphState)
+        b.add_node("step1_route_role", self._step1_route_role)
+        b.add_node("step2_extract_fields", self._step2_extract_fields)
+        b.add_node("step3_lookup_unified_crm", self._step3_lookup_unified_crm)
+        b.add_node("step4_apply_rules", self._step4_apply_rules)
+        b.add_node("step5_draft_message", self._step5_draft_message)
+        b.add_node("step6_check_guardrails", self._step6_check_guardrails)
+        b.add_node("step7_pause_approval", self._step7_pause_approval)
+        b.add_node("step8_save_and_schedule", self._step8_save_and_schedule)
+
+        b.add_edge(START, "step1_route_role")
+        b.add_edge("step1_route_role", "step2_extract_fields")
+        b.add_edge("step2_extract_fields", "step3_lookup_unified_crm")
+        b.add_edge("step3_lookup_unified_crm", "step4_apply_rules")
+        b.add_edge("step4_apply_rules", "step5_draft_message")
+        b.add_edge("step5_draft_message", "step6_check_guardrails")
+        b.add_conditional_edges(
+            "step6_check_guardrails",
+            lambda s: (
+                "step7_pause_approval"
+                if PERSONA_META.get(s.get("role", "sav"), {}).get("requires_approval", True)
+                else "step8_save_and_schedule"
+            ),
+        )
+        b.add_edge("step7_pause_approval", "step8_save_and_schedule")
+        b.add_edge("step8_save_and_schedule", END)
+        return b.compile(checkpointer=self.checkpointer)
+
+    def _step1_route_role(self, state: PersonaGraphState) -> dict[str, Any]:
+        role = state.get("role", "sav")
+        if role not in PERSONA_META:
+            role = "sav"
+        return {
+            "role": role,
+            "checks": [],
+            "estimated_cost_eur": 0.0,
+        }
+
+    def _step2_extract_fields(self, state: PersonaGraphState) -> dict[str, Any]:
+        role = state["role"]
+        tpl_id = PERSONA_META[role]["template_extract"]
+        text = state.get("text", "").strip()
+        if tpl_id is None or not text:
+            return {"fields": {"mode": "plain_code_no_extraction", "role": role}}
+
+        fallback = ExtractedFieldsOutput(
+            who=state.get("client") or "à vérifier",
+            machine="Équipement frigorifique (à vérifier dans parc_equipements)",
+            fault=text[:140],
+            availability_or_result="resolu" if role == "technician" else "créneau à confirmer",
+            part_ref=state.get("part_ref", ""),
+            minutes=int(state.get("duration_min") or 60),
+            urgency="P1" if "P1" in text.upper() or "URGENT" in text.upper() else "P2",
+        )
+        prompt = build_prompt(tpl_id, {"agency": state.get("agency", "ALL"), "client_hint": state.get("client", "")}, text)
+        out, cost = self.vertex.generate_structured(prompt, ExtractedFieldsOutput, False, fallback)
+        return {
+            "fields": out.model_dump(),
+            "estimated_cost_eur": round(state.get("estimated_cost_eur", 0.0) + cost, 5),
+        }
+
+    def _step3_lookup_unified_crm(self, state: PersonaGraphState) -> dict[str, Any]:
+        """Unified CRM lookup strictly through BrevaneOntologyORM (never raw files)."""
+        role = state["role"]
+        agency = state.get("agency", "ALL")
+        client_query = (state.get("client") or "").strip()
+        checks = list(state.get("checks", []))
+        facts: dict[str, Any] = {"agency": agency, "role": role, "citations": []}
+
+        if client_query:
+            matches = self.orm.get_client_graph(client_query=client_query, branch=agency, limit=3)
+            if matches:
+                c = matches[0]
+                facts["client_360"] = c.model_dump()
+                facts["citations"].append(c.source_ref)
+                # Fetch active contract tier if present
+                edges = self.orm.traverse_neighbors(c.client_ref, rel_type="CLIENT_HAS_CONTRACT", limit=3)
+                facts["contract_edges"] = [e.model_dump() for e in edges]
+                # Fetch equipment count
+                eq_edges = self.orm.traverse_neighbors(c.client_ref, rel_type="CLIENT_HAS_EQUIPMENT", limit=5)
+                facts["machines"] = [e.dst_id for e in eq_edges]
+                if not eq_edges:
+                    checks.append("MACHINE_NOT_FOUND: à vérifier dans parc_equipements")
+            else:
+                facts["client_360"] = {"status": "à vérifier", "query": client_query}
+                checks.append(f"CLIENT_NOT_FOUND ({client_query}): à vérifier dans le CRM unifié")
+
+        # Verify part existence in catalogue_pieces if provided
+        part_ref = (state.get("part_ref") or state.get("fields", {}).get("part_ref") or "").strip()
+        if part_ref:
+            rows = self.orm._query_dicts(
+                "SELECT part_ref, label, sell_ht_eur, stock_idf, stock_lyon FROM node_part WHERE part_ref = ?",
+                [part_ref],
+            )
+            if rows:
+                facts["part_verified"] = rows[0]
+                facts["citations"].append(f"catalogue_pieces:{part_ref}")
+            else:
+                facts["part_verified"] = {"part_ref": part_ref, "status": "à vérifier"}
+                checks.append(f"PART_NOT_FOUND ({part_ref}): à vérifier dans catalogue_pieces")
+
+        # Role-specific live DuckDB facts (never hardcoded!)
+        if role == "planner":
+            facts["van_kit_and_waiting"] = self.orm.get_van_kit_and_waiting_in_stock(limit=15)
+            facts["citations"].append("v_nisma_waiting_jobs_in_stock")
+        elif role == "sales_admin":
+            facts["sales_pipeline"] = self.orm.get_followup_sales_and_compliance(limit=10)
+            facts["unsent_quotes"] = [
+                q.model_dump() for q in self.orm.get_sales_quote_pipeline(branch=agency, status="a_envoyer", limit=10)
+            ]
+            facts["citations"].append("node_quote:a_envoyer")
+        elif role == "qhse":
+            facts["fgas"] = self.orm.get_followup_sales_and_compliance(limit=10)
+            facts["citations"].append("v_nisma_fgas_leak_opportunities")
+        elif role == "collections":
+            grp = state.get("debtor_group") or "GROUP_3_STRETCHED_EMI"
+            facts["debtor_groups_summary"] = [g.model_dump() for g in self.orm.get_debtor_4_groups_summary(branch=agency)]
+            facts["selected_group"] = grp
+            facts["selected_group_debtors"] = self.orm.get_debtors_in_group(grp, limit=10)
+            facts["citations"].append(f"v_nisma_debtor_4_groups:{grp}")
+        elif role == "management":
+            facts["hr_capacity"] = [h.model_dump() for h in self.orm.get_hr_workforce_metrics(branch=agency)]
+            facts["kpis"] = self.orm.get_internal_kpis().model_dump()
+            facts["citations"].append("node_employee:capacity_only")
+
+        # Pull semantic citations from ephemeral Qdrant store
+        sem = self.prompt_cache.search_context(f"{role} {state.get('text', '')[:200]}", top_k=2)
+        facts["semantic_memos"] = sem
+        for s in sem:
+            if s.get("source_ref"):
+                facts["citations"].append(s["source_ref"])
+
+        return {"facts": facts, "checks": checks}
+
+    def _step4_apply_rules(self, state: PersonaGraphState) -> dict[str, Any]:
+        """Deterministic Tier-0 business rules (AI NEVER computes prices or compliance rules)."""
+        role = state["role"]
+        facts = dict(state.get("facts", {}))
+        checks = list(state.get("checks", []))
+        c360 = facts.get("client_360", {})
+
+        # Guardrail 1: AI never computes a price — deterministic rate card for Technician
+        if role == "technician":
+            part_ref = (state.get("part_ref") or "").strip()
+            valid_parts = [part_ref] if facts.get("part_verified", {}).get("sell_ht_eur") is not None else []
+            # Look up actual contract tier if client has one
+            tier = "NONE"
+            if c360.get("client_ref"):
+                c_rows = self.orm._query_dicts(
+                    "SELECT tier FROM node_contract WHERE client_ref = ? AND status = 'actif' LIMIT 1",
+                    [c360["client_ref"]],
+                )
+                if c_rows:
+                    tier = str(c_rows[0]["tier"]).upper()
+            price = self.orm.compute_deterministic_job_price(
+                branch=c360.get("branch") or state.get("agency", "PARIS"),
+                duration_min=int(state.get("duration_min") or state.get("fields", {}).get("minutes") or 60),
+                contract_tier=tier,
+                part_refs=valid_parts,
+            )
+            facts["deterministic_invoice"] = price.model_dump()
+            facts["citations"].append(price.pricing_rule_ref)
+
+        # Guardrail 2: Jobs older than 6 weeks are flagged
+        job_dt_str = (state.get("job_date") or "").strip()
+        if job_dt_str:
+            try:
+                job_dt = date.fromisoformat(job_dt_str)
+                ref_dt = date(2026, 12, 1)
+                if (ref_dt - job_dt).days > 42:
+                    checks.append(f"OLD_JOB_OVER_6_WEEKS ({job_dt_str}): risque de contestation client — validation requise")
+            except ValueError:
+                pass
+
+        # Guardrail 3: Clients with an unpaid bill get NO sales offer
+        unpaid_eur = float(c360.get("unpaid_invoice_eur") or 0.0)
+        if role in {"sales_admin", "qhse"} and unpaid_eur > 0:
+            checks.append(
+                f"UNPAID_BILL_NO_SALES_OFFER: client doit €{unpaid_eur:,.2f} HT — offre commerciale bloquée jusqu'au règlement"
+            )
+
+        # Guardrail 4: Collections Group 4 -> Human call ONLY, never auto-message
+        if role == "collections" and facts.get("selected_group") == "GROUP_4_STOPPED_HUMAN_CALL":
+            checks.append("GROUP_4_HUMAN_CALL_ONLY: interdiction absolue d'envoi automatique (appel humain obligatoire)")
+
+        return {"facts": facts, "checks": checks}
+
+    def _step5_draft_message(self, state: PersonaGraphState) -> dict[str, Any]:
+        t0 = time.perf_counter()
+        role = state["role"]
+        facts = state.get("facts", {})
+        checks = state.get("checks", [])
+        tpl_id = PERSONA_META[role]["template_draft"]
+        citations = sorted(set(facts.get("citations", [])))
+
+        # Planner (van kit) and Management (HR capacity) use plain code — zero LLM prompt!
+        if tpl_id is None:
+            if role == "planner":
+                vk = facts.get("van_kit_and_waiting", {})
+                n_wait = vk.get("waiting_dec1_5_jobs_with_part_in_stock_count", 0)
+                draft = DraftMessageOutput(
+                    subject_fr=f"Planificateur · {n_wait} interventions en attente avec pièce disponible en stock",
+                    draft_fr=(
+                        f"Calcul déterministe (sans LLM) : {n_wait} interventions planifiées 1–5 déc. en attente de pièce "
+                        "ont leur pièce déjà disponible au magasin. Validez le nouveau kit 36 pièces pour réduire les revisites."
+                    ),
+                    tone="operationnel_deterministe",
+                    citations=citations,
+                )
+            else:
+                kpis = facts.get("kpis", {})
+                draft = DraftMessageOutput(
+                    subject_fr="Direction / RH · Synthèse de capacité objective (Sauvegarde)",
+                    draft_fr=(
+                        f"Lecture capacité seule (aucun jugement individuel) : {kpis.get('active_headcount', 0)} salariés actifs, "
+                        f"taux de revisite {kpis.get('repeat_visit_rate_pct', 0)}%, "
+                        f"taux de décroché Aircall {kpis.get('aircall_answer_rate_pct', 0)}%."
+                    ),
+                    tone="capacite_neutre_rh",
+                    citations=citations,
+                )
+            return {
+                "draft": draft.model_dump(),
+                "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+            }
+
+        # Guardrail check: if sales offer blocked by unpaid bill, generate compliance block draft
+        if any(c.startswith("UNPAID_BILL_NO_SALES_OFFER") for c in checks):
+            blocked = DraftMessageOutput(
+                subject_fr="Offre commerciale suspendue — Facture impayée détectée",
+                draft_fr="Garde-fou actif : ce client présente une facture impayée dans le CRM unifié. Aucune offre commerciale ne peut être envoyée avant régularisation.",
+                tone="blocage_conformite",
+                citations=citations,
+            )
+            return {
+                "draft": blocked.model_dump(),
+                "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+            }
+
+        fallback = DraftMessageOutput(
+            subject_fr=f"Proposition Brévane · {PERSONA_META[role]['agent_box']}",
+            draft_fr=(
+                f"Brouillon prêt pour validation ({PERSONA_META[role]['approver_default']}). "
+                f"Faits vérifiés dans DuckDB ({len(citations)} sources citées)."
+            ),
+            tone="professionnel_fr",
+            citations=citations,
+        )
+        prompt = build_prompt(tpl_id, {"facts": facts, "checks": checks}, state.get("text", ""))
+        out, cost = self.vertex.generate_structured(prompt, DraftMessageOutput, False, fallback)
+        if not out.citations:
+            out.citations = citations
+        return {
+            "draft": out.model_dump(),
+            "estimated_cost_eur": round(state.get("estimated_cost_eur", 0.0) + cost, 5),
+            "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+        }
+
+    def _step6_check_guardrails(self, state: PersonaGraphState) -> dict[str, Any]:
+        checks = list(state.get("checks", []))
+        if PERSONA_META[state["role"]]["requires_approval"]:
+            checks.append(f"HITL_APPROVAL_REQUIRED: décision nommée requise ({PERSONA_META[state['role']]['approver_default']})")
+        return {"checks": sorted(set(checks))}
+
+    def _step7_pause_approval(self, state: PersonaGraphState) -> dict[str, Any]:
+        decision = interrupt(
+            {
+                "request_id": state["request_id"],
+                "role": state["role"],
+                "fields": state.get("fields", {}),
+                "facts": state.get("facts", {}),
+                "draft": state.get("draft", {}),
+                "checks": state.get("checks", []),
+            }
+        )
+        return {"approval": decision}
+
+    def _step8_save_and_schedule(self, state: PersonaGraphState) -> dict[str, Any]:
+        approval = state.get("approval") or {
+            "decision": "READ_ONLY_CAPACITY",
+            "approver": "Direction",
+            "note": "Lecture capacité seule",
+        }
+        next_rem = (datetime.now(UTC).date() + timedelta(days=14)).isoformat()
+        record = {
+            "request_id": state["request_id"],
+            "role": state["role"],
+            "agency": state.get("agency"),
+            "client": state.get("client"),
+            "checks": state.get("checks", []),
+            "approval": approval,
+            "next_reminder_date": next_rem,
+            "estimated_cost_eur": state.get("estimated_cost_eur", 0.0),
+            "citations": state.get("draft", {}).get("citations", []),
+        }
+        saved = self.persistence.append_audit(record)
+        return {"audit_record": saved, "next_reminder_date": next_rem}
+
+    def run_persona(self, payload: dict[str, Any]) -> dict[str, Any]:
+        cfg = {"configurable": {"thread_id": payload["request_id"]}}
+        result = self.graph.invoke(payload, config=cfg)
+        snap = self.graph.get_state(cfg)
+        return {
+            "status": "WAITING_HUMAN_APPROVAL" if snap.next else "COMPLETED",
+            "thread_id": payload["request_id"],
+            "state": result,
+        }
+
+    def decide_persona(self, thread_id: str, decision: str, approver: str, note: str = "") -> dict[str, Any]:
+        cfg = {"configurable": {"thread_id": thread_id}}
+        payload = {"decision": decision, "approver": approver, "note": note}
+        result = self.graph.invoke(Command(resume=payload), config=cfg)
+        return {"status": "COMPLETED", "thread_id": thread_id, "state": result}

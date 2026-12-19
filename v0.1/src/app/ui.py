@@ -412,6 +412,8 @@ CHECK_LABELS: dict[str, tuple[str, str]] = {
     "UNPAID_BILL_NO_SALES_OFFER": ("stop", "Facture impayée : aucune offre commerciale n'est envoyée"),
     "GROUP_4_HUMAN_CALL_ONLY": ("stop", "Groupe 4 : appel par une personne, jamais de message automatique"),
     "CLIENT_TO_CONFIRM": ("warn", "Client à confirmer"),
+    "CLIENT_OTHER_AGENCY": ("ok", "Client trouvé dans l'autre agence"),
+    "PRICE_REMOVED_FROM_DRAFT": ("warn", "Un montant écrit par l'IA a été retiré du brouillon"),
     "MACHINE_TO_CONFIRM": ("warn", "Machine à confirmer"),
     "PART_REF_MISSING": ("warn", "Pièce remplacée sans référence reconnue : à préciser avant facturation"),
     "DURATION_DEFAULT_USED": ("warn", "Durée non dite : 1 heure comptée par défaut, à confirmer"),

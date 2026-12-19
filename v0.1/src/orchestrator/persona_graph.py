@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import re
 import sqlite3
 import time
 from datetime import UTC, date, datetime, timedelta
@@ -85,6 +87,10 @@ PERSONA_META: dict[str, dict[str, Any]] = {
         "requires_approval": False,
     },
 }
+
+
+# An amount of money written in a draft ("135 €", "135 euros", "EUR 135").
+_AMOUNT_RE = re.compile(r"\d[\d\s.,]*\s?(?:€|euros?\b|eur\b)|(?:€|\beur)\s?\d", re.IGNORECASE)
 
 
 class ExtractedFieldsOutput(BaseModel):
@@ -270,8 +276,20 @@ class PersonaWorkflowGraph:
                 names = " / ".join(found.get("candidates", [])) or "aucun client reconnu dans le compte-rendu"
                 checks.append(f"CLIENT_TO_CONFIRM: {names}")
 
+        if role == "sav" and not client_query:
+            # No client typed: look for a client code or an exact client name in the message itself.
+            named = self.job_reader.resolve_client(state.get("text", ""), agency, explicit="", ai_who="")
+            if named.get("client_ref") and named.get("match") in ("code", "nom"):
+                client_query, lookup_branch = named["client_ref"], "ALL"
+                facts["client_match"] = named
+
         if client_query:
             matches = self.orm.get_client_graph(client_query=client_query, branch=lookup_branch, limit=3)
+            if not matches and lookup_branch.upper() != "ALL":
+                # Some clients are filed under the other agency (e.g. a Lyon site managed from Gennevilliers).
+                matches = self.orm.get_client_graph(client_query=client_query, branch="ALL", limit=3)
+                if matches:
+                    checks.append(f"CLIENT_OTHER_AGENCY: {matches[0].name} est rattaché à l'agence {matches[0].branch}")
             if matches:
                 c = next((m for m in matches if m.client_ref == client_query), None)
                 if c is None and role == "technician":
@@ -526,7 +544,18 @@ class PersonaWorkflowGraph:
                 citations=citations,
             )
         prompt = build_prompt(tpl_id, {"facts": facts, "checks": checks}, state.get("text", ""))
+        if role == "sav":
+            fallback = self._sav_reply_fallback(state, citations)
+            prompt = self._sav_reply_prompt(state)
         out, cost = self.vertex.generate_structured(prompt, DraftMessageOutput, False, fallback)
+        if role == "sav" and _AMOUNT_RE.search(out.draft_fr or ""):
+            # The AI never states a price: a draft with an amount is replaced by the plain-code answer.
+            return {
+                "draft": fallback.model_dump(),
+                "checks": [*checks, "PRICE_REMOVED_FROM_DRAFT: un montant écrit par l'IA a été retiré du brouillon"],
+                "estimated_cost_eur": round(state.get("estimated_cost_eur", 0.0) + cost, 5),
+                "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
+            }
         if not out.citations:
             out.citations = citations
         return {
@@ -534,6 +563,72 @@ class PersonaWorkflowGraph:
             "estimated_cost_eur": round(state.get("estimated_cost_eur", 0.0) + cost, 5),
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
         }
+
+    # -- customer-service answer ------------------------------------------- #
+    @staticmethod
+    def _sav_request(state: PersonaGraphState) -> dict[str, str]:
+        fields = state.get("fields", {}) or {}
+        c360 = (state.get("facts", {}) or {}).get("client_360", {}) or {}
+
+        def known(key: str) -> str:
+            value = str(fields.get(key) or "").strip()
+            return "" if "à vérifier" in value.lower() or "a verifier" in value.lower() else value
+
+        return {
+            "client": str(c360.get("name") or "").strip(),
+            "machine": known("machine"),
+            "fault": known("fault"),
+            "availability": known("availability_or_result"),
+            "urgency": str(fields.get("urgency") or "P2").strip().upper()[:2],
+        }
+
+    def _sav_reply_fallback(self, state: PersonaGraphState, citations: list[str]) -> DraftMessageOutput:
+        """Plain-code answer to the customer: used when the AI is off, fails, or writes a price."""
+        req = self._sav_request(state)
+        about = " : ".join(b.strip().rstrip(" .!?;,") for b in (req["machine"], req["fault"]) if b.strip()) or "votre équipement"
+        about = about[:1].lower() + about[1:]
+        priority = {
+            "P1": "Nous la traitons en priorité (urgence P1).",
+            "P2": "Nous la traitons dans les meilleurs délais.",
+        }.get(req["urgency"], "Nous la traitons dans l'ordre des demandes.")
+        return DraftMessageOutput(
+            subject_fr=f"Votre demande d'intervention · {req['client'] or 'Brévane Froid & Cuisine'}",
+            draft_fr=(
+                f"Bonjour, nous avons bien reçu votre demande concernant {about}. {priority} "
+                "Notre planification vous rappelle pour confirmer le créneau d'intervention. "
+                "Cordialement, le service client Brévane Froid & Cuisine."
+            ),
+            tone="reponse_client",
+            citations=citations,
+        )
+
+    def _sav_reply_prompt(self, state: PersonaGraphState) -> str:
+        """Only this request and this client: no background notes, so the answer cannot drift."""
+        req = self._sav_request(state)
+        example = {
+            "subject_fr": "Votre demande d'intervention · chambre froide",
+            "draft_fr": "Bonjour, nous avons bien reçu votre message concernant la fuite d'eau sous votre chambre froide "
+            "négative. Votre demande est traitée en priorité. Notre planification vous rappelle pour confirmer le "
+            "créneau d'intervention. Cordialement, le service client Brévane Froid & Cuisine.",
+            "tone": "reponse_client",
+            "citations": [],
+        }
+        return (
+            "[1. RÔLE]\nTu es le service client de Brévane Froid & Cuisine. Tu écris la réponse au client "
+            "qui vient d'envoyer le message ci-dessous.\n\n"
+            f"[2. FAITS FOURNIS PAR LE CODE]\n{json.dumps(req, ensure_ascii=False)}\n\n"
+            f"[MESSAGE DU CLIENT]\n{str(state.get('text', ''))[:1200]}\n\n"
+            "[3. RÈGLES]\n"
+            "- Réponds à CE message : reprends la machine et la panne décrites par le client.\n"
+            "- Écris uniquement en français, y compris les noms de pièces. Aucun mot anglais.\n"
+            "- N'écris AUCUN prix, tarif, montant ou devis chiffré. Ne parle ni de factures ni d'impayés.\n"
+            "- Ne promets ni date ni heure : dis que la planification rappelle pour confirmer le créneau.\n"
+            "- Si l'urgence est P1, dis que la demande est traitée en priorité.\n"
+            "- Si une information manque (machine, adresse, disponibilité), demande-la en une phrase.\n"
+            "- 4 phrases maximum. Pas de commentaire général sur l'entreprise, ses équipes ou ses statistiques.\n\n"
+            "[4. CHAMPS DE SORTIE OBLIGATOIRES]\nsubject_fr, draft_fr, tone, citations\n\n"
+            f"[5. EXEMPLE]\n{json.dumps(example, ensure_ascii=False)}\n"
+        )
 
     def _step6_check_guardrails(self, state: PersonaGraphState) -> dict[str, Any]:
         checks = list(state.get("checks", []))

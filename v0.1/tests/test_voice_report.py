@@ -388,3 +388,41 @@ def test_the_transcript_gemini_really_gave_on_staging() -> None:
     assert report["result"] == "Panne résolue"
     assert facts["deterministic_invoice"]["total_ht_eur"] == 213.39
     assert facts["quote_request"]["object_label"] == "Remplacement armoire réfrigérée"
+
+
+# --------------------------------------------------------------------------- #
+# Real notes from the job file (interventions_idf.compte_rendu), word for word
+# --------------------------------------------------------------------------- #
+
+REAL = "Client CLI-12481. "
+
+
+def test_real_note_part_fitted_is_billed_and_wait_time_is_not_a_duration() -> None:
+    state = _run(agency="ALL", text=REAL + "ne démarre plus -> contacteur / relais défectueux. Remplacement CONTA-UNI-100. T° ok après 40 min.")["state"]
+    report = state["facts"]["job_report"]
+    assert [p["part_ref"] for p in report["parts"]] == ["CONTA-UNI-100"]
+    assert report["duration_source"] == "par défaut"  # "après 40 min" is the wait for the temperature
+    assert any(c.startswith("DURATION_DEFAULT_USED") for c in state["checks"])
+    assert report["result"] == "Panne résolue"  # "T° ok"
+
+
+@pytest.mark.parametrize(
+    ("note", "ref"),
+    [
+        ("Diag électrovanne d'arrivée d'eau HS (ELECV-INO-100). Pas en stock camion. Client prévenu, cder pièce.", "ELECV-INO-100"),
+        ("compresseur hermétique HS, réf COMP-POL-100 pas dans le véhicule. Pièce à commander, revisite à planifier.", "COMP-POL-100"),
+        ("pas la piece (ELECV-KAL-100) dans le kit, a commander. glaçons mal formés / eau", "ELECV-KAL-100"),
+        ("givre / pris en glace. Besoin régulateur électronique / carte de commande REGUL-FRI-100, non dispo.", "REGUL-FRI-100"),
+    ],
+)
+def test_real_note_part_to_order_is_never_billed(note: str, ref: str) -> None:
+    state = _run(agency="ALL", text=REAL + note)["state"]
+    assert state["facts"]["job_report"]["parts"] == []
+    assert state["facts"]["deterministic_invoice"]["parts_ht_eur"] == 0
+    assert any(c.startswith(f"PART_TO_ORDER ({ref})") for c in state["checks"])
+
+
+def test_reference_in_its_own_sentence_after_the_work_is_billed() -> None:
+    """The second transcript Gemini gave on staging: the reference sits alone in its sentence."""
+    state = _run(text=BASE + "J'ai remplacé la sonde. Référence SONDE-UNI-100. Dégivrage complet. Durée 1h15. Panne résolue.")["state"]
+    assert [p["part_ref"] for p in state["facts"]["job_report"]["parts"]] == ["SONDE-UNI-100"]

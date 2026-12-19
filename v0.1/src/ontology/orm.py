@@ -110,6 +110,33 @@ class DeterministicJobPrice(BaseModel):
     pricing_rule_ref: str = "context-en/documents/grille_tarifaire_2026.md"
 
 
+class FusedClientMaster(BaseModel):
+    master_id: str
+    name: str
+    group_brand: str | None = None
+    segment: str
+    branch: str
+    postal_code: str | None = None
+    city: str | None = None
+    siret_norm: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    credit_limit_eur: float | None = None
+    is_active: bool
+    account_count: int
+    source_accounts: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class FusedCRMKPISnapshot(BaseModel):
+    total_source_accounts: int
+    fused_master_clients: int
+    duplicate_client_accounts: int
+    invoices_without_client_remaining: int
+    operation_equipment_links: int
+    quote_invoice_links: int
+    legal_leak_checks_overdue: int
+
+
 class InternalKPISnapshot(BaseModel):
     branch_kpis: list[dict[str, Any]] = Field(default_factory=list)
     unbilled_completed_operations: int = 0
@@ -467,4 +494,53 @@ class BrevaneOntologyORM:
             parts_ht_eur=billed_parts_ht,
             total_ht_eur=total_ht,
             total_ttc_eur=total_ttc,
+        )
+
+    def get_fused_client_master(self, query: str, limit: int = 5) -> list[FusedClientMaster]:
+        """Resolve any BRV-xxxxx master_id, CLI-xxxxx, 411LYxxxx, or client name to Fused CRM."""
+        rows = self._query_dicts(
+            """
+            SELECT DISTINCT m.master_id, m.name, m.group_brand, m.segment, m.branch,
+                   m.postal_code, m.city, m.siret_norm, m.phone, m.email,
+                   m.credit_limit_eur, m.is_active, m.account_count
+            FROM node_client_master m
+            JOIN client_crosswalk cw ON m.master_id = cw.master_id
+            WHERE LOWER(m.master_id) LIKE LOWER(?)
+               OR LOWER(m.name) LIKE LOWER(?)
+               OR LOWER(cw.source_account_id) LIKE LOWER(?)
+            ORDER BY m.account_count DESC, m.master_id
+            LIMIT ?
+            """,
+            [f"%{query}%", f"%{query}%", f"%{query}%", limit],
+        )
+        results: list[FusedClientMaster] = []
+        for r in rows:
+            cw_rows = self._query_dicts(
+                "SELECT source_account_id, source_system, match_rule, approval_status "
+                "FROM client_crosswalk WHERE master_id = ? ORDER BY source_account_id",
+                [r["master_id"]],
+            )
+            results.append(FusedClientMaster(**r, source_accounts=cw_rows))
+        return results
+
+    def get_fused_crm_kpis(self) -> FusedCRMKPISnapshot:
+        with self._connect() as con:
+            total_acc = int(con.execute("SELECT COUNT(*) FROM client_crosswalk").fetchone()[0])
+            master_cnt = int(con.execute("SELECT COUNT(*) FROM node_client_master").fetchone()[0])
+            inv_missing = int(con.execute("SELECT COUNT(*) FROM node_invoice WHERE client_ref IS NULL").fetchone()[0])
+            op_eq = int(con.execute("SELECT COUNT(*) FROM operation_equipment_link").fetchone()[0])
+            q_inv = int(con.execute("SELECT COUNT(*) FROM quote_invoice_link").fetchone()[0])
+            fgas_due = int(
+                con.execute(
+                    "SELECT COUNT(*) FROM v_leak_check_due WHERE next_check_date < DATE '2026-12-01'"
+                ).fetchone()[0]
+            )
+        return FusedCRMKPISnapshot(
+            total_source_accounts=total_acc,
+            fused_master_clients=master_cnt,
+            duplicate_client_accounts=total_acc - master_cnt,
+            invoices_without_client_remaining=inv_missing,
+            operation_equipment_links=op_eq,
+            quote_invoice_links=q_inv,
+            legal_leak_checks_overdue=fgas_due,
         )

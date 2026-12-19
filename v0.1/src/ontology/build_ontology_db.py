@@ -64,7 +64,7 @@ def build_ontology_database(
         return (s_dir / f"{name}.parquet").as_posix()
 
     # 2. Canonical Node Tables
-    # 2a. node_client (Unified Paris Sellsy + Lyon EBP)
+    # 2a. node_client (Unified Paris Sellsy + Lyon EBP source accounts)
     con.execute(
         f"""
         CREATE OR REPLACE TABLE node_client AS
@@ -79,6 +79,7 @@ def build_ontology_database(
                 WHEN 'Restauration collective' THEN 'Restauration (rapide / collective)'
                 ELSE COALESCE(segment, 'Non renseigné')
             END AS segment,
+            adresse AS address,
             CAST(code_postal AS VARCHAR) AS postal_code,
             SUBSTR(CAST(code_postal AS VARCHAR), 1, 2) AS dept,
             ville AS city,
@@ -116,6 +117,7 @@ def build_ontology_database(
                 WHEN 'TRAITEUR' THEN 'Traiteur / laboratoire'
                 ELSE COALESCE(Catégorie, 'Non renseigné')
             END AS segment,
+            "Adresse 1" AS address,
             CAST(CP AS VARCHAR) AS postal_code,
             SUBSTR(CAST(CP AS VARCHAR), 1, 2) AS dept,
             Ville AS city,
@@ -136,6 +138,137 @@ def build_ontology_database(
             CAST("Encours autorisé" AS DOUBLE) AS credit_limit_eur,
             'clients_lyon_ebp:' || Code AS source_ref
         FROM read_parquet('{pq("clients_lyon_ebp")}')
+        """
+    )
+
+    # 2a-bis. Fused CRM (v1.1): client_crosswalk & node_client_master
+    # Deterministic 2-rule merge (1. SAME_SIRET, 2. SAME_PHONE_AND_ADDRESS without conflicting SIRET)
+    rows_cli = con.execute(
+        """
+        SELECT client_ref, branch, name, group_brand, segment, address, postal_code, city,
+               siret_norm, contact_name, phone, email, advisor_rep, created_date, is_active,
+               credit_limit_eur
+        FROM node_client
+        ORDER BY client_ref
+        """
+    ).fetchall()
+
+    def _norm_txt(val: Any) -> str:
+        return " ".join(str(val or "").strip().lower().split())
+
+    def _norm_phone(val: Any) -> str:
+        return "".join(ch for ch in str(val or "") if ch.isdigit())
+
+    parent = {r[0]: r[0] for r in rows_cli}
+    rule_for: dict[str, str] = {}
+
+    def _find(x: str) -> str:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def _union(a: str, b: str, rule: str) -> None:
+        ra, rb = _find(a), _find(b)
+        if ra != rb:
+            keep, drop = (ra, rb) if ra < rb else (rb, ra)
+            parent[drop] = keep
+            rule_for[drop] = rule
+            rule_for.setdefault(keep, rule)
+
+    by_siret: dict[str, list[str]] = {}
+    by_pa: dict[tuple[str, str, str], list[tuple[str, str]]] = {}
+    for r in rows_cli:
+        cid, _, _, _, _, addr, cp, _, siret, _, phone, *_ = r
+        s_clean = str(siret or "").strip()
+        if s_clean and s_clean != "None":
+            by_siret.setdefault(s_clean, []).append(cid)
+        ph = _norm_phone(phone)
+        ad = _norm_txt(addr)
+        zp = str(cp or "").strip()
+        if ph and ad and zp:
+            by_pa.setdefault((ph, ad, zp), []).append((cid, s_clean))
+
+    for _s, cids in by_siret.items():
+        if len(cids) > 1:
+            for other in cids[1:]:
+                _union(cids[0], other, "SAME_SIRET")
+
+    for _k, items in by_pa.items():
+        if len(items) > 1:
+            sirets_present = {s for _, s in items if s and s != "None"}
+            if len(sirets_present) <= 1:
+                base_cid = items[0][0]
+                for other_cid, _ in items[1:]:
+                    _union(base_cid, other_cid, "SAME_PHONE_AND_ADDRESS")
+
+    roots = sorted({_find(r[0]) for r in rows_cli})
+    root_to_master = {rt: f"BRV-{idx:05d}" for idx, rt in enumerate(roots, start=1)}
+
+    con.execute(
+        """
+        CREATE OR REPLACE TABLE client_crosswalk (
+            source_account_id VARCHAR,
+            source_system VARCHAR,
+            master_id VARCHAR,
+            match_rule VARCHAR,
+            approval_status VARCHAR,
+            approved_by VARCHAR,
+            approved_at VARCHAR
+        )
+        """
+    )
+    cw_rows = []
+    for r in rows_cli:
+        cid, branch = r[0], r[1]
+        rt = _find(cid)
+        mid = root_to_master[rt]
+        mrule = rule_for.get(cid, "SINGLE_ACCOUNT")
+        status = "pending_review" if mrule == "SAME_PHONE_AND_ADDRESS" else "approved"
+        cw_rows.append(
+            (
+                cid,
+                "Sellsy" if branch == "Gennevilliers" else "EBP",
+                mid,
+                mrule,
+                status,
+                "system_deterministic" if status == "approved" else None,
+                "2026-12-19" if status == "approved" else None,
+            )
+        )
+    con.executemany("INSERT INTO client_crosswalk VALUES (?, ?, ?, ?, ?, ?, ?)", cw_rows)
+
+    con.execute(
+        """
+        CREATE OR REPLACE TABLE node_client_master AS
+        SELECT
+            cw.master_id,
+            FIRST(c.name ORDER BY c.client_ref) AS name,
+            FIRST(c.group_brand ORDER BY c.client_ref) FILTER (WHERE c.group_brand IS NOT NULL) AS group_brand,
+            FIRST(c.segment ORDER BY c.client_ref) AS segment,
+            FIRST(c.address ORDER BY c.client_ref) AS address,
+            FIRST(c.postal_code ORDER BY c.client_ref) AS postal_code,
+            FIRST(c.city ORDER BY c.client_ref) AS city,
+            CASE
+                WHEN COUNT(DISTINCT c.branch) > 1 THEN 'Paris+Lyon'
+                ELSE FIRST(c.branch)
+            END AS branch,
+            FIRST(c.siret_norm ORDER BY c.client_ref) FILTER (WHERE c.siret_norm IS NOT NULL) AS siret_norm,
+            FIRST(c.contact_name ORDER BY c.client_ref) FILTER (WHERE c.contact_name IS NOT NULL) AS contact_name,
+            FIRST(c.phone ORDER BY c.client_ref) FILTER (WHERE c.phone IS NOT NULL) AS phone,
+            FIRST(c.email ORDER BY c.client_ref) FILTER (WHERE c.email IS NOT NULL) AS email,
+            CASE
+                WHEN FIRST(c.email) FILTER (WHERE c.email IS NOT NULL) IS NOT NULL THEN 'verified'
+                ELSE 'missing'
+            END AS email_status,
+            FIRST(c.advisor_rep ORDER BY c.client_ref) AS advisor_rep,
+            MIN(c.created_date) AS created_date,
+            BOOL_OR(c.is_active) AS is_active,
+            MAX(c.credit_limit_eur) AS credit_limit_eur,
+            COUNT(*) AS account_count
+        FROM node_client c
+        JOIN client_crosswalk cw ON c.client_ref = cw.source_account_id
+        GROUP BY cw.master_id
         """
     )
 
@@ -325,51 +458,73 @@ def build_ontology_database(
         """
     )
 
-    # 2g. node_invoice (Unified IDF Sage + Lyon EBP)
+    # 2g. node_invoice (Unified IDF Sage + Lyon EBP + recovery of 961 missing Paris client_refs)
     con.execute(
         f"""
         CREATE OR REPLACE TABLE node_invoice AS
-        SELECT
-            numero AS invoice_id,
-            'Gennevilliers' AS branch,
-            client_ref,
-            intervention_id AS operation_id,
-            contrat_id,
-            LOWER(nature) AS nature,
-            TRY_CAST(date_facture AS DATE) AS invoice_date,
-            TRY_CAST(date_echeance AS DATE) AS due_date,
-            TRY_CAST(date_reglement AS DATE) AS paid_date,
-            CAST(montant_ht AS DOUBLE) AS amount_ht_eur,
-            CAST(montant_ttc AS DOUBLE) AS amount_ttc_eur,
-            COALESCE(CAST(nb_relances AS INTEGER), 0) AS reminders,
-            'factures_idf_sage:' || numero AS source_ref
-        FROM read_parquet('{pq("factures_idf_sage")}')
-        UNION ALL
-        SELECT
-            "N° pièce" AS invoice_id,
-            'Vénissieux' AS branch,
-            "Code client" AS client_ref,
-            "Réf. bon" AS operation_id,
-            CAST(NULL AS VARCHAR) AS contrat_id,
-            LOWER(Nature) AS nature,
-            CASE
-                WHEN LENGTH(Date) <= 8 THEN TRY_STRPTIME(Date, '%d/%m/%y')::DATE
-                ELSE TRY_STRPTIME(Date, '%d/%m/%Y')::DATE
-            END AS invoice_date,
-            CASE
-                WHEN LENGTH("Echéance") <= 8 THEN TRY_STRPTIME("Echéance", '%d/%m/%y')::DATE
-                ELSE TRY_STRPTIME("Echéance", '%d/%m/%Y')::DATE
-            END AS due_date,
-            CASE
-                WHEN "Réglée le" IS NULL THEN NULL
-                WHEN LENGTH("Réglée le") <= 8 THEN TRY_STRPTIME("Réglée le", '%d/%m/%y')::DATE
-                ELSE TRY_STRPTIME("Réglée le", '%d/%m/%Y')::DATE
-            END AS paid_date,
-            CAST("Total HT" AS DOUBLE) AS amount_ht_eur,
-            CAST("Total TTC" AS DOUBLE) AS amount_ttc_eur,
-            COALESCE(CAST(Relances AS INTEGER), 0) AS reminders,
-            'factures_lyon_ebp:' || "N° pièce" AS source_ref
-        FROM read_parquet('{pq("factures_lyon_ebp")}')
+        WITH unique_name AS (
+            SELECT LOWER(TRIM(name)) AS lname, MIN(client_ref) AS client_ref
+            FROM node_client
+            GROUP BY LOWER(TRIM(name))
+            HAVING COUNT(*) = 1
+        ),
+        idf_raw AS (
+            SELECT
+                f.numero AS invoice_id,
+                'Gennevilliers' AS branch,
+                COALESCE(
+                    f.client_ref,
+                    op.client_ref,
+                    ct.client_ref,
+                    un.client_ref
+                ) AS client_ref,
+                f.intervention_id AS operation_id,
+                f.contrat_id,
+                LOWER(f.nature) AS nature,
+                TRY_CAST(f.date_facture AS DATE) AS invoice_date,
+                TRY_CAST(f.date_echeance AS DATE) AS due_date,
+                TRY_CAST(f.date_reglement AS DATE) AS paid_date,
+                CAST(f.montant_ht AS DOUBLE) AS amount_ht_eur,
+                CAST(f.montant_ttc AS DOUBLE) AS amount_ttc_eur,
+                COALESCE(CAST(f.nb_relances AS INTEGER), 0) AS reminders,
+                'factures_idf_sage:' || f.numero AS source_ref
+            FROM read_parquet('{pq("factures_idf_sage")}') f
+            LEFT JOIN node_operation op ON f.intervention_id = op.operation_id
+            LEFT JOIN node_contract ct ON f.contrat_id = ct.contrat_id
+            LEFT JOIN unique_name un ON LOWER(TRIM(f.client_libelle)) = un.lname
+        ),
+        all_inv AS (
+            SELECT * FROM idf_raw
+            UNION ALL
+            SELECT
+                "N° pièce" AS invoice_id,
+                'Vénissieux' AS branch,
+                "Code client" AS client_ref,
+                "Réf. bon" AS operation_id,
+                CAST(NULL AS VARCHAR) AS contrat_id,
+                LOWER(Nature) AS nature,
+                CASE
+                    WHEN LENGTH(Date) <= 8 THEN TRY_STRPTIME(Date, '%d/%m/%y')::DATE
+                    ELSE TRY_STRPTIME(Date, '%d/%m/%Y')::DATE
+                END AS invoice_date,
+                CASE
+                    WHEN LENGTH("Echéance") <= 8 THEN TRY_STRPTIME("Echéance", '%d/%m/%y')::DATE
+                    ELSE TRY_STRPTIME("Echéance", '%d/%m/%Y')::DATE
+                END AS due_date,
+                CASE
+                    WHEN "Réglée le" IS NULL THEN NULL
+                    WHEN LENGTH("Réglée le") <= 8 THEN TRY_STRPTIME("Réglée le", '%d/%m/%y')::DATE
+                    ELSE TRY_STRPTIME("Réglée le", '%d/%m/%Y')::DATE
+                END AS paid_date,
+                CAST("Total HT" AS DOUBLE) AS amount_ht_eur,
+                CAST("Total TTC" AS DOUBLE) AS amount_ttc_eur,
+                COALESCE(CAST(Relances AS INTEGER), 0) AS reminders,
+                'factures_lyon_ebp:' || "N° pièce" AS source_ref
+            FROM read_parquet('{pq("factures_lyon_ebp")}')
+        )
+        SELECT a.*, cw.master_id
+        FROM all_inv a
+        LEFT JOIN client_crosswalk cw ON a.client_ref = cw.source_account_id
         """
     )
 
@@ -455,10 +610,93 @@ def build_ontology_database(
         """
     )
 
+    # 2j. v1.1 Link Tables: operation_equipment_link & quote_invoice_link & node_message
+    con.execute(
+        f"""
+        CREATE OR REPLACE TABLE operation_equipment_link AS
+        WITH idf_links AS (
+            SELECT
+                o.operation_id,
+                o.equipement_id,
+                cw.master_id,
+                'direct_id' AS method,
+                CAST(NULL AS VARCHAR) AS description_text
+            FROM node_operation o
+            LEFT JOIN client_crosswalk cw ON o.client_ref = cw.source_account_id
+            WHERE o.equipement_id IS NOT NULL
+        ),
+        lyon_candidates AS (
+            SELECT
+                l."N° bon" AS operation_id,
+                cw.master_id,
+                l."Matériel" AS description_text,
+                e.equipement_id
+            FROM read_parquet('{pq("interventions_lyon")}') l
+            LEFT JOIN client_crosswalk cw ON l."Code client" = cw.source_account_id
+            JOIN node_equipment e ON e.client_ref = l."Code client"
+            WHERE l."Matériel" IS NOT NULL
+              AND LOWER(l."Matériel") LIKE '%' || LOWER(SPLIT_PART(e.equipment_type, ' ', 1)) || '%'
+        ),
+        lyon_unique AS (
+            SELECT
+                operation_id,
+                MIN(equipement_id) AS equipement_id,
+                MIN(master_id) AS master_id,
+                'lyon_unique_machine_match' AS method,
+                MIN(description_text) AS description_text
+            FROM lyon_candidates
+            GROUP BY operation_id
+            HAVING COUNT(DISTINCT equipement_id) = 1
+        )
+        SELECT * FROM idf_links
+        UNION ALL
+        SELECT * FROM lyon_unique
+        """
+    )
+
+    con.execute(
+        """
+        CREATE OR REPLACE TABLE quote_invoice_link AS
+        SELECT
+            q.quote_id,
+            MIN(i.invoice_id) AS invoice_id,
+            cw.master_id,
+            'master_id_amount_match' AS method
+        FROM node_quote q
+        JOIN client_crosswalk cw ON q.client_ref = cw.source_account_id
+        JOIN node_invoice i ON i.master_id = cw.master_id
+        WHERE q.status = 'accepte'
+          AND q.object_label NOT ILIKE 'Contrat%'
+          AND ABS(i.amount_ht_eur - q.amount_ht_eur) <= GREATEST(50.0, q.amount_ht_eur * 0.05)
+        GROUP BY q.quote_id, cw.master_id
+        """
+    )
+
+    con.execute(
+        """
+        CREATE OR REPLACE TABLE node_message AS
+        SELECT
+            interaction_id AS message_id,
+            channel,
+            CAST(interaction_date AS TIMESTAMP) AS sent_at,
+            'client_or_agent' AS sender_role,
+            client_ref,
+            CAST(NULL AS VARCHAR) AS operation_id,
+            COALESCE(motif, 'other') AS message_type,
+            source_ref
+        FROM node_interaction
+        """
+    )
+
     # 3. Canonical Graph Edge Table (DuckDB Property-Graph Representation)
     con.execute(
         """
         CREATE OR REPLACE TABLE graph_edge AS
+        SELECT 'SourceAccount' AS src_type, source_account_id AS src_id, 'ACCOUNT_MERGED_INTO' AS rel_type,
+               'Client' AS dst_type, master_id AS dst_id, source_system AS branch, 1.0 AS weight,
+               'client_crosswalk:' || source_account_id AS source_ref
+        FROM client_crosswalk
+        UNION ALL
         SELECT 'Client' AS src_type, client_ref AS src_id, 'CLIENT_HAS_CONTRACT' AS rel_type,
                'Contract' AS dst_type, contrat_id AS dst_id, branch, annual_ht_eur AS weight, source_ref
         FROM node_contract
@@ -472,11 +710,17 @@ def build_ontology_database(
         SELECT 'Client', client_ref, 'CLIENT_HAS_OPERATION', 'Operation', operation_id, branch, 1.0, source_ref
         FROM node_operation
         UNION ALL
+        SELECT 'Operation', operation_id, 'OPERATION_ABOUT_EQUIPMENT', 'Equipment', equipement_id, 'ALL', 1.0, 'operation_equipment_link:' || operation_id
+        FROM operation_equipment_link
+        UNION ALL
         SELECT 'Client', client_ref, 'CLIENT_HAS_QUOTE', 'Quote', quote_id, branch, amount_ht_eur, source_ref
         FROM node_quote
         UNION ALL
         SELECT 'Operation', linked_operation_id, 'OPERATION_PRODUCES_QUOTE', 'Quote', quote_id, branch, amount_ht_eur, source_ref
         FROM node_quote WHERE linked_operation_id IS NOT NULL
+        UNION ALL
+        SELECT 'Quote', quote_id, 'QUOTE_WON_AS_INVOICE', 'Invoice', invoice_id, 'ALL', 1.0, 'quote_invoice_link:' || quote_id
+        FROM quote_invoice_link
         UNION ALL
         SELECT 'Client', client_ref, 'CLIENT_HAS_INVOICE', 'Invoice', invoice_id, branch, amount_ht_eur, source_ref
         FROM node_invoice
@@ -757,17 +1001,77 @@ def build_ontology_database(
         """
     )
 
+    # 5e. v1.1 EU Regulation 2024/573 exact leak-check due view
+    con.execute(
+        """
+        CREATE OR REPLACE VIEW v_leak_check_due AS
+        WITH calc AS (
+            SELECT
+                e.equipement_id,
+                e.client_ref,
+                cw.master_id,
+                e.branch,
+                e.equipment_type,
+                e.brand,
+                e.refrigerant,
+                e.charge_kg,
+                e.contrat_id,
+                e.last_leak_check AS last_check,
+                ROUND(
+                    e.charge_kg * CASE e.refrigerant
+                        WHEN 'R404A' THEN 3922
+                        WHEN 'R452A' THEN 2140
+                        WHEN 'R134a' THEN 1430
+                        WHEN 'R449A' THEN 1397
+                        WHEN 'R290' THEN 3
+                        WHEN 'R744' THEN 1
+                        ELSE 0
+                    END / 1000.0,
+                    2
+                ) AS tonnes_co2_eq
+            FROM node_equipment e
+            LEFT JOIN client_crosswalk cw ON e.client_ref = cw.source_account_id
+            WHERE e.charge_kg IS NOT NULL AND e.charge_kg > 0
+        ),
+        with_interval AS (
+            SELECT
+                *,
+                CASE
+                    WHEN tonnes_co2_eq >= 500.0 THEN 3
+                    WHEN tonnes_co2_eq >= 50.0 THEN 6
+                    WHEN tonnes_co2_eq >= 5.0 THEN 12
+                    ELSE NULL
+                END AS interval_months
+            FROM calc
+        )
+        SELECT
+            *,
+            CASE
+                WHEN last_check IS NOT NULL AND interval_months IS NOT NULL
+                THEN (last_check + interval_months * INTERVAL '1 month')::DATE
+                ELSE DATE '2026-01-01'
+            END AS next_check_date
+        FROM with_interval
+        WHERE interval_months IS NOT NULL
+        """
+    )
+
     counts: dict[str, int] = {}
     for tbl in [
         "ontology_definitions",
         "node_client",
+        "client_crosswalk",
+        "node_client_master",
         "node_employee",
         "node_equipment",
         "node_contract",
         "node_operation",
+        "operation_equipment_link",
         "node_quote",
+        "quote_invoice_link",
         "node_invoice",
         "node_interaction",
+        "node_message",
         "node_part",
         "node_warranty",
         "graph_edge",

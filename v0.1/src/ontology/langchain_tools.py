@@ -137,8 +137,15 @@ def build_ontology_langchain_tools(orm: BrevaneOntologyORM) -> list[BaseTool]:
             part_refs=part_refs or [],
         ).model_dump_json()
 
+    @tool("ontology_fused_client_master", args_schema=ClientGraphArgs)
+    def ontology_fused_client_master(client_query: str, branch: str = "ALL", limit: int = 5) -> str:
+        """Resolve any Paris (CLI-), Lyon (411LY), BRV- master ID, or client name to the deduplicated Fused CRM Master + crosswalk."""
+        res = orm.get_fused_client_master(query=client_query, limit=limit)
+        return json.dumps([r.model_dump() for r in res], ensure_ascii=False)
+
     return [
         ontology_client_360,
+        ontology_fused_client_master,
         ontology_payment_chasing_queue,
         ontology_payment_chasing_4_groups,
         ontology_technician_dispatch_brief,

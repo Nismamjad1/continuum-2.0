@@ -64,8 +64,28 @@ def test_langchain_tools_and_json_catalog() -> None:
     catalog_path = ORM.db_path.parent / "tool_descriptions.json"
     assert catalog_path.exists()
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    assert len(catalog) == 11
+    assert len(catalog) == 12
     assert all("parameters_json_schema" in item for item in catalog)
+
+
+def test_v11_fused_crm_crosswalk_and_link_tables() -> None:
+    fkpis = ORM.get_fused_crm_kpis()
+    assert fkpis.total_source_accounts == 5381
+    assert fkpis.fused_master_clients < 5381
+    assert fkpis.duplicate_client_accounts >= 100
+    assert fkpis.invoices_without_client_remaining <= 5
+    assert fkpis.operation_equipment_links > 35000
+    assert fkpis.quote_invoice_links > 500
+    assert fkpis.legal_leak_checks_overdue > 3000
+
+    fused_api = client.get("/ontology/fused-kpis").json()
+    assert fused_api["duplicate_client_accounts"] == fkpis.duplicate_client_accounts
+
+    # Lookup a merged multi-account client
+    merged = ORM.get_fused_client_master("Pausa Café", limit=3)
+    assert len(merged) >= 1
+    assert merged[0].master_id.startswith("BRV-")
+    assert len(merged[0].source_accounts) >= 1
 
 
 def test_nisma_research_debtor_groups_van_kit_fgas_and_pricing() -> None:
@@ -108,7 +128,7 @@ def test_transitory_prompt_cache_vector_store() -> None:
 
 def test_fastapi_ontology_endpoints_and_nocode_workflows_mount() -> None:
     assert client.get("/ontology/kpis").status_code == 200
-    assert len(client.get("/ontology/tools").json()) == 11
+    assert len(client.get("/ontology/tools").json()) == 12
     assert len(client.get("/ontology/debtor-groups").json()) == 4
     assert client.get("/ontology/van-kit").json()["waiting_dec1_5_jobs_with_part_in_stock_count"] > 0
     assert client.get("/ontology/followup-sales").json()["expired_express_contracts_count"] == 223

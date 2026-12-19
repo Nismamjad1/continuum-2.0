@@ -72,6 +72,16 @@ def ontology_kpis() -> dict[str, Any]:
     return ORM.get_internal_kpis().model_dump()
 
 
+@app.get("/ontology/fused-kpis")
+def ontology_fused_kpis() -> dict[str, Any]:
+    return ORM.get_fused_crm_kpis().model_dump()
+
+
+@app.get("/ontology/fused-client/{query}")
+def ontology_fused_client(query: str, limit: int = 5) -> list[dict[str, Any]]:
+    return [c.model_dump() for c in ORM.get_fused_client_master(query=query, limit=limit)]
+
+
 @app.get("/ontology/tools")
 def ontology_tools() -> list[dict[str, Any]]:
     return TOOL_CATALOG

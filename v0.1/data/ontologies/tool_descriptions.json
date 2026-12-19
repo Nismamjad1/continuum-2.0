@@ -33,6 +33,39 @@
     }
   },
   {
+    "name": "ontology_fused_client_master",
+    "description": "Resolve any Paris (CLI-), Lyon (411LY), BRV- master ID, or client name to the deduplicated Fused CRM Master + crosswalk.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "properties": {
+        "client_query": {
+          "description": "Client name or ID (CLI-xxxxx or 411LYxxxx)",
+          "title": "Client Query",
+          "type": "string"
+        },
+        "branch": {
+          "default": "ALL",
+          "description": "Filter branch: ALL, PARIS, or LYON",
+          "title": "Branch",
+          "type": "string"
+        },
+        "limit": {
+          "default": 5,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "client_query"
+      ],
+      "title": "ClientGraphArgs",
+      "type": "object"
+    }
+  },
+  {
     "name": "ontology_payment_chasing_queue",
     "description": "Retrieve prioritized overdue unpaid invoices for Collections & Payment Chasing with client contact details.",
     "read_only": true,

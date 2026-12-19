@@ -1,0 +1,180 @@
+name: CI/CD — Test, Deploy Staging & Promote Production
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Deployment target"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+          - both
+
+jobs:
+  ci-test-and-scan:
+    name: CI · DuckDB Ontology Build, Pytest & Secret Scan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v0.1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Build DuckDB Fused CRM Ontology
+        run: |
+          uv run python -m src.ontology.build_ontology_db \
+            --silver-dir data/curated/silver \
+            --ontology-dir data/ontologies
+
+      - name: Run E2E Pytest Suite (LangGraph + Ontology + Prompts + UI)
+        env:
+          VERTEX_MOCK_MODE: "true"
+          PERSISTENCE_BACKEND: "sqlite"
+        run: uv run pytest -v
+
+      - name: Security & Secret Scan
+        working-directory: .
+        run: |
+          if git grep -rn -i -E "(sk-[A-Za-z0-9]{16,}|fw_[A-Za-z0-9]{10,}|AIza[0-9A-Za-z_-]{20,})" -- ':!*.lock' ':!data/'; then
+            echo "ERROR: Potential secret detected!" && exit 1
+          fi
+          echo "CLEAN: 0 secrets found"
+
+  deploy-staging:
+    name: CD · Deploy Staging (Cloud Run + Vertex AI EU + Firestore)
+    needs: ci-test-and-scan
+    if: >
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' &&
+        (inputs.target == 'staging' || inputs.target == 'both'))
+    runs-on: ubuntu-latest
+    outputs:
+      staging_url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check GCP Secrets Configured
+        id: check_secrets
+        run: |
+          if [ -z "${{ secrets.GCP_SA_KEY }}" ] || [ -z "${{ secrets.GCP_PROJECT_ID }}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping deploy: configure GCP secrets in Repository Secrets."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Authenticate to Google Cloud
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy Staging Container to Cloud Run
+        id: deploy
+        if: steps.check_secrets.outputs.configured == 'true'
+        working-directory: v0.1
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          VERTEX_PROJECT_ID: ${{ secrets.VERTEX_PROJECT_ID }}
+          CLOUD_RUN_REGION: ${{ secrets.CLOUD_RUN_REGION }}
+          VERTEX_REGION: ${{ secrets.VERTEX_REGION }}
+          STAGING_SERVICE: ${{ secrets.STAGING_SERVICE }}
+          FIRESTORE_DB: ${{ secrets.FIRESTORE_DB }}
+        run: |
+          VERTEX_PROJ="${VERTEX_PROJECT_ID:-$GCP_PROJECT_ID}"
+          CR_REGION="${CLOUD_RUN_REGION:-europe-west9}"
+          VX_REGION="${VERTEX_REGION:-europe-west1}"
+          SVC="${STAGING_SERVICE:-brevane-orchestrator-v01-staging}"
+          FS_DB="${FIRESTORE_DB:-brevane-v01}"
+
+          gcloud run deploy "$SVC" \
+            --source . \
+            --project "$GCP_PROJECT_ID" \
+            --region "$CR_REGION" \
+            --memory 2Gi \
+            --cpu 2 \
+            --min-instances 0 \
+            --allow-unauthenticated \
+            --set-env-vars="GCP_PROJECT_ID=${GCP_PROJECT_ID},VERTEX_PROJECT_ID=${VERTEX_PROJ},GCP_REGION=${CR_REGION},VERTEX_REGION=${VX_REGION},CRM_BACKEND=duckdb,PERSISTENCE_BACKEND=firestore,FIRESTORE_DATABASE=${FS_DB},DATA_DIR=data,ONTOLOGY_DB_PATH=data/ontologies/brevane_ontology.duckdb,VERTEX_MOCK_MODE=false"
+
+          URL=$(gcloud run services describe "$SVC" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$CR_REGION" \
+            --format="value(status.url)")
+          echo "url=${URL}" >> "$GITHUB_OUTPUT"
+
+      - name: Live Cloud Run + Vertex AI EU + LangGraph Smoke Test (Staging)
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: python3 v0.1/scripts/smoke_test_live.py --url "${{ steps.deploy.outputs.url }}"
+
+  promote-production:
+    name: CD · Promote Staging -> Production (Manual Dispatch)
+    needs: ci-test-and-scan
+    if: >
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.target == 'production' || inputs.target == 'both')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        if: ${{ secrets.GCP_SA_KEY != '' && secrets.GCP_PROJECT_ID != '' }}
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        if: ${{ secrets.GCP_SA_KEY != '' && secrets.GCP_PROJECT_ID != '' }}
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy Production Container to Cloud Run
+        if: ${{ secrets.GCP_SA_KEY != '' && secrets.GCP_PROJECT_ID != '' }}
+        working-directory: v0.1
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          VERTEX_PROJECT_ID: ${{ secrets.VERTEX_PROJECT_ID }}
+          CLOUD_RUN_REGION: ${{ secrets.CLOUD_RUN_REGION }}
+          VERTEX_REGION: ${{ secrets.VERTEX_REGION }}
+          PROD_SERVICE: ${{ secrets.PROD_SERVICE }}
+          FIRESTORE_DB: ${{ secrets.FIRESTORE_DB }}
+        run: |
+          VERTEX_PROJ="${VERTEX_PROJECT_ID:-$GCP_PROJECT_ID}"
+          CR_REGION="${CLOUD_RUN_REGION:-europe-west9}"
+          VX_REGION="${VERTEX_REGION:-europe-west1}"
+          SVC="${PROD_SERVICE:-brevane-orchestrator-v01}"
+          FS_DB="${FIRESTORE_DB:-brevane-v01}"
+
+          gcloud run deploy "$SVC" \
+            --source . \
+            --project "$GCP_PROJECT_ID" \
+            --region "$CR_REGION" \
+            --memory 2Gi \
+            --cpu 2 \
+            --min-instances 1 \
+            --allow-unauthenticated \
+            --set-env-vars="GCP_PROJECT_ID=${GCP_PROJECT_ID},VERTEX_PROJECT_ID=${VERTEX_PROJ},GCP_REGION=${CR_REGION},VERTEX_REGION=${VX_REGION},CRM_BACKEND=duckdb,PERSISTENCE_BACKEND=firestore,FIRESTORE_DATABASE=${FS_DB},DATA_DIR=data,ONTOLOGY_DB_PATH=data/ontologies/brevane_ontology.duckdb,VERTEX_MOCK_MODE=false"
+
+          PROD_URL=$(gcloud run services describe "$SVC" \
+            --project "$GCP_PROJECT_ID" \
+            --region "$CR_REGION" \
+            --format="value(status.url)")
+          python3 scripts/smoke_test_live.py --url "${PROD_URL}"

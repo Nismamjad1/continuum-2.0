@@ -29,17 +29,112 @@
 
 ## 2. What We Built — Brévane 2.0 in Action
 
-1. **Three Canonical YAML Ontologies + 174k-Edge DuckDB Graph (`v0.1/data/ontologies/` & `src/ontology/`):**
-   - `01_operations_ontology.yaml` (Paris/Lyon operation categories, fault codes, statuses, workflow stages)
-   - `02_client_interaction_ontology.yaml` (unified Paris Sellsy + Lyon EBP clients, regions, Aircall/Email/Teams lineage)
-   - `03_internal_metrics_ontology.yaml` (20 deterministic Tier-0 KPIs & thresholds)
-   - Compiled read-only into **`brevane_ontology.duckdb`** (10 node tables, 174,829 edges in `graph_edge`, and Nisma's deterministic SQL views) exposed through a typed Pydantic v2 ORM (`BrevaneOntologyORM`) and **11 read-only LangChain `@tool`s** (`tool_descriptions.json`).
+1. **One Company Ontology + 174k-Edge DuckDB Graph (`v0.1/data/ontologies/` & `src/ontology/`):** clients, sales, repairs, messages and KPIs in one model, [described in full below](#one-company-ontology).
+   - Compiled read-only into **`brevane_ontology.duckdb`** (174,829 edges in `graph_edge`, and Nisma's deterministic SQL views) exposed through a typed Pydantic v2 ORM (`BrevaneOntologyORM`) and **11 read-only LangChain `@tool`s** (`tool_descriptions.json`).
 2. **6 Transcript-Driven Role Agents + Deterministic Pricing + HITL (`v0.1/src/app/ui.py` & `src/orchestrator/graph.py`):**
    - **Zero LLM arithmetic:** Every invoice price comes strictly from the 2026 rate card (`€79/€69` travel, `€92/€86`/h, `catalogue_pieces`, minus `Essentiel`/`Confort`/`Premium` coverage).
    - **LangGraph `StateGraph` + `interrupt()` HITL Gate:** Every consequential write/invoice/reminder pauses for human sign-off (`APPROVED` / `EDITED` / `REJECTED`) and logs an immutable audit event to **Google Cloud Firestore (`brevane-v01`, `eur3`)**.
    - **Ephemeral Prompt-Cache Vector DB (`TransitoryPromptCacheStore`):** Separate in-memory Qdrant store indexing all ontologies, 28 `context-en/` memos/interviews, and data-science research notes with TTL prompt caching.
 3. **No-Code 17-Node Visual Workflow Canvas (`/workflow` → `/workflows/?ui=canvas&__theme=light`):**
    - Built with **Gradio 6 `gr.Workflow`**, wiring all 6 Nisma agents + HR Safeguard capacity + DuckDB Ontology Enricher + Vertex AI EU Copilot so non-technical ops staff can inspect and run end-to-end pipelines visually.
+
+### Fused CRM: one client, one number
+
+> **Status:** built and checked offline on the raw files. Not yet loaded into the live app, which still gives each source account its own ID (`CAN-<old code>`).
+
+Paris (Sellsy) and Lyon (EBP) list the same clients twice. In the interviews, the Lyon director asks Paris to stop creating Lyon's clients again in its own CRM (`15_directeur_agence_lyon.md`).
+
+| | Before | After fusion |
+|---|---|---|
+| Client accounts | 5,381 (Sellsy 4,152 + EBP 1,229) | **5,259 clients** |
+| Duplicate accounts | 122 hidden | 122 merged (58 Paris/Lyon, 64 inside Sellsy) |
+| Paris invoices with no client code | 961 | 0 |
+| Overdue invoices (€1,935,922 TTC) | 991 client codes + 51 invoices with no code | 1,005 clients, every invoice named |
+| Lyon jobs linked to a machine | 54% | 96% |
+| Lyon clients with an email | 0 | 809 of 1,229 (777 rebuilt from the mailbox, to confirm) |
+| Won quotes linked to their invoice (contracts excluded) | no shared number | 1,235 of 1,292 (96%) |
+
+**Merge rule:** same SIRET (90 cases), or same phone **and** address with no conflicting SIRET (32 cases). Phone alone is refused: 762 pairs of different companies share one. Old codes are always kept, and a person approves each merge.
+
+**Checks:** 176 invoices had a different client code from their own job, and the merge explains all 176. Overdue totals match the raw files to the cent. The email method was right 2,097 times out of 2,098 on Paris clients, where the true answer is known.
+
+### One company ontology
+
+One model built from three sources: the app's YAML files (operations, clients, KPIs), the fused CRM, and our analysis of 37,462 emails, 10,830 Teams messages and 93,113 calls.
+
+**Solid lines are live** in the app's graph. **Dotted lines are new** and not yet in that graph. The links in the second table were tested on the raw files; requests and decisions are a design only.
+
+```mermaid
+flowchart LR
+    ACC["Old accounts<br/>Sellsy + EBP"] -. "merged into" .-> CL
+    CL(["Client"])
+    CL -- signs --> CO["Contract"]
+    CL -- owns --> MA["Machine"]
+    CL -- "asks for" --> QU["Quote"]
+    CL -- reports --> JO["Job"]
+    CL -- receives --> IN["Invoice"]
+    CO -- covers --> MA
+    JO -- "quote needed" --> QU
+    JO -- billed --> IN
+    JO -- claims --> WA["Warranty claim"]
+    JO -. "is about" .-> MA
+    JO -. uses .-> PA["Part"]
+    QU -. won .-> IN
+    ME["Message"] -. opens .-> RE["Request"]
+    RE -. "is about" .-> JO
+    RE -. "belongs to" .-> PE["Person"]
+    RE -. "repeated 3 times" .-> DE["Decision"]
+```
+
+#### Objects
+
+| Object | Name in the app | Its number | Source that wins | In the app today |
+|---|---|---|---|---|
+| Client | `Client` | `BRV-00001` (new), old codes kept | Fused list | 5,381 accounts, to become 5,259 clients |
+| Machine | `Equipment` | `EQ-` | Machine file | 28,580 |
+| Contract | `Contract` | `CT-` | Contract file | 1,675 |
+| Quote | `Quote` | `DV` / `DLY-` | Quote file | 4,864 |
+| Job | `Operation` | `INT-IDF-` / `LY..-` | App (Paris), job sheet (Lyon) | 54,083, planned visits included |
+| Part | `Part` | `ref` | Parts catalogue | 571 |
+| Invoice | `Invoice` | `FA` / `LY-F` | Sage (Paris), EBP (Lyon) | 41,324 |
+| Warranty claim | `Warranty` | `GAR-` | Warranty file | 84 |
+| Person | `Employee` | `E` number | HR file | 160 |
+| Message | `Interaction` | message ID | Aircall, mailbox, Teams | 93,113 calls; emails and Teams are new |
+| Request | new | created by the agent | Message that opened it | New |
+| Decision | new | created by the agent | Person who decided | New |
+
+#### New links that close the gaps
+
+| Link | How it is found | Result on the raw files |
+|---|---|---|
+| Old account → Client | SIRET, or phone + address | 122 duplicates merged |
+| Lyon job → Machine | Client + machine description | 12,432 of 12,942 jobs (96%), up from 54% |
+| Won quote → Invoice | Client + amount | 1,235 of 1,292 (96%, contracts excluded) |
+| Paris breakdown email → Job | Sender address, within 48 h | 4,775 of 5,468 (87%) |
+| Lyon breakdown email → Job | Sender domain + client name, within 48 h | 1,331 of 1,792 (74%) |
+| Warehouse request → Job | Technician + day + part | 2,496 of 2,555 (98%) |
+
+#### Two lifecycles on one model
+
+| Stage in the app | Repair | Sales |
+|---|---|---|
+| `intake` | 33,046 breakdowns reported | 4,864 quotes asked |
+| `triage`, `dispatch` | Priority P1 to P3, technician and time slot | 4,830 quotes sent |
+| `execution` | 31,589 visits done, 21,696 fixed first time | 1,603 won (€16.1M) |
+| `parts` | Part ordered, return visit, warranty claim | Equipment for the installation |
+| `billing` | Job invoiced, or covered by the contract | Quote becomes an invoice or a contract |
+| `collection` | Payment, or one of the 4 debtor groups | Payment, then yearly contract renewal |
+
+They meet twice: a technician's "quote needed" starts a sale, and a sale adds a machine or contract that repairs depend on. The **20 KPIs** in `03_internal_metrics_ontology.yaml` measure this model in six groups: finance, field work, sales and contracts, parts and warranties, staff, and messages. Version 1.1 of the YAML files adds 12 metrics for the fused CRM and company memory, and marks each new item as live, tested or design.
+
+#### Rules
+
+1. One client has one number. A person approves each merge.
+2. Contracts, unpaid bills and open quotes are calculated from their source file, never copied by hand.
+3. Every request has one owner and one deadline, and closes when the job changes, not when someone replies.
+4. If the answer is already written in a company document, the agent gives it with its source.
+5. The same question three times becomes a decision for one named person.
+6. If a message could match two jobs, the agent asks. It never guesses.
 
 ---
 

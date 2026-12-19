@@ -9,7 +9,7 @@ import yaml
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from src.app.nocode_workflows import build_nocode_workflow_app
-from src.app.ui import build_gradio_app
+from src.app.ui import UI_CSS, UI_HEAD, UI_THEME, build_gradio_app
 from src.contracts import MemoryCorrection, OrchestratorEvent
 from src.crm.adapter import build_crm_adapter
 from src.gateway.vertex import VertexAIGateway
@@ -241,4 +241,4 @@ app = gr.mount_gradio_app(app, nocode_wf, path="/workflows")
 demo_ui = build_gradio_app(
     CRM, ORCHESTRATOR, PERSISTENCE, CONFIG, orm=ORM, vertex=VERTEX, persona_graph=PERSONA_GRAPH
 )
-app = gr.mount_gradio_app(app, demo_ui, path="/")
+app = gr.mount_gradio_app(app, demo_ui, path="/", theme=UI_THEME, css=UI_CSS, head=UI_HEAD)

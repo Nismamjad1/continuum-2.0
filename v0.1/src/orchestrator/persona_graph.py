@@ -153,11 +153,13 @@ class PersonaWorkflowGraph:
         vertex: VertexAIGateway,
         persistence: PersistenceStore,
         checkpoint_db: str = ".local_state/persona_checkpoints.sqlite",
+        activity: Any = None,
     ) -> None:
         self.orm = orm
         self.prompt_cache = prompt_cache
         self.vertex = vertex
         self.persistence = persistence
+        self.activity = activity  # live feed for the CEO screen: every request prepared, every decision signed
         self.job_reader = JobReportReader(orm)
         self.followup = FollowUpSales(orm)
         db_path = Path(checkpoint_db)
@@ -702,11 +704,17 @@ class PersonaWorkflowGraph:
         payload = {**payload, "text": text if isinstance(text, str) else ("" if text is None else str(text))}
         result = self.graph.invoke(payload, config=cfg)
         snap = self.graph.get_state(cfg)
-        return {
+        out = {
             "status": "WAITING_HUMAN_APPROVAL" if snap.next else "COMPLETED",
             "thread_id": payload["request_id"],
             "state": result,
         }
+        if self.activity is not None:
+            try:
+                self.activity.record_run(str(result.get("role") or payload.get("role") or ""), payload["request_id"], out)
+            except Exception:  # noqa: BLE001 - the feed is a display, it must never stop a request
+                pass
+        return out
 
     def decide_persona(self, thread_id: str, decision: str, approver: str, note: str = "") -> dict[str, Any]:
         cfg = {"configurable": {"thread_id": thread_id}}
@@ -714,4 +722,10 @@ class PersonaWorkflowGraph:
             raise LookupError(f"unknown request: {thread_id}")
         payload = {"decision": decision, "approver": approver, "note": note}
         result = self.graph.invoke(Command(resume=payload), config=cfg)
+        if self.activity is not None:
+            try:
+                client = str(((result.get("facts") or {}).get("client_360") or {}).get("name") or result.get("client") or "")
+                self.activity.record_decision(str(result.get("role") or ""), thread_id, decision, approver, client)
+            except Exception:  # noqa: BLE001
+                pass
         return {"status": "COMPLETED", "thread_id": thread_id, "state": result}

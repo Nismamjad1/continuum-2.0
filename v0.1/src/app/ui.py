@@ -10,8 +10,10 @@ from typing import Any
 
 import gradio as gr
 import pandas as pd
+from src.app.ui_ceo import CEO_CSS, activity_html, answer_html
 from src.app.ui_followup import followup_html
 from src.contracts import MemoryCorrection
+from src.orchestrator.ceo_insights import SUGGESTED_QUESTIONS
 from src.orchestrator.ceo_rag import CEORagService
 from src.orchestrator.persona_graph import PERSONA_META
 from src.prompts.templates import PROMPT_TEMPLATES
@@ -212,17 +214,28 @@ ul.bv-checks li.stop { color: var(--stop); background: var(--stop-bg); }
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bv-meta { color: #A9A79E; font-size: 12px; margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #F1EFE7; }
 
-/* Decision bar */
-#decision { background: var(--card) !important; border: 1px solid var(--line) !important; border-radius: 20px !important;
-  padding: 16px 18px 16px !important; margin-top: 4px; gap: 10px !important; }
+/* Decision bar: stays at the bottom of the window while a request waits, so nobody scrolls to sign.
+   (The container must not clip vertically, or "sticky" has nothing to stick to.) */
+.gradio-container { overflow-x: clip !important; overflow-y: visible !important; }
+#decision { background: var(--card) !important; border: 1px solid #CFCBBD !important; border-radius: 20px !important;
+  padding: 12px 14px 12px !important; margin: 4px 12px 0 !important; gap: 8px !important; position: sticky !important; bottom: 12px; z-index: 40;
+  width: auto !important;
+  box-shadow: 0 10px 34px rgba(20,20,19,.16), 0 1px 2px rgba(20,20,19,.06) !important; overflow: visible !important; }
+#decision-row { align-items: flex-end !important; gap: 8px !important; flex-wrap: nowrap !important; }
+#btn-approve, #btn-edit, #btn-reject { min-width: 0 !important; flex: 0 0 auto !important; width: auto !important; }
+#btn-approve { padding-left: 24px !important; padding-right: 24px !important; border: 0 !important; }
+#new-request { border-radius: 999px !important; border: 1px solid var(--line) !important; background: var(--card) !important;
+  color: var(--ink) !important; font-weight: 600 !important; box-shadow: none !important; width: auto !important; align-self: flex-start; }
+#role-dd { display: none !important; }
+.bv-card details.bv-fold > summary { font-size: 13.5px; }
+.bv-static { animation: none !important; }
 #decision > *, #decision .styler { background: transparent !important; border: 0 !important; }
 #decision-title { background: transparent !important; }
 #decision-title p { font-size: 15px; font-weight: 600; margin: 0; color: var(--ink); }
 #decision input, #decision textarea { border-radius: 12px !important; border: 1px solid var(--line) !important;
   background: var(--paper) !important; padding: 9px 12px !important; }
 #decision label > span, #decision span[data-testid="block-info"] { color: var(--muted) !important; font-size: 12.5px !important; }
-#decision-buttons { gap: 8px !important; }
-#decision-buttons button { border-radius: 999px !important; font-weight: 600 !important; font-size: 14.5px !important; padding: 10px 14px !important; box-shadow: none !important; }
+#decision button { border-radius: 999px !important; font-weight: 600 !important; font-size: 14.5px !important; padding: 10px 16px !important; box-shadow: none !important; }
 #btn-edit, #btn-reject { border: 1px solid var(--line) !important; background: var(--card) !important; color: var(--ink) !important; }
 #btn-reject { color: var(--stop) !important; }
 #btn-edit:hover, #btn-reject:hover { background: var(--paper) !important; }
@@ -247,10 +260,19 @@ ul.bv-checks li.stop { color: var(--stop); background: var(--stop-bg); }
   #roles label span { font-size: 13.5px !important; }
   #composer-note { display: none !important; }
   #composer-bar { justify-content: flex-end !important; }
-  #decision-buttons { flex-direction: column !important; }
-  #decision-buttons button { width: 100% !important; }
+  /* Phones: seven chips wrap badly, the menu takes one line */
+  #roles { display: none !important; }
+  #role-dd { display: block !important; }
+  /* Phones: the bar must stay small. Name and note share one line, the three buttons the next. */
+  #decision { bottom: 8px; padding: 8px 10px 10px !important; margin: 4px 4px 0 !important; }
+  #decision-row { flex-wrap: wrap !important; gap: 6px !important; }
+  #decision-row > .form { flex: 1 1 100% !important; flex-wrap: nowrap !important; min-width: 0 !important; }
+  #approver, #decision-note { flex: 1 1 0 !important; min-width: 0 !important; padding: 6px 8px !important; }
+  #decision label > span, #decision [data-testid="block-info"] { font-size: 11.5px !important; margin-bottom: 2px !important; }
+  #decision input, #decision textarea { padding: 7px 10px !important; font-size: 14px !important; }
+  #btn-approve { flex: 1 1 auto !important; }
 }
-"""
+""" + CEO_CSS
 
 # ─────────────────────────────────────────────────────────────────────────────
 # One preset per role. Agency + client + text ALWAYS belong to the same branch
@@ -262,7 +284,7 @@ PERSONA_DEFAULTS: dict[str, dict[str, Any]] = {
     "sav": {
         "chip": "Service client",
         "cta": "Préparer la fiche",
-        "hint": "Collez ou dictez la demande du client. Je retrouve sa fiche, ses machines et son contrat, puis je prépare la fiche pour le planning.",
+        "hint": "Collez la demande du client. Je retrouve sa fiche, ses machines et son contrat, puis je prépare la fiche pour le planning.",
         "agency": "PARIS",
         "client": "CLI-10644",
         "part_ref": "COMP-KAL-114",
@@ -290,7 +312,7 @@ PERSONA_DEFAULTS: dict[str, dict[str, Any]] = {
     "technician": {
         "chip": "Technicien",
         "cta": "Préparer le compte-rendu",
-        "hint": "Parlez 20 secondes, ou écrivez. Votre compte-rendu devient le rapport, le brouillon de facture et, si besoin, la demande de devis.",
+        "hint": "Écrivez le compte-rendu comme vous le diriez. Il devient le rapport, le brouillon de facture et, si besoin, la demande de devis.",
         "agency": "LYON",
         "client": "",
         "part_ref": "",
@@ -481,10 +503,25 @@ def _list_html(role_key: str, tbl: pd.DataFrame, max_rows: int = 6) -> str:
             f'<td class="{"num" if numeric[c] else ""}">{_cell(c, r.get(c))[0]}</td>' for c, _ in cols
         ) + "</tr>"
     more = f'<p class="bv-more">{len(tbl)} lignes au total, calculées en direct sur les données.</p>' if len(tbl) > max_rows else ""
+    # Folded by default: the list is context, the decision is what the screen is for.
     return (
-        f'<div class="bv-label">{_esc(title)}</div>'
+        f'<details class="bv-fold"><summary>{_esc(title)} · {len(tbl)} ligne{"s" if len(tbl) > 1 else ""}</summary>'
         f'<div class="bv-scroll"><table class="bv-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>{more}'
+        "</details>"
     )
+
+
+_LOWER = "a-zàâçéèêëîïôöùûü0-9"
+_UPPER = "A-ZÀÂÇÉÈÊ"
+
+
+def _draft_html(text: Any) -> str:
+    """A drafted message as HTML. Some model answers arrive with the line breaks lost
+    ("...en attente.Afin de..."): put the space or the line break back before showing it."""
+    clean = str(text or "").replace("\\n", "\n")
+    clean = re.sub(rf"(?<=[{_LOWER}][.!?])(?=[{_UPPER}])", " ", clean)
+    clean = re.sub(rf"(?<=[{_LOWER}],)(?=[{_UPPER}])", "\n", clean)
+    return _esc(clean).replace("\n", "<br>")
 
 
 def _step_label(number: int, text: str) -> str:
@@ -590,9 +627,10 @@ def _invoice_html(inv: dict[str, Any] | None, step: int | None = None) -> str:
     )
 
 
-def _client_html(c360: dict[str, Any] | None) -> str:
+def _client_html(c360: dict[str, Any] | None, debtors: list[dict[str, Any]] | None = None) -> str:
     if not c360 or not c360.get("name"):
         return ""
+    late = next((d for d in debtors or [] if d.get("client_ref") == c360.get("client_ref") and d.get("overdue_ttc_eur")), None)
     bits = [f"<b>{_esc(c360['name'])}</b>", _esc(c360.get("client_ref", "")), _esc(c360.get("branch", ""))]
     stats = []
     if c360.get("contract_count") is not None:
@@ -602,8 +640,13 @@ def _client_html(c360: dict[str, Any] | None) -> str:
         n = int(c360["equipment_count"])
         stats.append(f"{n} machine{'s' if n > 1 else ''}")
     unpaid = c360.get("unpaid_invoice_eur")
-    if unpaid:
-        stats.append(f"{_eur(unpaid)} impayés")
+    if late:
+        # Same measure as the reminder the client will read (overdue, tax included), not a second figure.
+        n = int(late.get("overdue_invoice_count") or 0)
+        count = f"{n} facture{'s' if n > 1 else ''} en retard" if n else "en retard"
+        stats.append(f"{count} · {_eur(late['overdue_ttc_eur'])} TTC")
+    elif unpaid:
+        stats.append(f"{_eur(unpaid)} HT impayés")
     return f'<p class="bv-who">{" · ".join(b for b in bits if b)}<br>{" · ".join(stats)}</p>'
 
 
@@ -642,7 +685,7 @@ def build_result_html(role_key: str, tid: str, res: dict[str, Any], tbl: pd.Data
     facts = st.get("facts", {}) or {}
     waiting = res.get("status") == "WAITING_HUMAN_APPROVAL"
     pill = '<span class="bv-pill bv-wait">À valider</span>' if waiting else '<span class="bv-pill bv-done">Terminé</span>'
-    draft_txt = _esc(draft.get("draft_fr", "")).replace("\n", "<br>")
+    draft_txt = _draft_html(draft.get("draft_fr", ""))
     cost = st.get("estimated_cost_eur", 0) or 0
     cost_txt = f"{float(cost):.4f}".replace(".", ",")
     report = facts.get("job_report")
@@ -674,7 +717,7 @@ def build_result_html(role_key: str, tid: str, res: dict[str, Any], tbl: pd.Data
         '<div class="bv-card">'
         f'<div class="bv-head">{pill}<span class="bv-ref">{_esc(tid)}</span></div>'
         f'<h2 class="bv-title">{_esc(title)}</h2>'
-        f"{_client_html(facts.get('client_360'))}"
+        f"{_client_html(facts.get('client_360'), facts.get('selected_group_debtors'))}"
         f"{body}"
         f"{_checks_html(st.get('checks', []))}"
         f"{_sources_html(draft.get('citations', []))}"
@@ -722,9 +765,10 @@ def build_gradio_app(
     vertex: Any = None,
     persona_graph: Any = None,
     prompt_cache: Any = None,
+    ceo_rag: Any = None,
 ) -> gr.Blocks:
     """One calm screen: pick a role, say what you need, read one card, decide. Zero login."""
-    ceo_rag = CEORagService(orm=orm, prompt_cache=prompt_cache, vertex=vertex)
+    ceo_rag = ceo_rag or CEORagService(orm=orm, prompt_cache=prompt_cache, vertex=vertex)
 
     def _live_role_table(role_key: str, agency: str, debtor_group: str) -> pd.DataFrame:
         if orm is None:
@@ -757,13 +801,14 @@ def build_gradio_app(
             d["text"],
             meta["approver_default"],
             gr.update(value=d["cta"]),
-            "",  # result card
+            gr.update(value="", visible=False),  # result card
             gr.update(visible=False),  # decision bar
-            "",  # receipt
+            gr.update(value="", visible=False),  # receipt
             "",  # thread id
             gr.update(visible=False),  # technical details
-            gr.update(open=role_key == "technician"),  # dictation drawer
-            gr.update(visible=role_key == "technician"),  # example audio
+            gr.update(visible=role_key == "technician"),  # recorded example
+            "",  # note
+            gr.update(visible=False),  # "new request" button
         )
 
     def run_for_persona(
@@ -777,7 +822,7 @@ def build_gradio_app(
         transcript_text: str,
     ) -> tuple[Any, ...]:
         if not (transcript_text or "").strip():
-            raise gr.Error("Écrivez ou dictez d'abord votre demande.")
+            raise gr.Error("Écrivez d'abord votre demande.")
         tid = f"BG-{role_key.upper()[:4]}-{str(uuid.uuid4())[:5].upper()}"
         res = persona_graph.run_persona(
             {
@@ -803,33 +848,41 @@ def build_gradio_app(
                 extra = ""
         return (
             tid if waiting else "",
-            build_result_html(role_key, tid, res, tbl, extra),
+            gr.update(value=build_result_html(role_key, tid, res, tbl, extra), visible=True),
             json.dumps(st.get("fields", {}), indent=2, ensure_ascii=False),
             json.dumps(st.get("facts", {}), indent=2, ensure_ascii=False, default=str),
             tbl,
             gr.update(visible=waiting),
-            "",
+            gr.update(value="", visible=False),
             gr.update(visible=True),
+            "",  # note: empty again for the new request
+            gr.update(visible=not waiting),  # read-only result: offer a new request straight away
         )
 
     def submit_decision(tid: str, decision: str, approver: str, note: str, card: str) -> tuple[Any, ...]:
-        """Record the decision; on success close the decision bar and mark the card."""
-        keep = (gr.update(), gr.update())
+        """Record the decision; on success close the decision bar, mark the card and show the receipt above it."""
+
+        def stay(message: str, cls: str = "edit") -> tuple[Any, ...]:
+            gr.Warning(message, title="À compléter")  # shown on top of the screen, wherever the reader is
+            return (
+                gr.update(value=f'<div class="bv-receipt {cls}">{message}</div>', visible=True),
+                tid,
+                gr.update(),
+                gr.update(),
+                gr.update(),
+                gr.update(),
+            )
+
         if not (tid or "").strip():
-            return ('<div class="bv-receipt note">Cette demande a déjà reçu sa décision. Lancez une nouvelle demande.</div>', tid, *keep)
+            return stay("Cette demande a déjà reçu sa décision. Lancez une nouvelle demande.", "note")
         if not (approver or "").strip():
-            return ('<div class="bv-receipt edit">Indiquez votre nom : une décision doit toujours être signée.</div>', tid, *keep)
+            return stay("Indiquez votre nom : une décision doit toujours être signée.")
         if decision == "CORRIGE" and not (note or "").strip():
-            return ('<div class="bv-receipt edit">Écrivez votre correction dans la note, puis appuyez sur Corriger.</div>', tid, *keep)
+            return stay("Écrivez votre correction dans la case « Note ou correction », puis appuyez de nouveau sur Corriger.")
         try:
             res = persona_graph.decide_persona(tid.strip(), decision=decision, approver=approver.strip(), note=note or "")
         except Exception:  # noqa: BLE001 - e.g. the server restarted and no longer holds this request
-            return (
-                '<div class="bv-receipt edit">Cette demande n\'est plus en mémoire sur le serveur. '
-                "Relancez-la, puis donnez votre décision.</div>",
-                tid,
-                *keep,
-            )
+            return stay("Cette demande n'est plus en mémoire sur le serveur. Relancez-la, puis donnez votre décision.")
         record = res["state"].get("audit_record", {}) or {}
         done = {
             "VALIDE": '<span class="bv-pill bv-done">Validé</span>',
@@ -837,7 +890,14 @@ def build_gradio_app(
             "REFUSE": '<span class="bv-pill bv-no">Refusé</span>',
         }[decision]
         new_card = (card or "").replace('<span class="bv-pill bv-wait">À valider</span>', done, 1)
-        return build_receipt_html(decision, approver.strip(), record), "", gr.update(visible=False), new_card
+        return (
+            gr.update(value=build_receipt_html(decision, approver.strip(), record), visible=True),
+            "",
+            gr.update(visible=False),
+            new_card,
+            "",
+            gr.update(visible=True),
+        )
 
     def transcribe(audio_path: str | None, current_text: str) -> str:
         """Speech to French text. On failure the chain stops and the typed text is kept."""
@@ -855,19 +915,19 @@ def build_gradio_app(
             raise gr.Error("Je n'ai rien entendu. Réessayez, ou écrivez votre compte-rendu.")
         return spoken
 
-    def load_example_audio() -> tuple[str, str]:
-        """A recorded sample report, for a demo without a microphone."""
+    def load_example_audio() -> str:
+        """A recorded spoken report, transcribed on the server: the voice path without a microphone."""
         if not EXAMPLE_AUDIO.exists():
             raise gr.Error("L'exemple audio n'est pas disponible sur ce serveur.")
         try:
-            return str(EXAMPLE_AUDIO), transcribe(str(EXAMPLE_AUDIO), "")
+            return transcribe(str(EXAMPLE_AUDIO), "")
         except gr.Error:
             # Live speech-to-text is down: the demo still runs on the written copy of this recording, and says so.
             written = EXAMPLE_AUDIO.with_suffix(".txt")
             if not written.exists():
                 raise
             gr.Warning("Transcription en direct indisponible : texte enregistré de l'exemple utilisé.")
-            return str(EXAMPLE_AUDIO), written.read_text(encoding="utf-8").strip()
+            return written.read_text(encoding="utf-8").strip()
 
     def load_audits() -> str:
         return json.dumps(persistence.list_audits(limit=25), indent=2, ensure_ascii=False)
@@ -890,24 +950,36 @@ def build_gradio_app(
         crm.reset_demo_state()
         return "État de démonstration réinitialisé."
 
-    def load_notifications_html() -> str:
-        items = ceo_rag.get_notifications_feed()
-        cls_map = {"CRITICAL": "stop", "HIGH": "warn", "MEDIUM": "info"}
-        lis = "".join(
-            f'<li class="{cls_map.get(n["severity"], "info")}">'
-            f'<div><b>{html.escape(n["category"])}</b> — {html.escape(n["message"])}</div></li>'
-            for n in items
-        )
-        return f'<div class="bv-card"><div class="bv-label" style="margin-top:0">Notifications Temps Réel (Paiements · Dépannages · F-Gas · Devis)</div><ul class="bv-checks">{lis}</ul></div>'
+    def load_activity_html() -> str:
+        """Live feed, re-read on every tick: what the assistants prepared and what people signed."""
+        try:
+            activity = ceo_rag.get_activity(limit=5)
+        except Exception:  # noqa: BLE001 - the feed must never blank the screen
+            activity = {"events": [], "counters": {}}
+        return activity_html(activity, []).replace('class="bv-card"', 'class="bv-card bv-static"')
 
-    def ceo_chat_reply(message: str, history: list[dict[str, str]] | None) -> tuple[str, list[dict[str, str]]]:
-        hist = list(history or [])
-        if not (message or "").strip():
-            return "", hist
-        ans_md, _cites = ceo_rag.answer_ceo_query(message.strip())
-        hist.append({"role": "user", "content": message.strip()})
-        hist.append({"role": "assistant", "content": ans_md})
-        return "", hist
+    def load_indicators_html() -> str:
+        """Company indicators, computed from the data when the page opens (the data set does not move)."""
+        try:
+            return activity_html({}, ceo_rag.get_notifications_feed(), live=False)
+        except Exception:  # noqa: BLE001
+            return ""
+
+    def ceo_ask(message: str, history: list[dict[str, str]] | None) -> tuple[Any, ...]:
+        """One question -> answer cards (figures, chart, definitions). Earlier answers fold away below."""
+        past = list(history or [])
+        question = (message or "").strip()
+        if not question:
+            raise gr.Error("Écrivez d'abord votre question.")
+        card = answer_html(ceo_rag.answer(question))
+        older = "".join(
+            f'<details class="bv-fold"><summary>«\u00a0{html.escape(item["question"])}\u00a0»</summary>{item["html"]}</details>'
+            for item in reversed(past[-4:])
+        )
+        if older:
+            older = f'<div class="bv-label" style="margin-top:22px">Questions précédentes</div>{older}'
+        past.append({"question": question, "html": card})
+        return "", past[-5:], gr.update(value=card + older, visible=True)
 
     init_role = "technician"
     init_d = PERSONA_DEFAULTS[init_role]
@@ -923,7 +995,7 @@ def build_gradio_app(
 
         with gr.Tabs():
             # ── SCREEN 1: THE ASSISTANT ─────────────────────────────────────
-            with gr.Tab("Assistant"):
+            with gr.Tab("Assistant") as tab_assistant:
                 gr.HTML(
                     '<div class="bv-brand"><i>❄</i>Brévane Froid &amp; Cuisine</div>'
                     "<h1>Bonjour. Que voulez-vous faire&nbsp;?</h1>",
@@ -934,7 +1006,7 @@ def build_gradio_app(
                 )
                 role_dropdown = gr.Dropdown(
                     choices=[
-                        ("Technicien (Compte-rendu vocal / terrain)", "technician"),
+                        ("Technicien (Compte-rendu terrain)", "technician"),
                         ("Commercial / Sales Rep (Devis & relances)", "sales_admin"),
                         ("RH / Direction (Capacité & sauvegarde)", "management"),
                         ("Client / Service client (Demande SAV)", "sav"),
@@ -943,8 +1015,9 @@ def build_gradio_app(
                         ("QHSE / Contrôles fluides (F-Gas annuel)", "qhse"),
                     ],
                     value=init_role,
-                    label="Rôle / Équipe (menu déroulant)",
+                    label="Rôle / Équipe",
                     elem_classes=["quiet"],
+                    elem_id="role-dd",
                 )
                 hint_md = gr.Markdown(init_d["hint"], elem_id="hint")
 
@@ -955,23 +1028,37 @@ def build_gradio_app(
                         max_lines=10,
                         show_label=False,
                         container=False,
-                        placeholder="Écrivez ou dictez votre demande…",
+                        placeholder="Écrivez votre demande…",
                         elem_id="ask",
                     )
                     with gr.Row(elem_id="composer-bar"):
                         gr.Markdown("Rien n'est envoyé sans votre validation.", elem_id="composer-note")
                         run_btn = gr.Button(init_d["cta"], variant="primary", elem_id="send", scale=0)
 
-                with gr.Accordion(
-                    "Dicter (micro ou fichier audio)", open=init_role == "technician", elem_classes=["quiet"]
-                ) as voice_box:
-                    audio_in = gr.Audio(sources=["microphone", "upload"], type="filepath", show_label=False)
-                    example_btn = gr.Button(
-                        "▶ Essayer avec un compte-rendu enregistré (25 s)",
-                        elem_id="example-audio",
-                        size="sm",
-                        visible=init_role == "technician",
-                    )
+                example_btn = gr.Button(
+                    "▶ Essayer avec un compte-rendu vocal enregistré (25 s)",
+                    elem_id="example-audio",
+                    size="sm",
+                    visible=init_role == "technician",
+                )
+
+                # The answer lands right under the request: receipt, card, then the decision bar that stays in view.
+                receipt = gr.HTML(elem_id="receipt", visible=False)
+                result_card = gr.HTML(elem_id="result", visible=False)
+                with gr.Group(visible=False, elem_id="decision") as decision_box:
+                    with gr.Row(elem_id="decision-row"):
+                        approver_in = gr.Textbox(
+                            value=PERSONA_META[init_role]["approver_default"], label="Signé par", elem_id="approver",
+                            scale=6, min_width=200, lines=1, max_lines=1,
+                        )
+                        note_in = gr.Textbox(
+                            placeholder="Facultatif", label="Note ou correction", elem_id="decision-note",
+                            scale=4, min_width=140, lines=1, max_lines=1,
+                        )
+                        btn_approve = gr.Button("Valider", variant="primary", elem_id="btn-approve", scale=0, min_width=0)
+                        btn_edit = gr.Button("Corriger", elem_id="btn-edit", scale=0, min_width=0)
+                        btn_reject = gr.Button("Refuser", elem_id="btn-reject", scale=0, min_width=0)
+                new_btn = gr.Button("Nouvelle demande", elem_id="new-request", size="sm", visible=False)
 
                 with gr.Accordion("Préciser (agence, client, pièce…)", open=False, elem_classes=["quiet"]):
                     with gr.Row():
@@ -1006,65 +1093,51 @@ def build_gradio_app(
                         visible=init_role in _SHOW_GROUP,
                     )
 
-                result_card = gr.HTML(elem_id="result")
-
-                with gr.Group(visible=False, elem_id="decision") as decision_box:
-                    gr.Markdown("Votre décision", elem_id="decision-title")
-                    with gr.Row():
-                        approver_in = gr.Textbox(
-                            value=PERSONA_META[init_role]["approver_default"], label="Votre nom ou votre rôle"
-                        )
-                        note_in = gr.Textbox(placeholder="Une correction, une remarque… (facultatif)", label="Note")
-                    with gr.Row(elem_id="decision-buttons"):
-                        btn_approve = gr.Button("Valider", variant="primary", elem_id="btn-approve")
-                        btn_edit = gr.Button("Corriger", elem_id="btn-edit")
-                        btn_reject = gr.Button("Refuser", elem_id="btn-reject")
-                receipt = gr.HTML(elem_id="receipt")
-
                 with gr.Accordion("Détails techniques", open=False, visible=False, elem_classes=["quiet"]) as details_box:
                     role_table = gr.Dataframe(label="Liste complète, calculée en direct sur les données", interactive=False)
                     fields_json = gr.Code(label="Champs lus par l'IA", language="json")
                     facts_json = gr.Code(label="Faits vérifiés dans les données", language="json")
 
             # ── SCREEN 2: CEO STRATEGY RAG CHAT & NOTIFICATIONS ─────────────
-            with gr.Tab("CEO · Stratégie & Notifications"):
+            with gr.Tab("CEO · Stratégie & Notifications") as tab_ceo:
                 gr.HTML(
                     '<div class="bv-brand"><i>❄</i>CEO · Transformation Strategy &amp; Live RAG</div>'
                     "<h1>Pilotage Stratégique Temps Réel</h1>",
                     elem_id="hero",
                 )
-                notif_html = gr.HTML(value=load_notifications_html())
-                notif_refresh = gr.Button("Actualiser les notifications", size="sm")
-                notif_refresh.click(load_notifications_html, outputs=notif_html)
+                # Live: what the assistants prepared and what people signed, refreshed every few seconds.
+                notif_html = gr.HTML(value=load_activity_html)
+                # The feed is re-read every 4 seconds, but only while this tab is the one on screen:
+                # an open Assistant tab must not keep polling the server.
+                ceo_timer = gr.Timer(4, active=False)
+                ceo_timer.tick(load_activity_html, None, notif_html, show_progress="hidden")
 
-                ceo_chatbot = gr.Chatbot(
-                    label="Assistant Stratégique CEO (DuckDB Ontology + Qdrant + Vertex AI EU)",
-                    height=360,
-                )
-                with gr.Row():
-                    q_burn = gr.Button("What is the current burn rate?", size="sm")
-                    q_recov = gr.Button("What is the recovery rate of the revenues?", size="sm")
-                    q_disp = gr.Button("How many jobs are dispatched & F-Gas overdue?", size="sm")
+                ceo_history = gr.State([])
                 with gr.Group(elem_id="composer"):
                     ceo_in = gr.Textbox(
                         lines=2,
                         show_label=False,
                         container=False,
-                        placeholder="Posez une question au Company Brain (burn rate, recouvrement, dispatch, F-Gas)…",
+                        placeholder="Posez votre question : impayés, pertes, devis, contrats, interventions, effectifs…",
                         elem_id="ask",
                     )
                     with gr.Row(elem_id="composer-bar"):
-                        gr.Markdown("Réponses sourcées sur les données réelles DuckDB + Qdrant.", elem_id="composer-note")
+                        gr.Markdown("Chaque chiffre est calculé par le code sur les données de l'entreprise.", elem_id="composer-note")
                         ceo_send = gr.Button("Interroger", variant="primary", elem_id="send", scale=0)
+                with gr.Row(elem_id="ceo-chips"):
+                    ceo_chips = [gr.Button(question, size="sm") for question in SUGGESTED_QUESTIONS]
+                ceo_answer = gr.HTML(elem_id="ceo-answer", visible=False)
+                gr.HTML(value=load_indicators_html, elem_id="ceo-indicators")
 
-                ceo_send.click(ceo_chat_reply, [ceo_in, ceo_chatbot], [ceo_in, ceo_chatbot])
-                ceo_in.submit(ceo_chat_reply, [ceo_in, ceo_chatbot], [ceo_in, ceo_chatbot])
-                q_burn.click(lambda h: ceo_chat_reply("What is the current burn rate?", h), [ceo_chatbot], [ceo_in, ceo_chatbot])
-                q_recov.click(lambda h: ceo_chat_reply("What is the recovery rate of the revenues?", h), [ceo_chatbot], [ceo_in, ceo_chatbot])
-                q_disp.click(lambda h: ceo_chat_reply("How many jobs are dispatched and F-Gas overdue?", h), [ceo_chatbot], [ceo_in, ceo_chatbot])
+                ceo_outputs = [ceo_in, ceo_history, ceo_answer]
+                ceo_scroll = "() => { const el = document.querySelector('#ceo-answer'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }"
+                ceo_send.click(ceo_ask, [ceo_in, ceo_history], ceo_outputs).then(None, None, None, js=ceo_scroll)
+                ceo_in.submit(ceo_ask, [ceo_in, ceo_history], ceo_outputs).then(None, None, None, js=ceo_scroll)
+                for chip, question in zip(ceo_chips, SUGGESTED_QUESTIONS, strict=True):
+                    chip.click(lambda h, q=question: ceo_ask(q, h), [ceo_history], ceo_outputs).then(None, None, None, js=ceo_scroll)
 
             # ── SCREEN 3: BEHIND THE SCENES (for the jury) ──────────────────
-            with gr.Tab("Coulisses"):
+            with gr.Tab("Coulisses") as tab_back:
                 with gr.Column(elem_id="backstage"):
                     gr.Markdown(
                         "### Comment ça marche\n"
@@ -1107,32 +1180,36 @@ def build_gradio_app(
             on_persona_change,
             [role_picker],
             [hint_md, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in, approver_in, run_btn,
-             result_card, decision_box, receipt, thread_state, details_box, voice_box, example_btn],
+             result_card, decision_box, receipt, thread_state, details_box, example_btn, note_in, new_btn],
         )
         run_inputs = [role_picker, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in]
-        run_outputs = [thread_state, result_card, fields_json, facts_json, role_table, decision_box, receipt, details_box]
+        run_outputs = [thread_state, result_card, fields_json, facts_json, role_table, decision_box, receipt, details_box,
+                       note_in, new_btn]
         scroll_js = "() => { const el = document.querySelector('#result'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }"
+        top_js = "() => { const el = document.querySelector('#receipt') || document.querySelector('#result'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }"
         run_btn.click(run_for_persona, run_inputs, run_outputs).then(None, None, None, js=scroll_js)
         text_in.submit(run_for_persona, run_inputs, run_outputs).then(None, None, None, js=scroll_js)
-        # Speak, then everything follows: text, report, invoice draft, quote request.
-        for voice_event in (audio_in.stop_recording, audio_in.upload):
-            voice_event(transcribe, [audio_in, text_in], text_in).success(
-                run_for_persona, run_inputs, run_outputs
-            ).then(None, None, None, js=scroll_js)
-        example_btn.click(load_example_audio, None, [audio_in, text_in]).success(
+        # The recorded report is transcribed on the server, then everything follows: report, invoice draft, quote request.
+        example_btn.click(load_example_audio, None, text_in).success(
             run_for_persona, run_inputs, run_outputs
         ).then(None, None, None, js=scroll_js)
 
         decision_inputs = [thread_state, approver_in, note_in, result_card]
-        decision_outputs = [receipt, thread_state, decision_box, result_card]
-        btn_approve.click(
-            lambda t, a, n, c: submit_decision(t, "VALIDE", a, n, c), decision_inputs, decision_outputs
-        )
-        btn_edit.click(
-            lambda t, a, n, c: submit_decision(t, "CORRIGE", a, n, c), decision_inputs, decision_outputs
-        )
-        btn_reject.click(
-            lambda t, a, n, c: submit_decision(t, "REFUSE", a, n, c), decision_inputs, decision_outputs
-        )
+        decision_outputs = [receipt, thread_state, decision_box, result_card, note_in, new_btn]
+        for button, word in ((btn_approve, "VALIDE"), (btn_edit, "CORRIGE"), (btn_reject, "REFUSE")):
+            button.click(
+                lambda t, a, n, c, w=word: submit_decision(t, w, a, n, c), decision_inputs, decision_outputs
+            ).then(None, None, None, js=top_js)
+        # "Nouvelle demande": same role, clean slate, back to the top of the screen.
+        new_btn.click(
+            on_persona_change,
+            [role_picker],
+            [hint_md, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in, approver_in, run_btn,
+             result_card, decision_box, receipt, thread_state, details_box, example_btn, note_in, new_btn],
+        ).then(None, None, None, js="() => window.scrollTo({top: 0, behavior: 'smooth'})")
+
+        tab_ceo.select(lambda: (load_activity_html(), gr.Timer(active=True)), None, [notif_html, ceo_timer], show_progress="hidden")
+        tab_assistant.select(lambda: gr.Timer(active=False), None, ceo_timer, show_progress="hidden")
+        tab_back.select(lambda: gr.Timer(active=False), None, ceo_timer, show_progress="hidden")
 
     return demo

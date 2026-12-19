@@ -132,6 +132,15 @@ footer { display: none !important; }
 #roles label span { font-size: 14px !important; font-weight: 500; color: var(--ink) !important; margin: 0 !important; }
 #roles label.selected span { color: #FFFFFF !important; }
 #roles input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+#lang-bar { justify-content: flex-end !important; margin-bottom: -8px !important; }
+#lang-toggle { background: transparent !important; padding: 0 !important; width: auto !important; flex: 0 0 auto !important; }
+#lang-toggle .wrap { display: flex; gap: 4px; justify-content: flex-end; }
+#lang-toggle label { border: 1px solid var(--line) !important; background: var(--card) !important; border-radius: 999px !important;
+  padding: 4px 10px !important; box-shadow: none !important; cursor: pointer; }
+#lang-toggle label.selected { background: var(--ink) !important; border-color: var(--ink) !important; }
+#lang-toggle label span { font-size: 12px !important; font-weight: 600; color: var(--ink) !important; margin: 0 !important; }
+#lang-toggle label.selected span { color: #FFFFFF !important; }
+#lang-toggle input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
 #hint { text-align: center; background: transparent !important; }
 #hint p { color: var(--muted); font-size: 15px; line-height: 1.5; max-width: 560px; margin: 4px auto 2px; }
 
@@ -380,6 +389,82 @@ PERSONA_DEFAULTS: dict[str, dict[str, Any]] = {
 }
 
 ROLE_CHOICES = [(PERSONA_DEFAULTS[key]["chip"], key) for key in PERSONA_META if key in PERSONA_DEFAULTS]
+
+PERSONA_EN: dict[str, dict[str, str]] = {
+    "sav": {
+        "chip": "Customer Service",
+        "dd": "Customer Service (Inbound SAV request)",
+        "cta": "Prepare service ticket",
+        "hint": "Paste the customer request. I look up their unified profile, machines, and contract, then prepare the dispatch ticket.",
+    },
+    "planner": {
+        "chip": "Dispatch",
+        "dd": "Planner / Dispatch (Slots & warehouse parts)",
+        "cta": "View waiting jobs",
+        "hint": "Waiting jobs whose spare part is already in warehouse stock, plus the recommended van kit.",
+    },
+    "technician": {
+        "chip": "Technician",
+        "dd": "Technician (Field voice job report)",
+        "cta": "Prepare job report",
+        "hint": "Write or dictate the job report as you would say it. It becomes the structured report, rate-card invoice draft, and quote request.",
+    },
+    "sales_admin": {
+        "chip": "Quotes",
+        "dd": "Sales Admin (Pending quotes & follow-ups)",
+        "cta": "Prepare quote",
+        "hint": "Pending quotes to send, oldest first, with a ready-to-send customer message (blocked automatically if unpaid bills exist).",
+    },
+    "qhse": {
+        "chip": "Follow-up Sales",
+        "dd": "Follow-up Sales (F-Gas checks & renewals)",
+        "cta": "Prepare follow-up offer",
+        "hint": "Finds what is due for a client: overdue mandatory F-Gas leak check and lapsed contract renewal. Priced strictly from the 2026 rate card.",
+    },
+    "collections": {
+        "chip": "Collections",
+        "dd": "Collections (4-Group smart payment chasing)",
+        "cta": "Prepare payment follow-up",
+        "hint": "Prepares a payment follow-up tailored to each client's 12-month payment capacity. Group 4 (stopped paying) is hard-locked to human calls only.",
+    },
+    "management": {
+        "chip": "Management",
+        "dd": "Management / HR (Capacity & court safeguard)",
+        "cta": "View team capacity",
+        "hint": "Read-only capacity view: headcount by branch and department. Zero individual scoring (court safeguard compliant).",
+    },
+}
+
+SUGGESTED_QUESTIONS_EN = [
+    "How many 2025 invoices are still unpaid?",
+    "What is the current monthly burn rate?",
+    "What revenue can we recover?",
+    "How many completed jobs were never invoiced?",
+    "Where do our open quotes stand?",
+    "How many expired contracts were not renewed?",
+]
+
+ROLE_DD_FR = [
+    ("Technicien (Compte-rendu terrain)", "technician"),
+    ("Commercial / Sales Rep (Devis & relances)", "sales_admin"),
+    ("RH / Direction (Capacité & sauvegarde)", "management"),
+    ("Client / Service client (Demande SAV)", "sav"),
+    ("Planificateur / Dispatch (Créneaux & pièces)", "planner"),
+    ("Recouvrement (Paiements 4 groupes)", "collections"),
+    ("QHSE / Offres de suivi (F-Gas & renouvellements)", "qhse"),
+]
+
+
+def _role_choices_for(lang: str) -> list[tuple[str, str]]:
+    if lang == "en":
+        return [(PERSONA_EN[k]["chip"], k) for k in PERSONA_META if k in PERSONA_DEFAULTS]
+    return ROLE_CHOICES
+
+
+def _role_dd_for(lang: str) -> list[tuple[str, str]]:
+    if lang == "en":
+        return [(PERSONA_EN[k]["dd"], k) for k in ["technician", "sales_admin", "management", "sav", "planner", "collections", "qhse"]]
+    return ROLE_DD_FR
 
 DEBTOR_GROUP_CHOICES = [
     ("Groupe 1 · petit montant, rappel simple", "GROUP_1_SMALL_AUTO_REMIND"),
@@ -787,11 +872,17 @@ def build_gradio_app(
             return pd.DataFrame([h.model_dump() for h in orm.get_hr_workforce_metrics(branch=agency)])
         return pd.DataFrame()
 
-    def on_persona_change(role_key: str) -> tuple[Any, ...]:
+    def on_persona_change(role_key: str, lang: str = "fr") -> tuple[Any, ...]:
+        role_key = role_key if role_key in PERSONA_DEFAULTS else init_role
         d = PERSONA_DEFAULTS[role_key]
         meta = PERSONA_META[role_key]
+        en = PERSONA_EN.get(role_key, {})
+        hint = en["hint"] if lang == "en" and "hint" in en else d["hint"]
+        cta = en["cta"] if lang == "en" and "cta" in en else d["cta"]
         return (
-            d["hint"],
+            gr.update(value=role_key),  # sync role_picker
+            gr.update(value=role_key),  # sync role_dropdown
+            hint,
             gr.update(value=d["agency"]),
             gr.update(value=d["client"], visible=role_key in _SHOW_CLIENT),
             gr.update(value=d["part_ref"], visible=role_key in _SHOW_PART),
@@ -800,7 +891,7 @@ def build_gradio_app(
             gr.update(value=d["debtor_group"], visible=role_key in _SHOW_GROUP),
             d["text"],
             meta["approver_default"],
-            gr.update(value=d["cta"]),
+            gr.update(value=cta),
             gr.update(value="", visible=False),  # result card
             gr.update(visible=False),  # decision bar
             gr.update(value="", visible=False),  # receipt
@@ -809,6 +900,44 @@ def build_gradio_app(
             gr.update(visible=role_key == "technician"),  # recorded example
             "",  # note
             gr.update(visible=False),  # "new request" button
+        )
+
+    def on_lang_change(lang: str, role_key: str) -> tuple[Any, ...]:
+        is_en = lang == "en"
+        role_key = role_key if role_key in PERSONA_DEFAULTS else init_role
+        d = PERSONA_DEFAULTS[role_key]
+        en = PERSONA_EN.get(role_key, {})
+        qs = SUGGESTED_QUESTIONS_EN if is_en else SUGGESTED_QUESTIONS
+        return (
+            '<div class="bv-brand"><i>❄</i>Brévane Froid &amp; Cuisine</div>'
+            + ("<h1>Hello. What would you like to do?</h1>" if is_en else "<h1>Bonjour. Que voulez-vous faire&nbsp;?</h1>"),
+            gr.update(choices=_role_choices_for(lang), value=role_key),
+            gr.update(choices=_role_dd_for(lang), value=role_key, label="Role / Team" if is_en else "Rôle / Équipe"),
+            en["hint"] if is_en and "hint" in en else d["hint"],
+            "Nothing is sent without your approval." if is_en else "Rien n'est envoyé sans votre validation.",
+            gr.update(value=en["cta"] if is_en and "cta" in en else d["cta"]),
+            gr.update(
+                value="▶ Try with a recorded voice job report (25 s)" if is_en else "▶ Essayer avec un compte-rendu vocal enregistré (25 s)",
+                visible=role_key == "technician",
+            ),
+            gr.update(value="Approve" if is_en else "Valider"),
+            gr.update(value="Edit" if is_en else "Corriger"),
+            gr.update(value="Reject" if is_en else "Refuser"),
+            gr.update(value="New request" if is_en else "Nouvelle demande"),
+            '<div class="bv-brand"><i>❄</i>CEO · Transformation Strategy &amp; Live RAG</div>'
+            + ("<h1>Real-Time Strategic Control Desk</h1>" if is_en else "<h1>Pilotage Stratégique Temps Réel</h1>"),
+            gr.update(
+                placeholder=(
+                    "Ask a question: unpaid invoices, burn rate, quotes, contracts, jobs, headcount…"
+                    if is_en
+                    else "Posez votre question : impayés, pertes, devis, contrats, interventions, effectifs…"
+                )
+            ),
+            "Every figure is computed by deterministic code over company data."
+            if is_en
+            else "Chaque chiffre est calculé par le code sur les données de l'entreprise.",
+            gr.update(value="Ask" if is_en else "Interroger"),
+            *[gr.update(value=q) for q in qs],
         )
 
     def run_for_persona(
@@ -992,11 +1121,19 @@ def build_gradio_app(
 
     with gr.Blocks(title="Brévane · Assistant") as demo:
         thread_state = gr.State("")
+        with gr.Row(elem_id="lang-bar"):
+            lang_picker = gr.Radio(
+                choices=[("FR", "fr"), ("EN", "en")],
+                value="fr",
+                show_label=False,
+                container=False,
+                elem_id="lang-toggle",
+            )
 
         with gr.Tabs():
             # ── SCREEN 1: THE ASSISTANT ─────────────────────────────────────
             with gr.Tab("Assistant") as tab_assistant:
-                gr.HTML(
+                assistant_hero = gr.HTML(
                     '<div class="bv-brand"><i>❄</i>Brévane Froid &amp; Cuisine</div>'
                     "<h1>Bonjour. Que voulez-vous faire&nbsp;?</h1>",
                     elem_id="hero",
@@ -1005,15 +1142,7 @@ def build_gradio_app(
                     choices=ROLE_CHOICES, value=init_role, show_label=False, container=False, elem_id="roles"
                 )
                 role_dropdown = gr.Dropdown(
-                    choices=[
-                        ("Technicien (Compte-rendu terrain)", "technician"),
-                        ("Commercial / Sales Rep (Devis & relances)", "sales_admin"),
-                        ("RH / Direction (Capacité & sauvegarde)", "management"),
-                        ("Client / Service client (Demande SAV)", "sav"),
-                        ("Planificateur / Dispatch (Créneaux & pièces)", "planner"),
-                        ("Recouvrement (Paiements 4 groupes)", "collections"),
-                        ("QHSE / Contrôles fluides (F-Gas annuel)", "qhse"),
-                    ],
+                    choices=ROLE_DD_FR,
                     value=init_role,
                     label="Rôle / Équipe",
                     elem_classes=["quiet"],
@@ -1032,7 +1161,7 @@ def build_gradio_app(
                         elem_id="ask",
                     )
                     with gr.Row(elem_id="composer-bar"):
-                        gr.Markdown("Rien n'est envoyé sans votre validation.", elem_id="composer-note")
+                        composer_note = gr.Markdown("Rien n'est envoyé sans votre validation.", elem_id="composer-note")
                         run_btn = gr.Button(init_d["cta"], variant="primary", elem_id="send", scale=0)
 
                 example_btn = gr.Button(
@@ -1100,7 +1229,7 @@ def build_gradio_app(
 
             # ── SCREEN 2: CEO STRATEGY RAG CHAT & NOTIFICATIONS ─────────────
             with gr.Tab("CEO · Stratégie & Notifications") as tab_ceo:
-                gr.HTML(
+                ceo_hero = gr.HTML(
                     '<div class="bv-brand"><i>❄</i>CEO · Transformation Strategy &amp; Live RAG</div>'
                     "<h1>Pilotage Stratégique Temps Réel</h1>",
                     elem_id="hero",
@@ -1122,7 +1251,7 @@ def build_gradio_app(
                         elem_id="ask",
                     )
                     with gr.Row(elem_id="composer-bar"):
-                        gr.Markdown("Chaque chiffre est calculé par le code sur les données de l'entreprise.", elem_id="composer-note")
+                        ceo_note = gr.Markdown("Chaque chiffre est calculé par le code sur les données de l'entreprise.", elem_id="composer-note")
                         ceo_send = gr.Button("Interroger", variant="primary", elem_id="send", scale=0)
                 with gr.Row(elem_id="ceo-chips"):
                     ceo_chips = [gr.Button(question, size="sm") for question in SUGGESTED_QUESTIONS]
@@ -1133,8 +1262,12 @@ def build_gradio_app(
                 ceo_scroll = "() => { const el = document.querySelector('#ceo-answer'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }"
                 ceo_send.click(ceo_ask, [ceo_in, ceo_history], ceo_outputs).then(None, None, None, js=ceo_scroll)
                 ceo_in.submit(ceo_ask, [ceo_in, ceo_history], ceo_outputs).then(None, None, None, js=ceo_scroll)
-                for chip, question in zip(ceo_chips, SUGGESTED_QUESTIONS, strict=True):
-                    chip.click(lambda h, q=question: ceo_ask(q, h), [ceo_history], ceo_outputs).then(None, None, None, js=ceo_scroll)
+                for idx, chip in enumerate(ceo_chips):
+                    chip.click(
+                        lambda h, lang, i=idx: ceo_ask((SUGGESTED_QUESTIONS_EN if lang == "en" else SUGGESTED_QUESTIONS)[i], h),
+                        [ceo_history, lang_picker],
+                        ceo_outputs,
+                    ).then(None, None, None, js=ceo_scroll)
 
             # ── SCREEN 3: BEHIND THE SCENES (for the jury) ──────────────────
             with gr.Tab("Coulisses") as tab_back:
@@ -1174,13 +1307,24 @@ def build_gradio_app(
                     rst_btn.click(do_reset, outputs=rst_out)
 
         # ── WIRING ──────────────────────────────────────────────────────────
-        role_dropdown.change(lambda r: r, [role_dropdown], [role_picker])
-        role_picker.change(lambda r: r, [role_picker], [role_dropdown])
-        role_picker.change(
-            on_persona_change,
-            [role_picker],
-            [hint_md, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in, approver_in, run_btn,
-             result_card, decision_box, receipt, thread_state, details_box, example_btn, note_in, new_btn],
+        # Use .input() (user-only) instead of bidirectional .change() to prevent
+        # role_picker <-> role_dropdown feedback races when switching roles.
+        persona_outputs = [
+            role_picker, role_dropdown,
+            hint_md, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in, approver_in, run_btn,
+            result_card, decision_box, receipt, thread_state, details_box, example_btn, note_in, new_btn,
+        ]
+        role_picker.input(on_persona_change, [role_picker, lang_picker], persona_outputs)
+        role_dropdown.input(on_persona_change, [role_dropdown, lang_picker], persona_outputs)
+        lang_picker.input(
+            on_lang_change,
+            [lang_picker, role_picker],
+            [
+                assistant_hero, role_picker, role_dropdown, hint_md, composer_note, run_btn, example_btn,
+                btn_approve, btn_edit, btn_reject, new_btn,
+                ceo_hero, ceo_in, ceo_note, ceo_send,
+                *ceo_chips,
+            ],
         )
         run_inputs = [role_picker, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in]
         run_outputs = [thread_state, result_card, fields_json, facts_json, role_table, decision_box, receipt, details_box,
@@ -1203,9 +1347,8 @@ def build_gradio_app(
         # "Nouvelle demande": same role, clean slate, back to the top of the screen.
         new_btn.click(
             on_persona_change,
-            [role_picker],
-            [hint_md, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in, approver_in, run_btn,
-             result_card, decision_box, receipt, thread_state, details_box, example_btn, note_in, new_btn],
+            [role_picker, lang_picker],
+            persona_outputs,
         ).then(None, None, None, js="() => window.scrollTo({top: 0, behavior: 'smooth'})")
 
         tab_ceo.select(lambda: (load_activity_html(), gr.Timer(active=True)), None, [notif_html, ceo_timer], show_progress="hidden")

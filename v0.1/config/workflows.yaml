@@ -1,0 +1,60 @@
+active_workflow: "autonomous_ops_call_assist"
+
+models:
+  vertex_region: "europe-west1"           # Vertex AI EU (Gemini 2.5 Flash/Pro & Embeddings)
+  cloud_run_region: "europe-west9"        # Paris Cloud Run hosting
+  fast_vsa_model: "gemini-2.5-flash"      # Live call popup + French van audio transcription
+  strategy_model: "gemini-2.5-pro"        # Complex multi-branch contract/quote synthesis
+  embedding_model: "text-embedding-004"   # Vertex AI multilingual embeddings (768d)
+  enable_vector_memory: true
+
+hitl_policy:
+  require_approval_above_eur: 1500.0
+  require_approval_on_flags:
+    - "UNBILLED_JOBS_DETECTED"
+    - "CROSS_BRANCH_DUPLICATE"
+    - "CONTRADICTION_DETECTED"
+    - "CRM_WRITE_PROPOSAL"
+
+# Generic deterministic Tier-0 rules (0 EUR LLM cost, hot-swappable without code changes)
+selling_strategy_rules:
+  - rule_id: "SELL_PREVENTIVE_CONTRACT"
+    condition: "repeat_visits_90d >= 2 and not has_maintenance_contract"
+    offer_fr: "Contrat de maintenance préventive annuel (Paris + Lyon)"
+    pitch_hint: "2+ dépannages récents sans contrat : proposer un forfait préventif réduisant les pannes d'urgence."
+    default_value_eur: 2400.0
+
+  - rule_id: "RECOVER_UNBILLED_LEAK"
+    condition: "unbilled_jobs_count > 0"
+    offer_fr: "Régularisation facturation avant nouvelle planification non urgente"
+    pitch_hint: "Interventions réalisées sans facture associée détectées : valider le bon de commande en direct."
+    default_value_eur: 1150.0
+
+  - rule_id: "MULTI_SITE_CONSOLIDATION"
+    condition: "len(branches) > 1"
+    offer_fr: "Offre cadre multi-sites Paris + Lyon unifiée"
+    pitch_hint: "Client présent sur plusieurs agences sans synchronisation CRM : proposer une facturation unique."
+    default_value_eur: 4800.0
+
+  - rule_id: "OPEN_QUOTE_CLOSE"
+    condition: "open_quotes_count > 0"
+    offer_fr: "Relance devis en attente en direct pendant l'échange"
+    pitch_hint: "Devis déjà émis sans réponse : lever les objections en direct (les devis envoyés en <48h gagnent 41%)."
+    default_value_eur: 1800.0
+
+# All 3 Brévane 2.0 Challenge Categories from the Kickoff Slides
+workflows:
+  field_capture_discovery:
+    category: "1. Field Capture & Discovery"
+    description: "French van voice-note / field report intake + contradiction detection vs raw databases"
+    use_strategy_model: false
+
+  living_company_memory:
+    category: "2. Living Company Memory"
+    description: "Unify Paris + Lyon + emails + Teams + interviews with live human correction overrides"
+    use_strategy_model: true
+
+  autonomous_ops_call_assist:
+    category: "3. Autonomous Ops & New Revenue"
+    description: "Live call-assist, instant quote/upsell strategy, Dec 1-5 schedule radar + HITL approval"
+    use_strategy_model: false

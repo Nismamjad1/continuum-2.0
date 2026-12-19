@@ -6,7 +6,7 @@ from typing import Any
 
 import gradio as gr
 import yaml
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 from src.app.nocode_workflows import build_nocode_workflow_app
 from src.app.ui import UI_CSS, UI_HEAD, UI_THEME, build_gradio_app
@@ -245,7 +245,10 @@ def decide_persona_workflow(
     approver: str = "Opérateur",
     note: str = "",
 ) -> dict[str, Any]:
-    return PERSONA_GRAPH.decide_persona(thread_id, decision=decision, approver=approver, note=note)
+    try:
+        return PERSONA_GRAPH.decide_persona(thread_id, decision=decision, approver=approver, note=note)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail="Demande inconnue ou expirée : relancez-la.") from exc
 
 
 @app.get("/workflow")

@@ -416,6 +416,7 @@ CHECK_LABELS: dict[str, tuple[str, str]] = {
     "PART_REF_MISSING": ("warn", "Pièce remplacée sans référence reconnue : à préciser avant facturation"),
     "DURATION_DEFAULT_USED": ("warn", "Durée non dite : 1 heure comptée par défaut, à confirmer"),
     "DURATION_READ_BY_AI": ("warn", "Durée lue par l'IA, pas retrouvée mot pour mot : à confirmer"),
+    "DURATION_TO_CONFIRM": ("warn", "Durée saisie de plus de 10 heures : à confirmer"),
     "PART_READ_BY_AI": ("warn", "Pièce proposée par l'IA, pas retrouvée dans le texte : non facturée"),
     "QUOTE_REQUEST_READY": ("info", "Demande de devis prête pour l'assistante devis"),
     "QUOTE_REQUEST_HELD_UNPAID": ("stop", "Facture impayée : la demande de devis est retenue"),
@@ -809,7 +810,15 @@ def build_gradio_app(
             return ('<div class="bv-receipt edit">Indiquez votre nom : une décision doit toujours être signée.</div>', tid, *keep)
         if decision == "CORRIGE" and not (note or "").strip():
             return ('<div class="bv-receipt edit">Écrivez votre correction dans la note, puis appuyez sur Corriger.</div>', tid, *keep)
-        res = persona_graph.decide_persona(tid.strip(), decision=decision, approver=approver.strip(), note=note or "")
+        try:
+            res = persona_graph.decide_persona(tid.strip(), decision=decision, approver=approver.strip(), note=note or "")
+        except Exception:  # noqa: BLE001 - e.g. the server restarted and no longer holds this request
+            return (
+                '<div class="bv-receipt edit">Cette demande n\'est plus en mémoire sur le serveur. '
+                "Relancez-la, puis donnez votre décision.</div>",
+                tid,
+                *keep,
+            )
         record = res["state"].get("audit_record", {}) or {}
         done = {
             "VALIDE": '<span class="bv-pill bv-done">Validé</span>',
@@ -823,7 +832,8 @@ def build_gradio_app(
         """Speech to French text. On failure the chain stops and the typed text is kept."""
         if not audio_path:
             raise gr.Error("Aucun son reçu. Réessayez, ou écrivez votre compte-rendu.")
-        if getattr(vertex, "mock_mode", False) and Path(audio_path).resolve() != EXAMPLE_AUDIO.resolve():
+        no_speech_to_text = getattr(vertex, "mock_mode", False) or getattr(vertex, "_client", None) is None
+        if no_speech_to_text and Path(audio_path).resolve() != EXAMPLE_AUDIO.resolve():
             # Test mode has no speech-to-text: never show words nobody said.
             raise gr.Error("La dictée n'est pas active sur ce serveur (mode test). Écrivez votre compte-rendu.")
         try:

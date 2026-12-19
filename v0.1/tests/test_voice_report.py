@@ -233,3 +233,158 @@ def test_what_only_the_ai_says_is_never_billed(monkeypatch: pytest.MonkeyPatch) 
     assert any(c.startswith("DURATION_READ_BY_AI") for c in checks)
     assert facts["job_report"]["result"] == "Panne résolue"  # "Résolu" from the AI is read, not shown as "à confirmer"
     assert "quote_request" not in facts  # no quote without the technician's own words
+
+
+# --------------------------------------------------------------------------- #
+# Cases found by the end-to-end sweep
+# --------------------------------------------------------------------------- #
+
+
+def test_two_clients_named_in_one_report_are_flagged() -> None:
+    state = _run(
+        agency="ALL",
+        text="Passage chez Café des Amis Bis 73 puis chez Pizzeria Fratelli Paris-15e. Armoire en panne. Durée 1 heure. Résolu.",
+    )["state"]
+    assert any(c.startswith("CLIENT_TO_CONFIRM: plusieurs clients cités") for c in state["checks"])
+
+
+def test_a_reference_said_but_unknown_is_reported() -> None:
+    state = _run(text=BASE + "Remplacé SONDE-UNI-100 et XXX-ZZZ-000. Durée 1 heure. Panne résolue.")["state"]
+    assert [p["part_ref"] for p in state["facts"]["job_report"]["parts"]] == ["SONDE-UNI-100"]
+    assert any(c.startswith("PART_NOT_FOUND") and "XXX-ZZZ-000" in c for c in state["checks"])
+
+
+def test_a_typed_duration_over_ten_hours_is_flagged() -> None:
+    state = _run(text=BASE + "Panne résolue.", duration_min=100000)["state"]
+    assert state["facts"]["job_report"]["duration_source"] == "saisi"
+    assert any(c.startswith("DURATION_TO_CONFIRM") for c in state["checks"])
+
+
+@pytest.mark.parametrize("text", [None, 12345, ["a", "b"], ""])
+def test_a_text_that_is_not_text_does_not_crash(text: object) -> None:
+    assert client.post("/persona/run", json={"role": "technician", "agency": "LYON", "text": text}).status_code == 200
+
+
+def test_a_decision_on_an_unknown_request_is_a_clean_404() -> None:
+    resp = client.post("/persona/decide/BG-DOES-NOT-EXIST", params={"decision": "VALIDE", "approver": "Test"})
+    assert resp.status_code == 404
+
+
+# --------------------------------------------------------------------------- #
+# Cases found by the second review (regressions of the first fix, and gaps)
+# --------------------------------------------------------------------------- #
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Dégivrage forcé 20 minutes. Sur place 1 heure 30.", 90),  # the other sentence must not win
+        ("Intervention de 9 h 30 à 11 h", None),
+        ("Présent entre 8 h et 10 h", None),
+        ("coupe au bout de 2 heures", None),
+        ("coupe au bout d'une heure", None),
+        ("Après 2 heures sur place, panne résolue", 120),
+        ("Deux heures à 2 techniciens", 120),
+        ("Durée 1,5 heure", 90),
+        ("Durée : 1 h 15.", 75),
+        ("Durée une heure quinze, panne résolue", 75),
+    ],
+)
+def test_durations_from_the_second_review(text: str, expected: int | None) -> None:
+    assert parse_minutes(text) == expected
+
+
+@pytest.mark.parametrize(
+    "follow",
+    [
+        "Je n'ai pas pu réparer, devis à prévoir pour le compresseur.",
+        "Pièce pas en stock, devis à prévoir.",
+        "Compresseur en fin de vie, il ne passera pas l'hiver. Devis de remplacement à prévoir.",
+    ],
+)
+def test_a_quote_that_was_asked_for_is_not_dropped(follow: str) -> None:
+    facts = _run(text=BASE + "Durée 1 heure. " + follow)["state"]["facts"]
+    assert "quote_request" in facts
+    assert "devis" in facts["job_report"]["follow_up"].lower()
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Compresseur pas réparé, à revoir avec la pièce.", "Panne pas encore résolue, pièce en commande."],
+)
+def test_not_repaired_is_not_shown_as_solved(text: str) -> None:
+    report = _run(text=BASE + "Durée 1 heure. " + text)["state"]["facts"]["job_report"]
+    assert report["result"] == "Non résolu — à revoir"
+
+
+def test_a_part_fitted_without_reference_is_always_flagged() -> None:
+    seen = _run(text=BASE + "J'ai constaté que la sonde était hors service et je l'ai remplacée. Durée 1 heure.")["state"]
+    assert any(c.startswith("PART_REF_MISSING") for c in seen["checks"])
+    assert "remplacée" in seen["facts"]["job_report"]["work_done"]
+    mixed = _run(text=BASE + "Durée 1 heure. Ventilateur remplacé, panne résolue, prévoir un devis pour le compresseur.")["state"]
+    assert any(c.startswith("PART_REF_MISSING") for c in mixed["checks"])
+
+
+def test_plain_work_sentences_are_kept() -> None:
+    report = _run(text=BASE + "J'ai installé un nouveau thermostat. J'ai vidangé le bac. Durée 1 heure. Panne résolue.")["state"]["facts"]["job_report"]
+    assert "thermostat" in report["work_done"] and "vidangé" in report["work_done"]
+
+
+@pytest.mark.parametrize(
+    "follow",
+    ["Ventilateur de l'armoire en fin de vie, à changer.", "Joint de la vitrine à changer.", "Compresseur du groupe froid à remplacer."],
+)
+def test_a_part_of_a_machine_is_not_the_machine(follow: str) -> None:
+    facts = _run(text=BASE + "Durée 1 heure. Panne résolue. " + follow)["state"]["facts"]
+    assert facts["quote_request"]["object_label"] == "Réparation lourde"
+
+
+def test_the_ai_cannot_turn_a_note_into_a_quote(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.gateway.vertex import VertexAIGateway
+    from src.orchestrator.voice_report import JobReportFields
+
+    def eager(self, prompt, schema, use_strategy_model=False, fallback_obj=None):  # noqa: ANN001, ANN202, ARG001
+        if schema is JobReportFields:
+            return (
+                JobReportFields(
+                    who="Café des Amis Bis 73",
+                    machine="armoire",
+                    fault="panne",
+                    work_done="réglage",
+                    availability_or_result="non_resolu",
+                    part_ref="SONDE UNI 100",
+                    part_refs=["sonde uni 100"],
+                    minutes=0,
+                    urgency="P2",
+                    follow_up="Prévoir un devis de remplacement",
+                    quote_needed=True,
+                ),
+                0.0,
+            )
+        return fallback_obj, 0.0
+
+    monkeypatch.setattr(VertexAIGateway, "generate_structured", eager)
+    state = _run(text=BASE + "Sonde changée, référence sonde uni cent. Durée 1 heure. Panne résolue. Joint de porte à surveiller.")["state"]
+    facts, checks = state["facts"], state["checks"]
+    assert "quote_request" not in facts  # "à surveiller" is a note; only the AI spoke of a quote
+    assert [p["part_ref"] for p in facts["job_report"]["parts"]] == ["SONDE-UNI-100"]
+    assert not any(c.startswith("PART_READ_BY_AI") for c in checks)  # same part, written another way
+    assert facts["job_report"]["result"] == "À confirmer"  # words say solved, the AI says not: a person decides
+
+
+def test_the_transcript_gemini_really_gave_on_staging() -> None:
+    """Word for word what live speech-to-text returned for the recorded sample (brand misheard as "Polari")."""
+    heard = (
+        "Intervention chez Café des Amis bis 73 à Tassin. Armoire réfrigérée Polari qui ne tenait plus la température. "
+        "Son d'Or Service. J'ai remplacé la sonde, référence SONDE-UNI-100. Dégivrage complet, test à +3°. Durée 1h15. "
+        "Panne résolue. Compresseur bruyant en fin de vie, prévoir un devis de remplacement de l'armoire."
+    )
+    facts = _run(text=heard)["state"]["facts"]
+    report = facts["job_report"]
+    assert report["client_ref"] == "411LY2346"
+    assert report["equipment_id"] == "EQ-283923"  # found despite the misheard brand
+    assert [p["part_ref"] for p in report["parts"]] == ["SONDE-UNI-100"]
+    assert (report["duration_min"], report["duration_source"]) == (75, "dit")
+    assert report["result"] == "Panne résolue"
+    assert facts["deterministic_invoice"]["total_ht_eur"] == 213.39
+    assert facts["quote_request"]["object_label"] == "Remplacement armoire réfrigérée"

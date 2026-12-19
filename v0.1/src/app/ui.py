@@ -10,11 +10,13 @@ from typing import Any
 
 import gradio as gr
 import pandas as pd
+from src.app.ui_brain import chain_overview_html, client_memory_html, inbox_banner_html
 from src.app.ui_ceo import CEO_CSS, activity_html, answer_html
 from src.app.ui_followup import followup_html
 from src.contracts import MemoryCorrection
 from src.orchestrator.ceo_insights import SUGGESTED_QUESTIONS
 from src.orchestrator.ceo_rag import CEORagService
+from src.orchestrator.chain_of_command import ROLE_LABELS, ChainOfCommandService
 from src.orchestrator.persona_graph import PERSONA_META
 from src.prompts.templates import PROMPT_TEMPLATES
 
@@ -835,9 +837,14 @@ def build_receipt_html(decision: str, approver: str, record: dict[str, Any]) -> 
             quote_txt = f" La demande de devis reste en attente : {_esc(quote.get('hold_reason', ''))}"
     if (record.get("followup_offer") or {}).get("status") == "pret" and decision != "REFUSE":
         quote_txt += " L'offre est prête à être envoyée au client."
+    handoffs = record.get("handoffs") or []
+    chain_txt = ""
+    if handoffs:
+        targets = ", ".join(ROLE_LABELS.get(str(h.get("to_role")), {}).get("fr", str(h.get("to_role"))) for h in handoffs)
+        chain_txt = f" <b>→ Transmis automatiquement en mémoire unifiée à : {_esc(targets)}.</b>"
     return (
         f'<div class="bv-receipt {cls}"><b>{word}</b> par {_esc(approver)}. '
-        f"Décision enregistrée{(' sous la référence ' + _esc(ref)) if ref else ''}.{quote_txt}{nxt_txt}</div>"
+        f"Décision enregistrée{(' sous la référence ' + _esc(ref)) if ref else ''}.{quote_txt}{nxt_txt}{chain_txt}</div>"
     )
 
 
@@ -851,9 +858,30 @@ def build_gradio_app(
     persona_graph: Any = None,
     prompt_cache: Any = None,
     ceo_rag: Any = None,
+    chain_service: Any = None,
 ) -> gr.Blocks:
     """One calm screen: pick a role, say what you need, read one card, decide. Zero login."""
     ceo_rag = ceo_rag or CEORagService(orm=orm, prompt_cache=prompt_cache, vertex=vertex)
+    chain_service = chain_service or ChainOfCommandService(orm=orm, persistence=persistence, crm=crm, persona_graph=persona_graph)
+
+    def _inbox_update(role_key: str, lang: str = "fr") -> Any:
+        try:
+            items = chain_service.get_inbox(role_key, limit=5)
+        except Exception:  # noqa: BLE001
+            items = []
+        content = inbox_banner_html(role_key, items, lang=lang)
+        return gr.update(value=content, visible=bool(content))
+
+    def _load_chain_html(lang: str = "fr") -> str:
+        return chain_overview_html(chain_service.get_chain_overview(limit=25), lang=lang)
+
+    def _run_chain_demo(lang: str = "fr", client_ref: str = "411LY2346") -> tuple[str, str]:
+        out = chain_service.run_unified_chain_demo()
+        c_html = client_memory_html(chain_service.get_client_memory(client_ref or "411LY2346"), lang=lang)
+        return chain_overview_html(out["overview"], lang=lang, run_trace=out["chain_steps"]), c_html
+
+    def _inspect_client_memory(client_ref: str, lang: str = "fr") -> str:
+        return client_memory_html(chain_service.get_client_memory(client_ref), lang=lang)
 
     def _live_role_table(role_key: str, agency: str, debtor_group: str) -> pd.DataFrame:
         if orm is None:
@@ -900,6 +928,7 @@ def build_gradio_app(
             gr.update(visible=role_key == "technician"),  # recorded example
             "",  # note
             gr.update(visible=False),  # "new request" button
+            _inbox_update(role_key, lang),  # incoming handoffs for this role
         )
 
     def on_lang_change(lang: str, role_key: str) -> tuple[Any, ...]:
@@ -1149,6 +1178,7 @@ def build_gradio_app(
                     elem_id="role-dd",
                 )
                 hint_md = gr.Markdown(init_d["hint"], elem_id="hint")
+                role_inbox = gr.HTML(value="", visible=False, elem_id="role-inbox")
 
                 with gr.Group(elem_id="composer"):
                     text_in = gr.Textbox(
@@ -1269,7 +1299,39 @@ def build_gradio_app(
                         ceo_outputs,
                     ).then(None, None, None, js=ceo_scroll)
 
-            # ── SCREEN 3: BEHIND THE SCENES (for the jury) ──────────────────
+            # ── SCREEN 3: UNIFIED MEMORY BRAIN & CHAIN OF COMMAND ───────────
+            with gr.Tab("Mémoire & Chaîne") as tab_brain:
+                brain_hero = gr.HTML(
+                    '<div class="bv-brand"><i>❄</i>Unified Memory Brain · Chain of Command</div>'
+                    "<h1>Mémoire Unifiée &amp; Chaîne de Décision</h1>",
+                    elem_id="hero",
+                )
+                with gr.Row():
+                    run_chain_btn = gr.Button(
+                        "▶ Lancer la chaîne complète (Technicien → Devis → Légal → Recouvrement → Direction)",
+                        variant="primary",
+                    )
+                    refresh_chain_btn = gr.Button("Actualiser", scale=0)
+                chain_html = gr.HTML(value=lambda: _load_chain_html("fr"), elem_id="chain-overview")
+
+                with gr.Row():
+                    mem_client_in = gr.Textbox(
+                        value="411LY2346",
+                        label="Inspecter la mémoire unifiée d'un client (ID)",
+                        placeholder="ex: 411LY2346, CLI-19491, 411LY1350, CLI-14292",
+                    )
+                    mem_inspect_btn = gr.Button("Voir le dossier mémoire", scale=0)
+                with gr.Row():
+                    mem_quick_btns = [
+                        gr.Button(ref, size="sm", scale=0)
+                        for ref in ("411LY2346", "CLI-19491", "411LY1350", "CLI-14292")
+                    ]
+                client_mem_html = gr.HTML(
+                    value=lambda: _inspect_client_memory("411LY2346", "fr"),
+                    elem_id="client-memory",
+                )
+
+            # ── SCREEN 4: BEHIND THE SCENES (for the jury) ──────────────────
             with gr.Tab("Coulisses") as tab_back:
                 with gr.Column(elem_id="backstage"):
                     gr.Markdown(
@@ -1313,6 +1375,7 @@ def build_gradio_app(
             role_picker, role_dropdown,
             hint_md, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in, approver_in, run_btn,
             result_card, decision_box, receipt, thread_state, details_box, example_btn, note_in, new_btn,
+            role_inbox,
         ]
         role_picker.input(on_persona_change, [role_picker, lang_picker], persona_outputs)
         role_dropdown.input(on_persona_change, [role_dropdown, lang_picker], persona_outputs)
@@ -1325,7 +1388,32 @@ def build_gradio_app(
                 ceo_hero, ceo_in, ceo_note, ceo_send,
                 *ceo_chips,
             ],
+        ).then(
+            lambda lang, role, cref: (
+                _inbox_update(role, lang),
+                _load_chain_html(lang),
+                _inspect_client_memory(cref, lang),
+                gr.update(
+                    value=(
+                        "▶ Run Full 5-Role Chain (Technician → Quotes → Legal → Collections → Management)"
+                        if lang == "en"
+                        else "▶ Lancer la chaîne complète (Technicien → Devis → Légal → Recouvrement → Direction)"
+                    )
+                ),
+            ),
+            [lang_picker, role_picker, mem_client_in],
+            [role_inbox, chain_html, client_mem_html, run_chain_btn],
         )
+
+        run_chain_btn.click(_run_chain_demo, [lang_picker, mem_client_in], [chain_html, client_mem_html])
+        refresh_chain_btn.click(_load_chain_html, [lang_picker], [chain_html])
+        mem_inspect_btn.click(_inspect_client_memory, [mem_client_in, lang_picker], [client_mem_html])
+        for btn, ref in zip(mem_quick_btns, ("411LY2346", "CLI-19491", "411LY1350", "CLI-14292"), strict=True):
+            btn.click(
+                lambda lang, r=ref: (r, _inspect_client_memory(r, lang)),
+                [lang_picker],
+                [mem_client_in, client_mem_html],
+            )
         run_inputs = [role_picker, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in]
         run_outputs = [thread_state, result_card, fields_json, facts_json, role_table, decision_box, receipt, details_box,
                        note_in, new_btn]
@@ -1352,7 +1440,18 @@ def build_gradio_app(
         ).then(None, None, None, js="() => window.scrollTo({top: 0, behavior: 'smooth'})")
 
         tab_ceo.select(lambda: (load_activity_html(), gr.Timer(active=True)), None, [notif_html, ceo_timer], show_progress="hidden")
-        tab_assistant.select(lambda: gr.Timer(active=False), None, ceo_timer, show_progress="hidden")
+        tab_brain.select(
+            lambda lang, cref: (_load_chain_html(lang), _inspect_client_memory(cref, lang), gr.Timer(active=False)),
+            [lang_picker, mem_client_in],
+            [chain_html, client_mem_html, ceo_timer],
+            show_progress="hidden",
+        )
+        tab_assistant.select(
+            lambda role, lang: (_inbox_update(role, lang), gr.Timer(active=False)),
+            [role_picker, lang_picker],
+            [role_inbox, ceo_timer],
+            show_progress="hidden",
+        )
         tab_back.select(lambda: gr.Timer(active=False), None, ceo_timer, show_progress="hidden")
 
     return demo

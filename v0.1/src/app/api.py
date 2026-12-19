@@ -23,6 +23,7 @@ from src.ontology.build_ontology_db import build_ontology_database
 from src.ontology.langchain_tools import build_ontology_langchain_tools, export_tool_descriptions_json
 from src.ontology.orm import BrevaneOntologyORM
 from src.orchestrator.ceo_rag import CEORagService
+from src.orchestrator.chain_of_command import ChainOfCommandService
 from src.orchestrator.graph import BrevaneOrchestrator
 from src.orchestrator.persona_graph import PERSONA_META, PersonaWorkflowGraph
 from src.persistence.store import build_persistence_store
@@ -55,6 +56,7 @@ OBSERVABILITY = ObservabilityLedger()
 ACTIVITY = ActivityFeed(PERSISTENCE)
 PERSONA_GRAPH = PersonaWorkflowGraph(ORM, PROMPT_CACHE, VERTEX, PERSISTENCE, activity=ACTIVITY)
 CEO_RAG = CEORagService(ORM, PROMPT_CACHE, VERTEX, activity=ACTIVITY)
+CHAIN_SERVICE = ChainOfCommandService(ORM, PERSISTENCE, crm=CRM, persona_graph=PERSONA_GRAPH)
 
 app = FastAPI(title="Brévane 2.0 Company Brain & AI Orchestrator", version="0.3.0")
 
@@ -301,6 +303,32 @@ def decide_persona_workflow(
         raise HTTPException(status_code=404, detail="Demande inconnue ou expirée : relancez-la.") from exc
 
 
+@app.get("/brain/chain")
+def brain_chain_overview(limit: int = 30) -> dict[str, Any]:
+    """Live Chain-of-Command graph & cross-profile handoffs from the Unified Memory Brain."""
+    return CHAIN_SERVICE.get_chain_overview(limit=limit)
+
+
+@app.get("/brain/inbox/{role}")
+def brain_role_inbox(role: str, limit: int = 10) -> dict[str, Any]:
+    """Incoming handoffs routed to a specific role from upstream profiles."""
+    if role not in PERSONA_META:
+        raise HTTPException(status_code=404, detail=f"Unknown role: {role}")
+    return {"role": role, "handoffs": CHAIN_SERVICE.get_inbox(role, limit=limit)}
+
+
+@app.get("/brain/client/{client_ref}")
+def brain_client_memory(client_ref: str) -> dict[str, Any]:
+    """Unified Memory Brain dossier for one client: DuckDB 360 + overrides + cross-role timeline."""
+    return CHAIN_SERVICE.get_client_memory(client_ref)
+
+
+@app.post("/brain/demo-chain")
+def brain_run_demo_chain(approver: str = "Demo Orchestrator") -> dict[str, Any]:
+    """Run an end-to-end 5-profile orchestrated chain (Technician -> Devis -> Legal F-Gas -> Collections -> Direction)."""
+    return CHAIN_SERVICE.run_unified_chain_demo(approver=approver)
+
+
 @app.get("/workflow")
 def redirect_workflow_singular() -> RedirectResponse:
     return RedirectResponse(url="/workflows/?ui=canvas&__theme=light")
@@ -325,5 +353,6 @@ demo_ui = build_gradio_app(
     persona_graph=PERSONA_GRAPH,
     prompt_cache=PROMPT_CACHE,
     ceo_rag=CEO_RAG,
+    chain_service=CHAIN_SERVICE,
 )
 app = gr.mount_gradio_app(app, demo_ui, path="/", theme=UI_THEME, css=UI_CSS, head=UI_HEAD)

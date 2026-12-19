@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from src.gateway.vertex import VertexAIGateway
 from src.memory.prompt_cache_vector import TransitoryPromptCacheStore
 from src.ontology.orm import BrevaneOntologyORM
+from src.orchestrator.chain_of_command import compute_handoffs
 from src.orchestrator.followup_sales import FOLLOWUP_TONE, FollowUpSales
 from src.orchestrator.voice_report import JOB_REPORT_PROMPT_SUFFIX, JobReportFields, JobReportReader, normalize, parse_minutes
 from src.persistence.store import PersistenceStore
@@ -695,6 +696,7 @@ class PersonaWorkflowGraph:
         for key in ("job_report", "quote_request", "followup_offer"):
             if facts.get(key):
                 record[key] = facts[key]
+        record["handoffs"] = compute_handoffs(record)
         saved = self.persistence.append_audit(record)
         return {"audit_record": saved, "next_reminder_date": next_rem}
 

@@ -9,7 +9,7 @@ import yaml
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from src.app.nocode_workflows import build_nocode_workflow_app
-from src.app.ui import build_gradio_app
+from src.app.ui import UI_CSS, UI_HEAD, UI_THEME, build_gradio_app
 from src.contracts import MemoryCorrection, OrchestratorEvent
 from src.crm.adapter import build_crm_adapter
 from src.gateway.vertex import VertexAIGateway
@@ -18,6 +18,7 @@ from src.memory.semantic import SemanticMemoryStore
 from src.ontology.build_ontology_db import build_ontology_database
 from src.ontology.langchain_tools import build_ontology_langchain_tools, export_tool_descriptions_json
 from src.ontology.orm import BrevaneOntologyORM
+from src.orchestrator.ceo_rag import CEORagService
 from src.orchestrator.graph import BrevaneOrchestrator
 from src.orchestrator.persona_graph import PERSONA_META, PersonaWorkflowGraph
 from src.persistence.store import build_persistence_store
@@ -46,6 +47,7 @@ TOOL_CATALOG = export_tool_descriptions_json(
 )
 PROMPT_CACHE = TransitoryPromptCacheStore(VERTEX)
 PERSONA_GRAPH = PersonaWorkflowGraph(ORM, PROMPT_CACHE, VERTEX, PERSISTENCE)
+CEO_RAG = CEORagService(ORM, PROMPT_CACHE, VERTEX)
 
 app = FastAPI(title="Brévane 2.0 Company Brain & AI Orchestrator", version="0.3.0")
 
@@ -205,6 +207,18 @@ def reset_demo() -> dict[str, str]:
     return {"status": "demo_state_reset"}
 
 
+@app.get("/notifications")
+def list_notifications() -> list[dict[str, str]]:
+    return CEO_RAG.get_notifications_feed()
+
+
+@app.post("/ceo/chat")
+def ceo_chat(payload: dict[str, str]) -> dict[str, Any]:
+    q = (payload.get("question") or "").strip()
+    ans, cites = CEO_RAG.answer_ceo_query(q)
+    return {"question": q, "answer_markdown": ans, "citations": cites}
+
+
 @app.get("/prompts")
 def list_prompt_templates() -> list[dict[str, Any]]:
     return [
@@ -249,6 +263,13 @@ nocode_wf = build_nocode_workflow_app(ORM, PROMPT_CACHE, VERTEX)
 app = gr.mount_gradio_app(app, nocode_wf, path="/workflows")
 
 demo_ui = build_gradio_app(
-    CRM, ORCHESTRATOR, PERSISTENCE, CONFIG, orm=ORM, vertex=VERTEX, persona_graph=PERSONA_GRAPH
+    CRM,
+    ORCHESTRATOR,
+    PERSISTENCE,
+    CONFIG,
+    orm=ORM,
+    vertex=VERTEX,
+    persona_graph=PERSONA_GRAPH,
+    prompt_cache=PROMPT_CACHE,
 )
-app = gr.mount_gradio_app(app, demo_ui, path="/")
+app = gr.mount_gradio_app(app, demo_ui, path="/", theme=UI_THEME, css=UI_CSS, head=UI_HEAD)

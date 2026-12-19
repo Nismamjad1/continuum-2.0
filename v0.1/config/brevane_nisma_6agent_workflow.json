@@ -1,0 +1,248 @@
+{
+  "schema_version": "2",
+  "name": "Brévane 2.0 — Nisma 6-Agent Company Brain Workflow (17 nodes)",
+  "references": [
+    {
+      "id": "ref_branch",
+      "role": "reference",
+      "label": "Agence (PARIS / LYON / ALL)",
+      "asset_type": "text",
+      "x": 40,
+      "y": 260,
+      "inputs": [{"id": "in", "label": "Text", "type": "text"}],
+      "outputs": [{"id": "out", "label": "Text", "type": "text"}],
+      "data": {"out": "LYON"}
+    },
+    {
+      "id": "ref_client",
+      "role": "reference",
+      "label": "Client ID / Nom",
+      "asset_type": "text",
+      "x": 40,
+      "y": 40,
+      "inputs": [{"id": "in", "label": "Text", "type": "text"}],
+      "outputs": [{"id": "out", "label": "Text", "type": "text"}],
+      "data": {"out": "CLI-10644"}
+    },
+    {
+      "id": "ref_transcript",
+      "role": "reference",
+      "label": "Transcript Terrain / SAV (FR · Nov-Déc 2026)",
+      "asset_type": "text",
+      "x": 40,
+      "y": 480,
+      "inputs": [{"id": "in", "label": "Text", "type": "text"}],
+      "outputs": [{"id": "out", "label": "Text", "type": "text"}],
+      "data": {
+        "out": "[Bon LY26-6004 · 30/11/2026] Chez Du Port Sud 55 (411LY0304) : remplacement sonde SONDE-UNI-100 sur armoire positive, 75 min sur site, hors contrat, à facturer."
+      }
+    }
+  ],
+  "operators": [
+    {
+      "id": "op_agent1",
+      "role": "operator",
+      "kind": "fn",
+      "fn": "Agent1_Client_Request",
+      "label": "Agent 1 · Demande Client (SAV → Dispatch)",
+      "x": 400,
+      "y": 40,
+      "inputs": [
+        {"id": "in_client_query", "label": "client_query", "type": "text"},
+        {"id": "in_transcript_fr", "label": "transcript_fr", "type": "text"}
+      ],
+      "outputs": [{"id": "out_0", "label": "output", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "op_agent2",
+      "role": "operator",
+      "kind": "fn",
+      "fn": "Agent2_VanKit_StockAlerts",
+      "label": "Agent 2 · Kit Camion 36 & 15 Jobs En Stock",
+      "x": 400,
+      "y": 210,
+      "inputs": [
+        {"id": "in_branch", "label": "branch", "type": "text"}
+      ],
+      "outputs": [{"id": "out_0", "label": "output", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "op_agent3",
+      "role": "operator",
+      "kind": "fn",
+      "fn": "Agent3_Field_Transcript_Invoice",
+      "label": "Agent 3 · Compte-Rendu & Facture 2026",
+      "x": 400,
+      "y": 380,
+      "inputs": [
+        {"id": "in_branch", "label": "branch", "type": "text"},
+        {"id": "in_transcript_fr", "label": "transcript_fr", "type": "text"}
+      ],
+      "outputs": [{"id": "out_0", "label": "output", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "op_agent4_6",
+      "role": "operator",
+      "kind": "fn",
+      "fn": "Agent4_6_Sales_FGas",
+      "label": "Agents 4 & 6 · 34 Devis, 223 Contrats & F-Gas",
+      "x": 400,
+      "y": 560,
+      "inputs": [
+        {"id": "in_branch", "label": "branch", "type": "text"}
+      ],
+      "outputs": [{"id": "out_0", "label": "output", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "op_agent5",
+      "role": "operator",
+      "kind": "fn",
+      "fn": "Agent5_PaymentChasing_4Groups",
+      "label": "Agent 5 · Recouvrement 4 Groupes (€1.90M)",
+      "x": 400,
+      "y": 730,
+      "inputs": [
+        {"id": "in_branch", "label": "branch", "type": "text"}
+      ],
+      "outputs": [{"id": "out_0", "label": "output", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "op_hr",
+      "role": "operator",
+      "kind": "fn",
+      "fn": "HR_Safeguard_Capacity",
+      "label": "RH · Capacité 150 Salariés (Sauvegarde)",
+      "x": 400,
+      "y": 900,
+      "inputs": [
+        {"id": "in_branch", "label": "branch", "type": "text"}
+      ],
+      "outputs": [{"id": "out_0", "label": "output", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "op_enricher",
+      "role": "operator",
+      "kind": "fn",
+      "fn": "Ontology_Enricher",
+      "label": "DuckDB Ontology + Ephemeral Qdrant Enricher",
+      "x": 780,
+      "y": 380,
+      "inputs": [
+        {"id": "in_role_payload_json", "label": "role_payload_json", "type": "text"}
+      ],
+      "outputs": [{"id": "out_0", "label": "output", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "op_copilot",
+      "role": "operator",
+      "kind": "fn",
+      "fn": "Vertex_AI_Copilot",
+      "label": "Vertex AI EU Copilot (Gemini 2.5 + Citations)",
+      "x": 1140,
+      "y": 380,
+      "inputs": [
+        {"id": "in_enriched_json", "label": "enriched_json", "type": "text"}
+      ],
+      "outputs": [{"id": "out_0", "label": "output", "type": "text"}],
+      "data": {}
+    }
+  ],
+  "subjects": [
+    {
+      "id": "sub_sav",
+      "role": "subject",
+      "label": "Sortie · Agent 1 Client 360 & Planning",
+      "asset_type": "text",
+      "x": 780,
+      "y": 40,
+      "inputs": [{"id": "in", "label": "Text", "type": "text"}],
+      "outputs": [{"id": "out", "label": "Text", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "sub_vankit",
+      "role": "subject",
+      "label": "Sortie · Agent 2 Kit 36 & Alertes Stock",
+      "asset_type": "text",
+      "x": 780,
+      "y": 210,
+      "inputs": [{"id": "in", "label": "Text", "type": "text"}],
+      "outputs": [{"id": "out", "label": "Text", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "sub_copilot",
+      "role": "subject",
+      "label": "Sortie · Agent 3 Facture & Synthèse Vertex AI",
+      "asset_type": "text",
+      "x": 1500,
+      "y": 380,
+      "inputs": [{"id": "in", "label": "Text", "type": "text"}],
+      "outputs": [{"id": "out", "label": "Text", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "sub_sales",
+      "role": "subject",
+      "label": "Sortie · Agents 4 & 6 Devis & F-Gas",
+      "asset_type": "text",
+      "x": 780,
+      "y": 560,
+      "inputs": [{"id": "in", "label": "Text", "type": "text"}],
+      "outputs": [{"id": "out", "label": "Text", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "sub_debtors",
+      "role": "subject",
+      "label": "Sortie · Agent 5 Recouvrement 4 Groupes",
+      "asset_type": "text",
+      "x": 780,
+      "y": 730,
+      "inputs": [{"id": "in", "label": "Text", "type": "text"}],
+      "outputs": [{"id": "out", "label": "Text", "type": "text"}],
+      "data": {}
+    },
+    {
+      "id": "sub_hr",
+      "role": "subject",
+      "label": "Sortie · RH Effectifs Sauvegarde",
+      "asset_type": "text",
+      "x": 780,
+      "y": 900,
+      "inputs": [{"id": "in", "label": "Text", "type": "text"}],
+      "outputs": [{"id": "out", "label": "Text", "type": "text"}],
+      "data": {}
+    }
+  ],
+  "edges": [
+    {"id": "e1", "from_node_id": "ref_client", "from_port_id": "out", "to_node_id": "op_agent1", "to_port_id": "in_client_query", "type": "text"},
+    {"id": "e2", "from_node_id": "ref_transcript", "from_port_id": "out", "to_node_id": "op_agent1", "to_port_id": "in_transcript_fr", "type": "text"},
+    {"id": "e3", "from_node_id": "op_agent1", "from_port_id": "out_0", "to_node_id": "sub_sav", "to_port_id": "in", "type": "text"},
+
+    {"id": "e4", "from_node_id": "ref_branch", "from_port_id": "out", "to_node_id": "op_agent2", "to_port_id": "in_branch", "type": "text"},
+    {"id": "e5", "from_node_id": "op_agent2", "from_port_id": "out_0", "to_node_id": "sub_vankit", "to_port_id": "in", "type": "text"},
+
+    {"id": "e6", "from_node_id": "ref_branch", "from_port_id": "out", "to_node_id": "op_agent3", "to_port_id": "in_branch", "type": "text"},
+    {"id": "e7", "from_node_id": "ref_transcript", "from_port_id": "out", "to_node_id": "op_agent3", "to_port_id": "in_transcript_fr", "type": "text"},
+    {"id": "e8", "from_node_id": "op_agent3", "from_port_id": "out_0", "to_node_id": "op_enricher", "to_port_id": "in_role_payload_json", "type": "text"},
+    {"id": "e9", "from_node_id": "op_enricher", "from_port_id": "out_0", "to_node_id": "op_copilot", "to_port_id": "in_enriched_json", "type": "text"},
+    {"id": "e10", "from_node_id": "op_copilot", "from_port_id": "out_0", "to_node_id": "sub_copilot", "to_port_id": "in", "type": "text"},
+
+    {"id": "e11", "from_node_id": "ref_branch", "from_port_id": "out", "to_node_id": "op_agent4_6", "to_port_id": "in_branch", "type": "text"},
+    {"id": "e12", "from_node_id": "op_agent4_6", "from_port_id": "out_0", "to_node_id": "sub_sales", "to_port_id": "in", "type": "text"},
+
+    {"id": "e13", "from_node_id": "ref_branch", "from_port_id": "out", "to_node_id": "op_agent5", "to_port_id": "in_branch", "type": "text"},
+    {"id": "e14", "from_node_id": "op_agent5", "from_port_id": "out_0", "to_node_id": "sub_debtors", "to_port_id": "in", "type": "text"},
+
+    {"id": "e15", "from_node_id": "ref_branch", "from_port_id": "out", "to_node_id": "op_hr", "to_port_id": "in_branch", "type": "text"},
+    {"id": "e16", "from_node_id": "op_hr", "from_port_id": "out_0", "to_node_id": "sub_hr", "to_port_id": "in", "type": "text"}
+  ]
+}

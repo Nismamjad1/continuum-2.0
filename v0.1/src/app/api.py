@@ -1,0 +1,210 @@
+from __future__ import annotations
+
+import uuid
+from pathlib import Path
+from typing import Any
+
+import gradio as gr
+import yaml
+from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
+from src.app.nocode_workflows import build_nocode_workflow_app
+from src.app.ui import build_gradio_app
+from src.contracts import MemoryCorrection, OrchestratorEvent
+from src.crm.adapter import build_crm_adapter
+from src.gateway.vertex import VertexAIGateway
+from src.memory.prompt_cache_vector import TransitoryPromptCacheStore
+from src.memory.semantic import SemanticMemoryStore
+from src.ontology.build_ontology_db import build_ontology_database
+from src.ontology.langchain_tools import build_ontology_langchain_tools, export_tool_descriptions_json
+from src.ontology.orm import BrevaneOntologyORM
+from src.orchestrator.graph import BrevaneOrchestrator
+from src.persistence.store import build_persistence_store
+from src.tools.crm_tools import CRMToolSuite
+
+CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "workflows.yaml"
+CONFIG: dict[str, Any] = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
+
+# 1. Core Persistence, Vertex AI EU Gateway & Unified CRM
+PERSISTENCE = build_persistence_store()
+VERTEX = VertexAIGateway(CONFIG)
+CRM = build_crm_adapter(PERSISTENCE)
+MEMORY = SemanticMemoryStore(VERTEX, CONFIG)
+TOOLS = CRMToolSuite(CRM, MEMORY, CONFIG)
+ORCHESTRATOR = BrevaneOrchestrator(TOOLS, VERTEX, PERSISTENCE, CONFIG)
+
+# 2. DuckDB Graph Ontology ORM + LangChain Tools + Transitory Prompt-Cache Vector DB
+ORM = BrevaneOntologyORM()
+if not ORM.db_path.exists():
+    build_ontology_database(db_path=ORM.db_path)
+
+ONTOLOGY_TOOLS = build_ontology_langchain_tools(ORM)
+TOOL_CATALOG = export_tool_descriptions_json(
+    ONTOLOGY_TOOLS, ORM.db_path.parent / "tool_descriptions.json"
+)
+PROMPT_CACHE = TransitoryPromptCacheStore(VERTEX)
+
+app = FastAPI(title="Brévane 2.0 Company Brain & AI Orchestrator", version="0.2.0")
+
+
+@app.get("/health")
+def health() -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "version": "0.2.0",
+        "crm_backend": type(CRM).__name__,
+        "persistence_backend": type(PERSISTENCE).__name__,
+        "ontology_db": str(ORM.db_path),
+        "ontology_tools_count": len(ONTOLOGY_TOOLS),
+        "transitory_prompt_cache": PROMPT_CACHE.stats(),
+        "vector_memory_enabled": MEMORY.enabled,
+        "vertex_mock_mode": VERTEX.mock_mode,
+        "workflows": list(CONFIG["workflows"].keys()),
+        "nocode_workflows_url": "/workflows",
+    }
+
+
+@app.get("/ontology/kpis")
+def ontology_kpis() -> dict[str, Any]:
+    return ORM.get_internal_kpis().model_dump()
+
+
+@app.get("/ontology/tools")
+def ontology_tools() -> list[dict[str, Any]]:
+    return TOOL_CATALOG
+
+
+@app.get("/ontology/client/{query}")
+def ontology_client(query: str, branch: str = "ALL") -> list[dict[str, Any]]:
+    return [c.model_dump() for c in ORM.get_client_graph(client_query=query, branch=branch)]
+
+
+@app.get("/ontology/payment-chasing")
+def ontology_payment_chasing(
+    branch: str = "ALL", min_days_overdue: int = 30, limit: int = 15
+) -> list[dict[str, Any]]:
+    return [
+        i.model_dump()
+        for i in ORM.get_payment_chasing_queue(
+            branch=branch, min_days_overdue=min_days_overdue, limit=limit
+        )
+    ]
+
+
+@app.get("/ontology/technicians")
+def ontology_technicians(
+    branch: str = "ALL", only_with_stock_gaps: bool = False, limit: int = 20
+) -> list[dict[str, Any]]:
+    return [
+        t.model_dump()
+        for t in ORM.get_technician_dispatch_brief(
+            branch=branch, only_with_stock_gaps=only_with_stock_gaps, limit=limit
+        )
+    ]
+
+
+@app.get("/ontology/sales")
+def ontology_sales(
+    branch: str = "ALL", status: str = "sans_reponse", limit: int = 15
+) -> list[dict[str, Any]]:
+    return [q.model_dump() for q in ORM.get_sales_quote_pipeline(branch=branch, status=status, limit=limit)]
+
+
+@app.get("/ontology/hr")
+def ontology_hr(branch: str = "ALL") -> list[dict[str, Any]]:
+    return [h.model_dump() for h in ORM.get_hr_workforce_metrics(branch=branch)]
+
+
+@app.get("/ontology/debtor-groups")
+def ontology_debtor_groups(branch: str = "ALL") -> list[dict[str, Any]]:
+    return [g.model_dump() for g in ORM.get_debtor_4_groups_summary(branch=branch)]
+
+
+@app.get("/ontology/van-kit")
+def ontology_van_kit(limit: int = 15) -> dict[str, Any]:
+    return ORM.get_van_kit_and_waiting_in_stock(limit=limit)
+
+
+@app.get("/ontology/followup-sales")
+def ontology_followup_sales(limit: int = 10) -> dict[str, Any]:
+    return ORM.get_followup_sales_and_compliance(limit=limit)
+
+
+@app.get("/ontology/price-job")
+def ontology_price_job(
+    branch: str = "PARIS",
+    duration_min: int = 60,
+    contract_tier: str = "NONE",
+    part_ref: str | None = None,
+) -> dict[str, Any]:
+    return ORM.compute_deterministic_job_price(
+        branch=branch,
+        duration_min=duration_min,
+        contract_tier=contract_tier,
+        part_refs=[part_ref] if part_ref else [],
+    ).model_dump()
+
+
+@app.get("/cache/stats")
+def cache_stats() -> dict[str, Any]:
+    return PROMPT_CACHE.stats()
+
+
+@app.post("/run")
+def run_workflow(evt: OrchestratorEvent) -> dict[str, Any]:
+    tid = evt.request_id or f"WF-{str(uuid.uuid4())[:6].upper()}"
+    return ORCHESTRATOR.run_event(
+        {
+            "request_id": tid,
+            "workflow_id": evt.workflow_id,
+            "branch": evt.branch,
+            "employee_role": evt.employee_role,
+            "client_query": evt.client_query,
+            "transcript": evt.notes_or_transcript,
+            "audio_file_path": evt.audio_file_path,
+        }
+    )
+
+
+@app.post("/approve/{thread_id}")
+def approve(
+    thread_id: str,
+    status: str = "APPROVED",
+    approver: str = "Marion (CEO)",
+    note: str = "",
+) -> dict[str, Any]:
+    return ORCHESTRATOR.resume_approval(thread_id, status=status, approver=approver, note=note)
+
+
+@app.post("/memory/correct")
+def correct_memory(corr: MemoryCorrection) -> dict[str, Any]:
+    return {"updated": CRM.apply_memory_correction(corr)}
+
+
+@app.get("/audit")
+def list_audit(limit: int = 25) -> list[dict[str, Any]]:
+    return PERSISTENCE.list_audits(limit=limit)
+
+
+@app.post("/demo/reset")
+def reset_demo() -> dict[str, str]:
+    CRM.reset_demo_state()
+    return {"status": "demo_state_reset"}
+
+
+@app.get("/workflow")
+def redirect_workflow_singular() -> RedirectResponse:
+    return RedirectResponse(url="/workflows/?ui=canvas&__theme=light")
+
+
+@app.get("/workflows")
+def redirect_workflows_noslash() -> RedirectResponse:
+    return RedirectResponse(url="/workflows/?ui=canvas&__theme=light")
+
+
+# Mount Gradio No-Code Multi-Role Workflow Canvas at /workflows and Operator Desk at /
+nocode_wf = build_nocode_workflow_app(ORM, PROMPT_CACHE, VERTEX)
+app = gr.mount_gradio_app(app, nocode_wf, path="/workflows")
+
+demo_ui = build_gradio_app(CRM, ORCHESTRATOR, PERSISTENCE, CONFIG, orm=ORM, vertex=VERTEX)
+app = gr.mount_gradio_app(app, demo_ui, path="/")

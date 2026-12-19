@@ -1,0 +1,124 @@
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+os.environ["VERTEX_MOCK_MODE"] = "true"
+os.environ["PERSISTENCE_BACKEND"] = "sqlite"
+
+from fastapi.testclient import TestClient
+from src.app.api import ONTOLOGY_TOOLS, ORM, PROMPT_CACHE, app
+
+client = TestClient(app)
+
+
+def test_ontology_orm_and_internal_kpis() -> None:
+    kpis = ORM.get_internal_kpis()
+    assert kpis.active_headcount > 0
+    assert kpis.overdue_payment_chasing_count > 0
+    assert kpis.overdue_payment_chasing_eur > 0
+    assert kpis.repeat_visit_rate_pct > 0
+    assert kpis.quote_win_rate_pct > 0
+    assert len(kpis.branch_kpis) == 2
+
+
+def test_ontology_graph_traversal_and_roles() -> None:
+    clients = ORM.get_client_graph("Pausa Café")
+    assert len(clients) >= 1
+    first_ref = clients[0].client_ref
+
+    edges = ORM.traverse_neighbors(first_ref)
+    assert len(edges) >= 1
+
+    chasing = ORM.get_payment_chasing_queue(min_days_overdue=30, limit=5)
+    assert len(chasing) == 5
+    assert chasing[0].days_overdue >= 30
+
+    techs = ORM.get_technician_dispatch_brief(only_with_stock_gaps=True, limit=5)
+    assert len(techs) >= 1
+
+    sales = ORM.get_sales_quote_pipeline(status="sans_reponse", limit=5)
+    assert len(sales) == 5
+
+    hr = ORM.get_hr_workforce_metrics()
+    assert len(hr) >= 2
+
+
+def test_langchain_tools_and_json_catalog() -> None:
+    names = {t.name for t in ONTOLOGY_TOOLS}
+    assert {
+        "ontology_client_360",
+        "ontology_payment_chasing_queue",
+        "ontology_technician_dispatch_brief",
+        "ontology_sales_quote_pipeline",
+        "ontology_hr_workforce_summary",
+        "ontology_traverse_graph",
+        "ontology_internal_kpis",
+    }.issubset(names)
+
+    kpi_tool = next(t for t in ONTOLOGY_TOOLS if t.name == "ontology_internal_kpis")
+    parsed = json.loads(kpi_tool.invoke({}))
+    assert parsed["active_headcount"] > 0
+
+    catalog_path = ORM.db_path.parent / "tool_descriptions.json"
+    assert catalog_path.exists()
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    assert len(catalog) == 11
+    assert all("parameters_json_schema" in item for item in catalog)
+
+
+def test_nisma_research_debtor_groups_van_kit_fgas_and_pricing() -> None:
+    groups = ORM.get_debtor_4_groups_summary()
+    assert len(groups) == 4
+    group_names = {g.debtor_group for g in groups}
+    assert "GROUP_3_STRETCHED_EMI" in group_names
+    assert "GROUP_4_STOPPED_HUMAN_CALL" in group_names
+
+    van = ORM.get_van_kit_and_waiting_in_stock()
+    assert van["waiting_dec1_5_jobs_with_part_in_stock_count"] > 0
+
+    followup = ORM.get_followup_sales_and_compliance()
+    assert followup["fgas_uninspected_over_5t_count"] > 0
+    assert followup["expired_express_contracts_count"] == 223
+    assert followup["unsent_quotes_count"] == 34
+
+    # Deterministic pricing: Paris 60m out-of-contract = €79 travel + €92 labor = €171 HT
+    p_none = ORM.compute_deterministic_job_price(branch="PARIS", duration_min=60, contract_tier="NONE")
+    assert p_none.total_ht_eur == 171.0
+    # Confort covers travel + labor = €0 HT when no parts
+    p_confort = ORM.compute_deterministic_job_price(branch="PARIS", duration_min=60, contract_tier="CONFORT")
+    assert p_confort.total_ht_eur == 0.0
+
+
+def test_transitory_prompt_cache_vector_store() -> None:
+    stats = PROMPT_CACHE.stats()
+    assert stats["ephemeral"] is True
+    assert stats["indexed_context_chunks"] >= 3
+
+    hits = PROMPT_CACHE.search_context("payment chasing DSO overdue invoices", top_k=3)
+    assert len(hits) >= 1
+
+    assert PROMPT_CACHE.get_cached("SALES", "wf", "test_prompt") is None
+    PROMPT_CACHE.set_cached("SALES", "wf", "test_prompt", "cached_ok", ["doc:1"])
+    hit = PROMPT_CACHE.get_cached("SALES", "wf", "test_prompt")
+    assert hit is not None
+    assert hit.response_text == "cached_ok"
+
+
+def test_fastapi_ontology_endpoints_and_nocode_workflows_mount() -> None:
+    assert client.get("/ontology/kpis").status_code == 200
+    assert len(client.get("/ontology/tools").json()) == 11
+    assert len(client.get("/ontology/debtor-groups").json()) == 4
+    assert client.get("/ontology/van-kit").json()["waiting_dec1_5_jobs_with_part_in_stock_count"] > 0
+    assert client.get("/ontology/followup-sales").json()["expired_express_contracts_count"] == 223
+    assert client.get("/ontology/price-job?branch=LYON&duration_min=60&contract_tier=NONE").json()["total_ht_eur"] == 155.0
+    assert len(client.get("/ontology/client/Pausa").json()) >= 1
+    assert len(client.get("/ontology/payment-chasing").json()) >= 1
+    assert len(client.get("/ontology/technicians").json()) >= 1
+    assert len(client.get("/ontology/sales").json()) >= 1
+    assert len(client.get("/ontology/hr").json()) >= 1
+    assert client.get("/cache/stats").json()["ephemeral"] is True
+
+    wf_resp = client.get("/workflows/")
+    assert wf_resp.status_code == 200

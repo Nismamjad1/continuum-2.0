@@ -43,18 +43,35 @@ class VertexAIGateway:
     def transcribe_audio_fr(self, audio_path: str) -> str:
         """Native Gemini VSA French audio transcription for field technicians & calls."""
         if self.mock_mode or self._client is None:
+            # Test mode has no speech-to-text. A sample file may ship with its own
+            # transcript next to it (same name, .txt) so the whole chain can be tested.
+            sidecar = Path(audio_path).with_suffix(".txt")
+            if sidecar.exists():
+                return sidecar.read_text(encoding="utf-8").strip()
             return (
                 f"[VSA-MOCK] Mémo vocal ({Path(audio_path).name}) : "
                 "panne chambre froide positive, demande d'intervention urgente et devis."
             )
         audio_bytes = Path(audio_path).read_bytes()
-        mime = "audio/wav" if audio_path.endswith(".wav") else "audio/mp3"
+        mime = {
+            ".wav": "audio/wav",
+            ".mp3": "audio/mp3",
+            ".m4a": "audio/mp4",
+            ".mp4": "audio/mp4",
+            ".aac": "audio/aac",
+            ".ogg": "audio/ogg",
+            ".oga": "audio/ogg",
+            ".webm": "audio/webm",
+            ".flac": "audio/flac",
+            ".aiff": "audio/aiff",
+        }.get(Path(audio_path).suffix.lower(), "audio/wav")
         resp = self._client.models.generate_content(
             model=self.fast_model,
             contents=[
                 types.Part.from_bytes(data=audio_bytes, mime_type=mime),
                 "Transcris fidèlement cet audio professionnel français (froid commercial Brévane). "
-                "Retourne uniquement le texte transcrit.",
+                "Écris les nombres en chiffres et les références de pièces en majuscules avec tirets "
+                "(exemple : SONDE-UNI-100). Retourne uniquement le texte transcrit.",
             ],
         )
         return (resp.text or "").strip()

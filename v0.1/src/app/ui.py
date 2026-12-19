@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import uuid
+from pathlib import Path
 from typing import Any
 
 import gradio as gr
@@ -183,6 +185,20 @@ footer { display: none !important; }
 .bv-card table.bv-table tr.total td { font-weight: 700; border-top: 1px solid var(--line) !important; border-bottom: 0 !important; padding-top: 10px !important; }
 .bv-card table.bv-table tr.sub td { color: var(--muted); border-bottom: 0 !important; padding-top: 0 !important; }
 .bv-more { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
+.bv-step { display: flex; align-items: center; gap: 8px; margin-top: 22px; }
+.bv-step span { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; letter-spacing: 0; }
+.bv-card table.bv-table.bv-kv td:first-child { color: var(--muted); width: 30%; min-width: 104px; }
+.bv-quote { border: 1px solid var(--line); border-left: 3px solid var(--clay); border-radius: 12px; padding: 12px 14px; background: var(--paper); }
+.bv-quote-title { font-weight: 600; font-size: 15px; }
+.bv-quote-line { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+.bv-quote-reason { margin-top: 8px; font-size: 14.5px; }
+.bv-quote-status { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--warn); }
+.bv-quote.ok .bv-quote-status { color: var(--ok); }
+.bv-quote.stop { border-left-color: var(--stop); }
+.bv-quote.stop .bv-quote-status { color: var(--stop); }
+#example-audio { background: transparent !important; border: 1px dashed #CFCBBD !important; color: var(--ink) !important;
+  border-radius: 999px !important; box-shadow: none !important; font-weight: 500 !important; }
 ul.bv-checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 ul.bv-checks li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; padding: 8px 12px; border-radius: 12px; }
 ul.bv-checks li::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; margin-top: 6px; background: currentColor; }
@@ -238,6 +254,8 @@ ul.bv-checks li.stop { color: var(--stop); background: var(--stop-bg); }
 # One preset per role. Agency + client + text ALWAYS belong to the same branch
 # and the same customer, so the one-click demo is coherent.
 # ─────────────────────────────────────────────────────────────────────────────
+EXAMPLE_AUDIO = Path(os.getenv("DATA_DIR", "data")) / "samples" / "compte_rendu_technicien.wav"
+
 PERSONA_DEFAULTS: dict[str, dict[str, Any]] = {
     "sav": {
         "chip": "Service client",
@@ -269,18 +287,19 @@ PERSONA_DEFAULTS: dict[str, dict[str, Any]] = {
     },
     "technician": {
         "chip": "Technicien",
-        "cta": "Préparer la facture",
-        "hint": "Dictez votre compte-rendu en quelques phrases. Je prépare le rapport et le brouillon de facture, calculé avec la grille tarifaire 2026.",
+        "cta": "Préparer le compte-rendu",
+        "hint": "Parlez 20 secondes, ou écrivez. Votre compte-rendu devient le rapport, le brouillon de facture et, si besoin, la demande de devis.",
         "agency": "LYON",
-        "client": "411LY0304",
-        "part_ref": "SONDE-UNI-100",
-        "duration_min": 75,
+        "client": "",
+        "part_ref": "",
+        "duration_min": 0,
         "job_date": "2026-11-30",
         "debtor_group": "GROUP_1_SMALL_AUTO_REMIND",
         "text": (
-            "[Transcript Technicien Lyon · 30/11/2026 · Bon LY26-6004] "
-            "Chez Du Port Sud 55 (411LY0304, Vénissieux). Remplacement sonde NTC SONDE-UNI-100 sur armoire positive, "
-            "dégivrage complet et test +3°C, durée 75 minutes, résolu."
+            "Intervention chez Café des Amis Bis 73 à Tassin. Armoire réfrigérée Polarys qui ne tenait plus la "
+            "température : sonde hors service. J'ai remplacé la sonde, référence SONDE-UNI-100, dégivrage complet, "
+            "test à plus 3 degrés. Durée 1 heure 15, panne résolue. Compresseur bruyant, en fin de vie : prévoir un "
+            "devis de remplacement de l'armoire."
         ),
     },
     "sales_admin": {
@@ -391,6 +410,13 @@ CHECK_LABELS: dict[str, tuple[str, str]] = {
     "OLD_JOB_OVER_6_WEEKS": ("warn", "Intervention de plus de 6 semaines : validation requise"),
     "UNPAID_BILL_NO_SALES_OFFER": ("stop", "Facture impayée : aucune offre commerciale n'est envoyée"),
     "GROUP_4_HUMAN_CALL_ONLY": ("stop", "Groupe 4 : appel par une personne, jamais de message automatique"),
+    "CLIENT_TO_CONFIRM": ("warn", "Client à confirmer"),
+    "MACHINE_TO_CONFIRM": ("warn", "Machine à confirmer"),
+    "PART_REF_MISSING": ("warn", "Pièce remplacée sans référence reconnue : à préciser avant facturation"),
+    "DURATION_DEFAULT_USED": ("warn", "Durée non dite : 1 heure comptée par défaut, à confirmer"),
+    "QUOTE_REQUEST_READY": ("info", "Demande de devis prête pour l'assistante devis"),
+    "QUOTE_REQUEST_HELD_UNPAID": ("stop", "Facture impayée : la demande de devis est retenue"),
+    "QUOTE_ALREADY_OPEN": ("warn", "Un devis est déjà ouvert pour ce client"),
 }
 
 CONTRACT_LABELS = {"NONE": "hors contrat", "ESSENTIEL": "contrat Essentiel", "CONFORT": "contrat Confort", "PREMIUM": "contrat Premium"}
@@ -453,12 +479,93 @@ def _list_html(role_key: str, tbl: pd.DataFrame, max_rows: int = 6) -> str:
     )
 
 
-def _invoice_html(inv: dict[str, Any] | None) -> str:
+def _step_label(number: int, text: str) -> str:
+    return f'<div class="bv-label bv-step"><span>{number}</span>{_esc(text)}</div>'
+
+
+def _report_html(rep: dict[str, Any]) -> str:
+    """Section 1 of the voice job report: what the technician said, checked against the data."""
+    parts = ", ".join(f"{p.get('label') or p['part_ref']} ({p['part_ref']})" for p in rep.get("parts", []))
+    hours, minutes = divmod(int(rep.get("duration_min") or 0), 60)
+    how = {"dit": "dit par le technicien", "saisi": "saisi", "par défaut": "par défaut, à confirmer"}.get(
+        str(rep.get("duration_source")), ""
+    )
+    duration = (f"{hours} h {minutes:02d}" if hours else f"{minutes} min") + (f" · {how}" if how else "")
+    rows = [
+        ("Machine", rep.get("machine")),
+        ("Panne constatée", rep.get("fault")),
+        ("Travail effectué", rep.get("work_done")),
+        ("Pièces", parts or "aucune pièce reconnue au catalogue"),
+        ("Durée sur place", duration),
+        ("Résultat", rep.get("result")),
+    ]
+    if rep.get("follow_up"):
+        rows.append(("Suite à donner", rep["follow_up"]))
+    body = "".join(f"<tr><td>{_esc(k)}</td><td>{_esc(v or 'à confirmer')}</td></tr>" for k, v in rows)
+    head = _step_label(1, "Rapport d'intervention")
+    return f'{head}<table class="bv-table bv-kv"><tbody>{body}</tbody></table>'
+
+
+def _quote_html(quote: dict[str, Any] | None) -> str:
+    """Section 3: the quote request born from the technician's own words. No price: the sales desk prices it."""
+    head = _step_label(3, "Demande de devis")
+    if not quote:
+        return f'{head}<p class="bv-more">Aucune demande : le technicien n\'a signalé aucun remplacement à prévoir.</p>'
+    cls, status = {
+        "a_chiffrer": ("ok", "Transmise à l'assistante devis dès votre validation"),
+        "retenue_impaye": ("stop", quote.get("hold_reason", "")),
+        "devis_deja_ouvert": ("warn", quote.get("hold_reason", "")),
+        "client_a_confirmer": ("warn", quote.get("hold_reason", "")),
+    }.get(str(quote.get("status")), ("warn", str(quote.get("status", ""))))
+    bench = ""
+    if quote.get("past_accepted_median_ht_eur"):
+        median = f"{round(float(quote['past_accepted_median_ht_eur'])):,}".replace(",", "\u202f")
+        bench = (
+            f'<p class="bv-more">Repère tiré de l\'historique : {int(quote.get("past_accepted_count") or 0)} devis de ce type '
+            f"acceptés, médiane {median}\u00a0€ HT. Ce n'est pas un prix : l'assistante devis chiffre.</p>"
+        )
+    return (
+        f"{head}"
+        f'<div class="bv-quote {cls}">'
+        f'<div class="bv-quote-title">{_esc(quote.get("object_label"))}</div>'
+        f'<div class="bv-quote-line">{_esc(quote.get("client_name"))} · {_esc(quote.get("machine"))}</div>'
+        f'<div class="bv-quote-reason">«\u00a0{_esc(quote.get("reason"))}\u00a0»</div>'
+        f'<div class="bv-quote-status">{_esc(status)}</div>'
+        f"</div>{bench}"
+    )
+
+
+def _field_requests_html(audits: list[dict[str, Any]]) -> str:
+    """For the sales desk: quote requests that came from validated voice job reports."""
+    rows = []
+    for a in audits or []:
+        q = a.get("quote_request") or {}
+        decision = (a.get("approval") or {}).get("decision")
+        if not q or decision not in ("VALIDE", "CORRIGE") or q.get("status") != "a_chiffrer":
+            continue
+        reason = str(q.get("reason", ""))
+        rows.append(
+            f"<tr><td>{_esc(q.get('client_name'))}</td><td>{_esc(q.get('object_label'))}</td>"
+            f"<td>{_esc(reason[:90] + ('…' if len(reason) > 90 else ''))}</td>"
+            f"<td>{_esc((a.get('approval') or {}).get('approver', ''))}</td></tr>"
+        )
+    if not rows:
+        return ""
+    return (
+        '<div class="bv-label">Demandes venues du terrain · à chiffrer</div>'
+        '<table class="bv-table"><thead><tr><th>Client</th><th>Objet</th><th>Motif dit par le technicien</th>'
+        f"<th>Validé par</th></tr></thead><tbody>{''.join(rows[:6])}</tbody></table>"
+    )
+
+
+def _invoice_html(inv: dict[str, Any] | None, step: int | None = None) -> str:
     if not inv:
         return ""
     tier = CONTRACT_LABELS.get(str(inv.get("contract_tier", "NONE")).upper(), str(inv.get("contract_tier", "")))
+    title = f"Brouillon de facture · {tier}"
+    head = _step_label(step, title) if step else f'<div class="bv-label">{_esc(title)}</div>'
     return (
-        f'<div class="bv-label">Brouillon de facture · {_esc(tier)}</div>'
+        f"{head}"
         '<table class="bv-table"><tbody>'
         f'<tr><td>Déplacement</td><td class="num">{_eur(inv.get("travel_ht_eur"))}</td></tr>'
         f'<tr><td>Main-d\'œuvre</td><td class="num">{_eur(inv.get("labor_ht_eur"))}</td></tr>'
@@ -495,6 +602,8 @@ def _checks_html(checks: list[str]) -> str:
         detail = re.search(r"\(([^)]{1,40})\)", raw)
         if detail and code in ("CLIENT_NOT_FOUND", "PART_NOT_FOUND", "OLD_JOB_OVER_6_WEEKS"):
             label = f"{label} ({detail.group(1)})"
+        if code in ("CLIENT_TO_CONFIRM", "MACHINE_TO_CONFIRM") and ":" in raw:
+            label = f"{label} : {raw.split(':', 1)[1].strip()[:140]}"
         items.append((level, label))
     if not items:
         items = [("info", "Aucun blocage détecté")]
@@ -514,7 +623,7 @@ def _sources_html(citations: list[Any]) -> str:
     return f'<div class="bv-label">Sources</div><div class="bv-chips">{"".join(chips)}</div>'
 
 
-def build_result_html(role_key: str, tid: str, res: dict[str, Any], tbl: pd.DataFrame) -> str:
+def build_result_html(role_key: str, tid: str, res: dict[str, Any], tbl: pd.DataFrame, extra_html: str = "") -> str:
     st = res.get("state", {}) or {}
     draft = st.get("draft", {}) or {}
     facts = st.get("facts", {}) or {}
@@ -523,14 +632,32 @@ def build_result_html(role_key: str, tid: str, res: dict[str, Any], tbl: pd.Data
     draft_txt = _esc(draft.get("draft_fr", "")).replace("\n", "<br>")
     cost = st.get("estimated_cost_eur", 0) or 0
     cost_txt = f"{float(cost):.4f}".replace(".", ",")
+    report = facts.get("job_report")
+    if role_key == "technician" and report:
+        # Voice job report: three numbered results from one spoken report.
+        title = "Compte-rendu d'intervention"
+        summary = ""
+        if draft_txt and draft.get("tone") != "compte_rendu_terrain":
+            summary = f'<div class="bv-label">Résumé rédigé par l\'IA</div><div class="bv-draft">{draft_txt}</div>'
+        body = (
+            f"{_report_html(report)}{summary}"
+            f"{_invoice_html(facts.get('deterministic_invoice'), step=2)}"
+            f"{_quote_html(facts.get('quote_request'))}"
+        )
+    else:
+        title = draft.get("subject_fr", "Résultat")
+        body = (
+            f'<div class="bv-label">Proposition</div><div class="bv-draft">{draft_txt or "–"}</div>'
+            f"{_invoice_html(facts.get('deterministic_invoice'))}"
+            f"{extra_html}"
+            f"{_list_html(role_key, tbl)}"
+        )
     return (
         '<div class="bv-card">'
         f'<div class="bv-head">{pill}<span class="bv-ref">{_esc(tid)}</span></div>'
-        f'<h2 class="bv-title">{_esc(draft.get("subject_fr", "Résultat"))}</h2>'
+        f'<h2 class="bv-title">{_esc(title)}</h2>'
         f"{_client_html(facts.get('client_360'))}"
-        f'<div class="bv-label">Proposition</div><div class="bv-draft">{draft_txt or "–"}</div>'
-        f"{_invoice_html(facts.get('deterministic_invoice'))}"
-        f"{_list_html(role_key, tbl)}"
+        f"{body}"
         f"{_checks_html(st.get('checks', []))}"
         f"{_sources_html(draft.get('citations', []))}"
         f'<p class="bv-meta">Coût de l\'IA pour cette demande : {cost_txt}\u00a0€ · {float(st.get("latency_ms", 0) or 0):.0f}\u00a0ms</p>'
@@ -553,9 +680,16 @@ def build_receipt_html(decision: str, approver: str, record: dict[str, Any]) -> 
         except ValueError:
             nxt_txt = ""
     ref = record.get("request_id", "")
+    quote = record.get("quote_request") or {}
+    quote_txt = ""
+    if quote and decision != "REFUSE":
+        if quote.get("status") == "a_chiffrer":
+            quote_txt = " La demande de devis est transmise à l'assistante devis."
+        else:
+            quote_txt = f" La demande de devis reste en attente : {_esc(quote.get('hold_reason', ''))}"
     return (
         f'<div class="bv-receipt {cls}"><b>{word}</b> par {_esc(approver)}. '
-        f"Décision enregistrée{(' sous la référence ' + _esc(ref)) if ref else ''}.{nxt_txt}</div>"
+        f"Décision enregistrée{(' sous la référence ' + _esc(ref)) if ref else ''}.{quote_txt}{nxt_txt}</div>"
     )
 
 
@@ -606,6 +740,8 @@ def build_gradio_app(
             "",  # receipt
             "",  # thread id
             gr.update(visible=False),  # technical details
+            gr.update(open=role_key == "technician"),  # dictation drawer
+            gr.update(visible=role_key == "technician"),  # example audio
         )
 
     def run_for_persona(
@@ -628,7 +764,7 @@ def build_gradio_app(
                 "agency": agency,
                 "client": client_id,
                 "part_ref": part_ref,
-                "duration_min": int(duration_min or 60),
+                "duration_min": int(duration_min or 0),
                 "job_date": job_date,
                 "debtor_group": debtor_group,
                 "text": transcript_text,
@@ -637,9 +773,15 @@ def build_gradio_app(
         st = res["state"]
         tbl = _live_role_table(role_key, agency, debtor_group)
         waiting = res["status"] == "WAITING_HUMAN_APPROVAL"
+        extra = ""
+        if role_key == "sales_admin":
+            try:
+                extra = _field_requests_html(persistence.list_audits(limit=50))
+            except Exception:  # noqa: BLE001 - the list is a bonus, never a blocker
+                extra = ""
         return (
             tid if waiting else "",
-            build_result_html(role_key, tid, res, tbl),
+            build_result_html(role_key, tid, res, tbl, extra),
             json.dumps(st.get("fields", {}), indent=2, ensure_ascii=False),
             json.dumps(st.get("facts", {}), indent=2, ensure_ascii=False, default=str),
             tbl,
@@ -668,14 +810,22 @@ def build_gradio_app(
         return build_receipt_html(decision, approver.strip(), record), "", gr.update(visible=False), new_card
 
     def transcribe(audio_path: str | None, current_text: str) -> str:
-        if not audio_path or vertex is None:
-            return current_text
+        """Speech to French text. On failure the chain stops and the typed text is kept."""
+        if not audio_path:
+            raise gr.Error("Aucun son reçu. Réessayez, ou écrivez votre compte-rendu.")
         try:
-            spoken = (vertex.transcribe_audio_fr(audio_path) or "").strip()
-        except Exception:  # noqa: BLE001 - the user can always type instead
-            gr.Warning("La dictée n'a pas fonctionné. Vous pouvez écrire votre demande.")
-            return current_text
-        return spoken or current_text
+            spoken = (vertex.transcribe_audio_fr(audio_path) or "").strip() if vertex is not None else ""
+        except Exception as exc:  # noqa: BLE001 - the user can always type instead
+            raise gr.Error("La dictée n'a pas fonctionné. Vous pouvez écrire votre compte-rendu.") from exc
+        if not spoken:
+            raise gr.Error("Je n'ai rien entendu. Réessayez, ou écrivez votre compte-rendu.")
+        return spoken
+
+    def load_example_audio() -> tuple[str, str]:
+        """A recorded sample report, for a demo without a microphone."""
+        if not EXAMPLE_AUDIO.exists():
+            raise gr.Error("L'exemple audio n'est pas disponible sur ce serveur.")
+        return str(EXAMPLE_AUDIO), transcribe(str(EXAMPLE_AUDIO), "")
 
     def load_audits() -> str:
         return json.dumps(persistence.list_audits(limit=25), indent=2, ensure_ascii=False)
@@ -737,8 +887,16 @@ def build_gradio_app(
                         gr.Markdown("Rien n'est envoyé sans votre validation.", elem_id="composer-note")
                         run_btn = gr.Button(init_d["cta"], variant="primary", elem_id="send", scale=0)
 
-                with gr.Accordion("Dicter au lieu d'écrire", open=False, elem_classes=["quiet"]):
-                    audio_in = gr.Audio(sources=["microphone"], type="filepath", show_label=False)
+                with gr.Accordion(
+                    "Dicter (micro ou fichier audio)", open=init_role == "technician", elem_classes=["quiet"]
+                ) as voice_box:
+                    audio_in = gr.Audio(sources=["microphone", "upload"], type="filepath", show_label=False)
+                    example_btn = gr.Button(
+                        "▶ Essayer avec un compte-rendu enregistré (25 s)",
+                        elem_id="example-audio",
+                        size="sm",
+                        visible=init_role == "technician",
+                    )
 
                 with gr.Accordion("Préciser (agence, client, pièce…)", open=False, elem_classes=["quiet"]):
                     with gr.Row():
@@ -748,14 +906,20 @@ def build_gradio_app(
                             label="Agence",
                         )
                         client_in = gr.Textbox(
-                            value=init_d["client"], label="Client (numéro ou nom)", visible=init_role in _SHOW_CLIENT
+                            value=init_d["client"],
+                            label="Client (numéro ou nom)",
+                            placeholder="Vide = lu dans le compte-rendu",
+                            visible=init_role in _SHOW_CLIENT,
                         )
                     with gr.Row():
                         part_in = gr.Textbox(
-                            value=init_d["part_ref"], label="Référence de la pièce", visible=init_role in _SHOW_PART
+                            value=init_d["part_ref"],
+                            label="Référence de la pièce",
+                            placeholder="Vide = lue dans le compte-rendu",
+                            visible=init_role in _SHOW_PART,
                         )
                         dur_in = gr.Number(
-                            value=init_d["duration_min"], label="Durée sur place (minutes)", visible=init_role in _SHOW_JOB
+                            value=init_d["duration_min"], label="Durée sur place en minutes (0 = lue dans le compte-rendu)", visible=init_role in _SHOW_JOB
                         )
                         date_in = gr.Textbox(
                             value=init_d["job_date"], label="Date (AAAA-MM-JJ)", visible=init_role in _SHOW_JOB
@@ -829,14 +993,21 @@ def build_gradio_app(
             on_persona_change,
             [role_picker],
             [hint_md, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in, approver_in, run_btn,
-             result_card, decision_box, receipt, thread_state, details_box],
+             result_card, decision_box, receipt, thread_state, details_box, voice_box, example_btn],
         )
         run_inputs = [role_picker, agency_in, client_in, part_in, dur_in, date_in, grp_in, text_in]
         run_outputs = [thread_state, result_card, fields_json, facts_json, role_table, decision_box, receipt, details_box]
         scroll_js = "() => { const el = document.querySelector('#result'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }"
         run_btn.click(run_for_persona, run_inputs, run_outputs).then(None, None, None, js=scroll_js)
         text_in.submit(run_for_persona, run_inputs, run_outputs).then(None, None, None, js=scroll_js)
-        audio_in.stop_recording(transcribe, [audio_in, text_in], text_in)
+        # Speak, then everything follows: text, report, invoice draft, quote request.
+        for voice_event in (audio_in.stop_recording, audio_in.upload):
+            voice_event(transcribe, [audio_in, text_in], text_in).success(
+                run_for_persona, run_inputs, run_outputs
+            ).then(None, None, None, js=scroll_js)
+        example_btn.click(load_example_audio, None, [audio_in, text_in]).success(
+            run_for_persona, run_inputs, run_outputs
+        ).then(None, None, None, js=scroll_js)
 
         decision_inputs = [thread_state, approver_in, note_in, result_card]
         decision_outputs = [receipt, thread_state, decision_box, result_card]

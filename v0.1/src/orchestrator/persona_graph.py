@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from src.gateway.vertex import VertexAIGateway
 from src.memory.prompt_cache_vector import TransitoryPromptCacheStore
 from src.ontology.orm import BrevaneOntologyORM
-from src.orchestrator.voice_report import JOB_REPORT_PROMPT_SUFFIX, JobReportFields, JobReportReader, parse_minutes
+from src.orchestrator.voice_report import JOB_REPORT_PROMPT_SUFFIX, JobReportFields, JobReportReader, normalize, parse_minutes
 from src.persistence.store import PersistenceStore
 from src.prompts.templates import PROMPT_TEMPLATES, build_prompt
 
@@ -255,7 +255,12 @@ class PersonaWorkflowGraph:
             lookup_branch = "ALL"  # the client named decides the agency, not the radio button
             if found.get("client_ref"):
                 client_query = found["client_ref"]
-                if found.get("match") == "proche":
+                if found.get("also_named"):
+                    checks.append(
+                        f"CLIENT_TO_CONFIRM: plusieurs clients cités — {found.get('name')} retenu, aussi cité : "
+                        + " / ".join(found["also_named"])
+                    )
+                elif found.get("match") == "proche":
                     checks.append(f"CLIENT_TO_CONFIRM: nom approchant — {found.get('name')}")
                 elif found.get("similar_count"):
                     checks.append(
@@ -268,9 +273,17 @@ class PersonaWorkflowGraph:
         if client_query:
             matches = self.orm.get_client_graph(client_query=client_query, branch=lookup_branch, limit=3)
             if matches:
-                c = next((m for m in matches if m.client_ref == client_query), matches[0])
+                c = next((m for m in matches if m.client_ref == client_query), None)
+                if c is None and role == "technician":
+                    # A typed name: the exact name first, then the user's own agency, then the first found.
+                    typed = normalize(str(client_query), keep_periods=False)
+                    home = {"PARIS": "Gennevilliers", "LYON": "Vénissieux"}.get(str(agency or "").upper())
+                    c = next((m for m in matches if normalize(m.name or "", keep_periods=False) == typed), None) or next(
+                        (m for m in matches if getattr(m, "branch", None) == home), None
+                    )
+                c = c or matches[0]
                 if role == "technician" and len(matches) > 1 and c.client_ref != client_query:
-                    others = " / ".join(f"{m.name} ({m.client_ref})" for m in matches[1:3])
+                    others = " / ".join(f"{m.name} ({m.client_ref})" for m in matches if m.client_ref != c.client_ref)
                     checks.append(f"CLIENT_TO_CONFIRM: {c.name} retenu, autres possibles : {others}")
                 facts["client_360"] = c.model_dump()
                 facts["citations"].append(c.source_ref)
@@ -294,9 +307,9 @@ class PersonaWorkflowGraph:
             # Billed: parts said in the report or typed by the user. A reference that only the AI
             # produced (not found in the words) is never billed: it is shown for confirmation.
             parts, unknown = self.job_reader.find_parts(state.get("text", ""), [state.get("part_ref") or ""])
-            billed = {p["part_ref"].upper() for p in parts}
+            billed = {normalize(p["part_ref"], keep_periods=False) for p in parts}
             ai_refs = [str(r or "").strip() for r in [fields.get("part_ref"), *(fields.get("part_refs") or [])]]
-            for ref in dict.fromkeys(r for r in ai_refs if r and r.upper() not in billed):
+            for ref in dict.fromkeys(r for r in ai_refs if r and normalize(r, keep_periods=False) not in billed):
                 checks.append(f"PART_READ_BY_AI ({ref}): non retrouvée dans le compte-rendu — non facturée, à confirmer")
             facts["parts_verified"] = parts
             if parts:
@@ -362,7 +375,7 @@ class PersonaWorkflowGraph:
             def _whole(value: Any) -> int:
                 try:
                     return max(0, int(float(value or 0)))
-                except (TypeError, ValueError):
+                except (TypeError, ValueError, OverflowError):
                     return 0
 
             typed_min = _whole(state.get("duration_min"))
@@ -370,6 +383,8 @@ class PersonaWorkflowGraph:
             ai_min = _whole(state.get("fields", {}).get("minutes"))
             if typed_min > 0:
                 minutes, minutes_source = typed_min, "saisi"
+                if typed_min > 600:
+                    checks.append(f"DURATION_TO_CONFIRM: {typed_min} min saisies, soit plus de 10 heures — à confirmer")
             elif said_min > 0:
                 minutes, minutes_source = said_min, "dit"
             elif 5 <= ai_min <= 600:
@@ -563,6 +578,8 @@ class PersonaWorkflowGraph:
 
     def run_persona(self, payload: dict[str, Any]) -> dict[str, Any]:
         cfg = {"configurable": {"thread_id": payload["request_id"]}}
+        text = payload.get("text")
+        payload = {**payload, "text": text if isinstance(text, str) else ("" if text is None else str(text))}
         result = self.graph.invoke(payload, config=cfg)
         snap = self.graph.get_state(cfg)
         return {
@@ -573,6 +590,8 @@ class PersonaWorkflowGraph:
 
     def decide_persona(self, thread_id: str, decision: str, approver: str, note: str = "") -> dict[str, Any]:
         cfg = {"configurable": {"thread_id": thread_id}}
+        if not self.graph.get_state(cfg).values:
+            raise LookupError(f"unknown request: {thread_id}")
         payload = {"decision": decision, "approver": approver, "note": note}
         result = self.graph.invoke(Command(resume=payload), config=cfg)
         return {"status": "COMPLETED", "thread_id": thread_id, "state": result}

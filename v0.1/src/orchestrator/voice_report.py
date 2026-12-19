@@ -104,9 +104,14 @@ def normalize(text: str, keep_periods: bool = True) -> str:
 
 
 _HOURS_RE = re.compile(
-    r"(?<!\ba )(?<!vers )(?<!depuis )(?<!jusqu a )(?<!avant )(?<!apres )\b(\d{1,2}) (?:heures?|h)\b(?! a \d)(?! du )"
+    r"(?<!\ba )(?<!vers )(?<!depuis )(?<!jusqu a )(?<!avant )(?<!apres )(?<!entre )(?<!bout de )(?<!bout d )"
+    r"\b(\d{1,2}) (?:heures?|h)\b(?!(?: \d{1,2})? (?:a|et) \d{1,2} (?:h|heures?)\b)(?! du )"
     r"(?: et)?(?: (quart|demie?|\d{1,2})\b(?! (?:degres|pieces?|kg|bar|h|heures?|minutes? (?:apres|plus tard))\b))?"
 )
+# "de 9 h 30 à 11 h", "entre 8 h et 10 h": a time slot, never read as a duration
+_SLOT_RE = re.compile(r"\b(?:entre|de) \d{1,2} (?:h|heures?)(?: \d{1,2})? (?:a|et) \d{1,2} (?:h|heures?)(?: \d{1,2})?\b")
+# "1,5 heure" -> 90 minutes (otherwise the comma would leave "5 heure")
+_DECIMAL_HOURS_RE = re.compile(r"(\d+)[.,](\d{1,2})\s*(?:heures?|h)\b", re.IGNORECASE)
 _MINUTES_RE = re.compile(r"(?<!bout de )(?<!depuis )(?<!toutes les )(?<!tous les )\b(\d{1,3}) (?:minutes?|min|mn)\b")
 _FIXED_SPANS = ((r"\b3 quarts d heure\b", 45), (r"\bdemi heure\b", 30), (r"\bquart d heure\b", 15))
 
@@ -136,13 +141,17 @@ def _minutes_in(norm: str, pick_last: bool = False) -> int | None:
 
 def parse_minutes(text: str) -> int | None:
     """Minutes on site as said by the technician, or None. Never a guess."""
-    norm = normalize(text)
+    text = _DECIMAL_HOURS_RE.sub(lambda m: f"{round(float(m.group(1) + '.' + m.group(2)) * 60)} minutes", text or "")
+    norm = _SLOT_RE.sub(" ", normalize(text))
+    # Each keyword only looks inside its own clause: " . " marks a clause end.
     for m in re.finditer(r"\b(?:duree|dure|temps passe)\b(.{0,40})", norm):
-        value = _minutes_in(m.group(1))
+        value = _minutes_in(m.group(1).lstrip(" .").split(" . ", 1)[0])
         if value is not None:
             return value
     for m in re.finditer(r"(.{0,40})\bsur place\b(.{0,40})", norm):
-        value = _minutes_in(m.group(1), pick_last=True) or _minutes_in(m.group(2))
+        before = m.group(1).rsplit(" . ", 1)[-1].replace("apres ", "")
+        after = m.group(2).split(" . ", 1)[0]
+        value = _minutes_in(before, pick_last=True) or _minutes_in(after)
         if value is not None:
             return value
     return _minutes_in(norm)
@@ -157,17 +166,23 @@ _FOLLOW_RE = re.compile(
     r"|\ba revoir\b"
 )
 # "pas de devis", "aucun devis à prévoir", "rien à prévoir": the technician says no follow-up is needed.
-_NO_FOLLOW_RE = re.compile(r"\b(?:pas|aucun|sans|ni)\b.{0,15}\bdevis\b|pas besoin|rien a prevoir|rien a signaler|aucune suite")
+_NO_FOLLOW_RE = re.compile(
+    r"\b(?:pas|aucun) (?:besoin )?(?:de |d )?(?:1 )?(?:nouveau )?devis\b|rien a prevoir|rien a signaler|aucune suite"
+)
 _QUOTE_RE = re.compile(
     r"\bdevis\b|fin de vie|vetuste|\ba remplacer\b|\ba changer\b|remplacement a prevoir|prevoir (?:1 |le |son |leur )?remplacement"
 )
 _RESULT_RE = re.compile(r"resolu|\brepare\b|remis en service|refonctionne|retabli|\bduree\b|en attente de piece")
-_UNRESOLVED_RE = re.compile(r"non resolu|pas resolu|en attente de piece|piece a commander|reste en panne|toujours en panne")
+_UNRESOLVED_RE = re.compile(
+    r"(?:non|pas)(?: encore| ete)? (?:resolu|repare|retabli|remis en service)|pas pu (?:reparer|resoudre|depanner)"
+    r"|en attente de piece|piece (?:a commander|en commande|commandee)|reste en panne|toujours en panne"
+)
 _RESOLVED_RE = re.compile(r"resolu|\brepare\b|remis en service|refonctionne|retabli|fonctionne de nouveau")
 _WORK_RE = re.compile(
     r"remplac|\bchange\b|\bchangee?s?\b|nettoy|degivr|recharg|regl|\btest|controle|remis|repar|resserr|purg|\bpose\b|recoll|debouch"
 )
 _SEEN_RE = re.compile(r"constat|trouv|relev|observ|remarqu")  # "j'ai constaté une fuite" is a fault, not work
+_FITTED_RE = re.compile(r"\bremplacee?s?\b|\bchangee?s?\b")  # a part was fitted today ("à remplacer" is not)
 _FAULT_RE = re.compile(
     r"panne|hors service|\bhs\b|defaut|fuite|ne fonctionn|ne tenait|ne tient|ne refroidi|ne descend|bruit|givre|alarme|bloque|casse"
     r"|disjonct|ne demarr|trop chaud|temperature trop"
@@ -198,9 +213,9 @@ _MACHINE_NOUN = r"(?:armoire|vitrine|chambre|cellule|saladette|machine|equipemen
 # A whole machine to replace (not just one of its parts): "remplacement de l'armoire", "machine vétuste, à remplacer".
 _REPLACE_MACHINE_RE = re.compile(
     rf"remplacement (?:de |d )?(?:l |la |le |du |1 |cette |cet )?{_MACHINE_NOUN}"
-    rf"|remplacement complet|\b{_MACHINE_NOUN}\b.{{0,30}}(?:a remplacer|a changer|vetuste|fin de vie)"
+    # not "ventilateur de l'armoire en fin de vie": there the worn thing is a part of the machine
+    rf"|remplacement complet|(?<!de l )(?<!de la )(?<!du )(?<!de cette )\b{_MACHINE_NOUN}\b.{{0,30}}(?:a remplacer|a changer|vetuste|fin de vie)"
 )
-
 
 def _sentences(text: str) -> list[str]:
     parts = re.split(r"(?<!\d)[.;:!?\n]+|[.;:!?\n]+(?!\d)", text or "")
@@ -283,6 +298,7 @@ class JobReportReader:
                     # "Chez Marcel", "La Mamma": two short words with no number can be ordinary speech.
                     "match": "nom" if (any(ch.isdigit() for ch in stem) or len(stem.split()) > 2 or len(stem) > 12) else "proche",
                     "similar_count": similar,
+                    "also_named": sorted({r["name"] for n, r in hits if n not in stem and r["client_ref"] != in_branch[0]["client_ref"]})[:2],
                     "candidates": [],
                 }
             return {"client_ref": None, "match": "plusieurs", "candidates": [f"{r['name']} ({r['client_ref']})" for r in in_branch[:3]]}
@@ -326,6 +342,11 @@ class JobReportReader:
                 found.setdefault(row["part_ref"], row)
             elif ref not in unknown:
                 unknown.append(ref)
+        # Every catalogue reference has the shape LETTERS-LETTERS-DIGITS: one said in the report
+        # that the catalogue does not know is reported, never dropped in silence.
+        for said in re.findall(r"\b[A-Za-z]{2,}-[A-Za-z]{2,}-\d{2,}\b", text if isinstance(text, str) else ""):
+            if said.upper() not in by_ref and said.upper() not in unknown:
+                unknown.append(said.upper())
         return list(found.values()), unknown
 
     # -- machine ----------------------------------------------------------- #
@@ -352,6 +373,19 @@ class JobReportReader:
         )
         if brands:
             rows = [r for r in rows if r["brand"] in brands] or rows
+        elif len(rows) > 1:
+            # Speech-to-text often mishears a brand ("Polari" for "Polarys"). Only among this client's own
+            # machines of that type, and only in the few words after the machine word, accept a close word.
+            nearby = norm[best[0] :].split()[:6]
+            heard = {
+                r["brand"]
+                for r in rows
+                for b in [normalize(r["brand"] or "", keep_periods=False)]
+                if b
+                and any(len(w) >= 5 and w[0] == b[0] and difflib.SequenceMatcher(None, w, b).ratio() >= 0.75 for w in nearby)
+            }
+            if len(heard) == 1:
+                rows = [r for r in rows if r["brand"] in heard]
         out["candidates_count"] = len(rows)
         if len(rows) == 1:
             r = rows[0]
@@ -393,7 +427,9 @@ class JobReportReader:
                 continue
             elif _SEEN_RE.search(norm) and _FAULT_RE.search(norm):
                 fault.append(sentence)
-            elif _WORK_RE.search(norm):
+                if _WORK_RE.search(norm):  # "j'ai constaté que la sonde était HS et je l'ai remplacée"
+                    work.append(sentence)
+            elif _WORK_RE.search(norm) or (re.search(r"\bj ai\b", norm) and not _SEEN_RE.search(norm)):
                 work.append(sentence)
             elif _FAULT_RE.search(norm):
                 fault.append(sentence)
@@ -443,23 +479,23 @@ class JobReportReader:
 
         parts = [p for p in facts.get("parts_verified", []) if p.get("sell_ht_eur") is not None]
         work_done = pick("work_done")
-        # Only what was done counts here: "armoire à remplacer" is a follow-up, not a part fitted today.
-        if not parts and _REPLACED_RE.search(normalize(work_done, keep_periods=False)):
+        # A part fitted today ("remplacée", "changé") with no known reference; "à remplacer" is a follow-up.
+        if not parts and _FITTED_RE.search(normalize(f"{work_done} {text}", keep_periods=False)):
             checks.append("PART_REF_MISSING: pièce remplacée sans référence reconnue — à préciser avant facturation")
         if minutes_source == "par défaut":
             checks.append("DURATION_DEFAULT_USED: durée non dite — 1 heure comptée par défaut, à confirmer")
 
         # Result: what the technician said (code reading) wins; the AI's wording is only read, never copied.
         result = code_read.availability_or_result
+        ai_result = normalize(str(fields.get("availability_or_result") or ""), keep_periods=False)
+        ai_unresolved = ai_result.startswith(("non resolu", "pas resolu", "piece a commander"))
         if result not in ("resolu", "non_resolu"):
-            ai_result = normalize(str(fields.get("availability_or_result") or ""), keep_periods=False)
-            if ai_result.startswith("resolu"):
-                result = "resolu"
-            elif ai_result.startswith(("non resolu", "pas resolu", "piece a commander")):
-                result = "non_resolu"
-        follow_up = pick("follow_up")
-        if _NO_FOLLOW_RE.search(normalize(follow_up, keep_periods=False)):
-            follow_up = ""
+            result = "resolu" if ai_result.startswith("resolu") else ("non_resolu" if ai_unresolved else result)
+        elif result == "resolu" and ai_unresolved:
+            result = ""  # the words say solved, the AI reads unsolved: shown as "À confirmer"
+        # Follow-up: only when the technician's own words carry one; the AI may only reword it.
+        follow_up = pick("follow_up") if code_read.follow_up else ""
+        follow_up = _join([x for x in _sentences(follow_up) if not _NO_FOLLOW_RE.search(normalize(x, keep_periods=False))])
         report = {
             "client_name": c360.get("name") or "à confirmer",
             "client_ref": client_ref or "",
@@ -477,8 +513,7 @@ class JobReportReader:
         }
 
         # A quote request needs the technician's own words behind it: the AI alone cannot create one.
-        said_follow_up = bool(code_read.follow_up)
-        quote_needed = code_read.quote_needed or (bool(fields.get("quote_needed")) and said_follow_up)
+        quote_needed = code_read.quote_needed
         if not quote_needed or not follow_up:
             return report, None, checks
 

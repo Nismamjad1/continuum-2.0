@@ -29,11 +29,8 @@
 
 ## 2. What We Built — Brévane 2.0 in Action
 
-1. **Three Canonical YAML Ontologies + 174k-Edge DuckDB Graph (`v0.1/data/ontologies/` & `src/ontology/`):**
-   - `01_operations_ontology.yaml` (Paris/Lyon operation categories, fault codes, statuses, workflow stages)
-   - `02_client_interaction_ontology.yaml` (unified Paris Sellsy + Lyon EBP clients, regions, Aircall/Email/Teams lineage)
-   - `03_internal_metrics_ontology.yaml` (20 deterministic Tier-0 KPIs & thresholds)
-   - Compiled read-only into **`brevane_ontology.duckdb`** (10 node tables, 174,829 edges in `graph_edge`, and Nisma's deterministic SQL views) exposed through a typed Pydantic v2 ORM (`BrevaneOntologyORM`) and **11 read-only LangChain `@tool`s** (`tool_descriptions.json`).
+1. **One Company Ontology + 174k-Edge DuckDB Graph (`v0.1/data/ontologies/` & `src/ontology/`):** clients, sales, repairs, messages and KPIs in one model, [described in full below](#one-company-ontology).
+   - Compiled read-only into **`brevane_ontology.duckdb`** (174,829 edges in `graph_edge`, and Nisma's deterministic SQL views) exposed through a typed Pydantic v2 ORM (`BrevaneOntologyORM`) and **11 read-only LangChain `@tool`s** (`tool_descriptions.json`).
 2. **6 Transcript-Driven Role Agents + Deterministic Pricing + HITL (`v0.1/src/app/ui.py` & `src/orchestrator/graph.py`):**
    - **Zero LLM arithmetic:** Every invoice price comes strictly from the 2026 rate card (`€79/€69` travel, `€92/€86`/h, `catalogue_pieces`, minus `Essentiel`/`Confort`/`Premium` coverage).
    - **LangGraph `StateGraph` + `interrupt()` HITL Gate:** Every consequential write/invoice/reminder pauses for human sign-off (`APPROVED` / `EDITED` / `REJECTED`) and logs an immutable audit event to **Google Cloud Firestore (`brevane-v01`, `eur3`)**.
@@ -61,49 +58,83 @@ Paris (Sellsy) and Lyon (EBP) list the same clients twice. In the interviews, th
 
 **Checks:** 176 invoices had a different client code from their own job, and the merge explains all 176. Overdue totals match the raw files to the cent. The email method was right 2,097 times out of 2,098 on Paris clients, where the true answer is known.
 
-### Fused ontology: how sales and repair connect
+### One company ontology
 
-This extends the three YAML ontologies above with one shared client and the links missing between systems.
+One model built from three sources: the app's YAML files (operations, clients, KPIs), the fused CRM, and our analysis of 37,462 emails, 10,830 Teams messages and 93,113 calls.
+
+**Solid lines are live** in the app's graph. **Dotted lines are new** and not yet in that graph. The links in the second table were tested on the raw files; requests and decisions are a design only.
 
 ```mermaid
 flowchart LR
-    SEL["Sellsy<br/>Paris clients"] --> CL
-    EBP["EBP<br/>Lyon clients"] --> CL
-    CL(["Client<br/>one number, old codes kept"])
-    CL -- owns --> MA["Machine"]
+    ACC["Old accounts<br/>Sellsy + EBP"] -. "merged into" .-> CL
+    CL(["Client"])
     CL -- signs --> CO["Contract"]
-    CO -- covers --> MA
+    CL -- owns --> MA["Machine"]
     CL -- "asks for" --> QU["Quote"]
     CL -- reports --> JO["Job"]
-    JO -- "is about" --> MA
-    JO -- uses --> PA["Part"]
+    CL -- receives --> IN["Invoice"]
+    CO -- covers --> MA
     JO -- "quote needed" --> QU
-    JO -- billed --> IN["Invoice"]
-    QU -- "won" --> IN
-    QU -- "won" --> CO
+    JO -- billed --> IN
     JO -- claims --> WA["Warranty claim"]
-    ME["Message<br/>email, Teams, call"] -- opens --> RE["Request<br/>owner, deadline"]
-    RE -- "is about" --> JO
+    JO -. "is about" .-> MA
+    JO -. uses .-> PA["Part"]
+    QU -. won .-> IN
+    ME["Message"] -. opens .-> RE["Request"]
+    RE -. "is about" .-> JO
+    RE -. "belongs to" .-> PE["Person"]
+    RE -. "repeated 3 times" .-> DE["Decision"]
 ```
 
-| Object | What it is | Its number | Source that wins |
-|---|---|---|---|
-| Client | A place served, with one address | `BRV-00001` (new) | Fused list |
-| Machine | One device at a client | `EQ-` | Machine file |
-| Contract | What is included, and until when | `CT-` | Contract file |
-| Quote | An offer with a price and a status | `DV` / `DLY-` | Quote file |
-| Job | One visit: breakdown, return, leak check, installation | `INT-IDF-` / `LY..-` | App (Paris), job sheet (Lyon) |
-| Part | A catalogue item with its stock | `ref` | Parts catalogue |
-| Invoice | An amount due for a job, quote or contract | `FA` / `LY-F` | Sage (Paris), EBP (Lyon) |
-| Warranty claim | Money owed by a manufacturer | `GAR-` | Warranty file |
-| Message | An email, Teams post or call | message ID | Mailbox, Teams, Aircall |
-| Request | What someone needs, with an owner and a deadline | new | Created by the agent |
+#### Objects
 
-**Lifecycles covered** (Dec 2024 to Nov 2026):
-- **Sales:** 4,864 quotes asked → 4,830 sent → 1,603 won (€16.1M) → invoice or contract → payment or renewal.
-- **Repair:** 33,046 breakdowns → 31,589 visits → 21,696 fixed first time, the rest need a part, a return or a quote → report → invoice → payment.
+| Object | Name in the app | Its number | Source that wins | In the app today |
+|---|---|---|---|---|
+| Client | `Client` | `BRV-00001` (new), old codes kept | Fused list | 5,381 accounts, to become 5,259 clients |
+| Machine | `Equipment` | `EQ-` | Machine file | 28,580 |
+| Contract | `Contract` | `CT-` | Contract file | 1,675 |
+| Quote | `Quote` | `DV` / `DLY-` | Quote file | 4,864 |
+| Job | `Operation` | `INT-IDF-` / `LY..-` | App (Paris), job sheet (Lyon) | 54,083, planned visits included |
+| Part | `Part` | `ref` | Parts catalogue | 571 |
+| Invoice | `Invoice` | `FA` / `LY-F` | Sage (Paris), EBP (Lyon) | 41,324 |
+| Warranty claim | `Warranty` | `GAR-` | Warranty file | 84 |
+| Person | `Employee` | `E` number | HR file | 160 |
+| Message | `Interaction` | message ID | Aircall, mailbox, Teams | 93,113 calls; emails and Teams are new |
+| Request | new | created by the agent | Message that opened it | New |
+| Decision | new | created by the agent | Person who decided | New |
 
-**Rule for the company memory:** contracts, unpaid bills and open quotes are always calculated from their source file, never copied by hand.
+#### New links that close the gaps
+
+| Link | How it is found | Result on the raw files |
+|---|---|---|
+| Old account → Client | SIRET, or phone + address | 122 duplicates merged |
+| Lyon job → Machine | Client + machine description | 12,432 of 12,942 jobs (96%), up from 54% |
+| Won quote → Invoice | Client + amount | 1,235 of 1,292 (96%, contracts excluded) |
+| Paris breakdown email → Job | Sender address, within 48 h | 4,775 of 5,468 (87%) |
+| Lyon breakdown email → Job | Sender domain + client name, within 48 h | 1,331 of 1,792 (74%) |
+| Warehouse request → Job | Technician + day + part | 2,496 of 2,555 (98%) |
+
+#### Two lifecycles on one model
+
+| Stage in the app | Repair | Sales |
+|---|---|---|
+| `intake` | 33,046 breakdowns reported | 4,864 quotes asked |
+| `triage`, `dispatch` | Priority P1 to P3, technician and time slot | 4,830 quotes sent |
+| `execution` | 31,589 visits done, 21,696 fixed first time | 1,603 won (€16.1M) |
+| `parts` | Part ordered, return visit, warranty claim | Equipment for the installation |
+| `billing` | Job invoiced, or covered by the contract | Quote becomes an invoice or a contract |
+| `collection` | Payment, or one of the 4 debtor groups | Payment, then yearly contract renewal |
+
+They meet twice: a technician's "quote needed" starts a sale, and a sale adds a machine or contract that repairs depend on. The **20 KPIs** in `03_internal_metrics_ontology.yaml` measure this model in six groups: finance, field work, sales and contracts, parts and warranties, staff, and messages.
+
+#### Rules
+
+1. One client has one number. A person approves each merge.
+2. Contracts, unpaid bills and open quotes are calculated from their source file, never copied by hand.
+3. Every request has one owner and one deadline, and closes when the job changes, not when someone replies.
+4. If the answer is already written in a company document, the agent gives it with its source.
+5. The same question three times becomes a decision for one named person.
+6. If a message could match two jobs, the agent asks. It never guesses.
 
 ---
 

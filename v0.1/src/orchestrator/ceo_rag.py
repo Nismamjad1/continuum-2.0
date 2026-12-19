@@ -1,11 +1,25 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from pydantic import BaseModel, Field
 from src.gateway.vertex import VertexAIGateway
 from src.memory.prompt_cache_vector import TransitoryPromptCacheStore
 from src.ontology.orm import BrevaneOntologyORM
+from src.orchestrator import ceo_insights
+from src.orchestrator.ceo_insights import fr_eur, fr_int
+
+# Only the company's own documents and interviews answer a "what does the document say" question.
+# The company's own papers and staff interviews. The project team's research notes are left out:
+# shown under "documents de l'entreprise" they would pass for something the company wrote.
+DOCUMENT_KINDS = ("company_memo", "staff_interview")
+_DOCUMENT_CUES = (
+    " say", " said", " says", " dit ", " disent", " selon ", "according to", "interview", "entretien", " memo",
+    "procedure", "proced", "document", " why ", "pourquoi", " note ", "minutes", "compte-rendu", "codir", "explain",
+    "explique", "what is the rule", "quelle est la regle", " rule", " regle", "safeguard", "sauvegarde", "tribunal",
+    " court", "warranty", "garantie", "organigramme", "org chart", "who is", "qui est",
+)
 
 
 class CEORagAnswer(BaseModel):
@@ -26,10 +40,12 @@ class CEORagService:
         orm: BrevaneOntologyORM | None,
         prompt_cache: TransitoryPromptCacheStore | None,
         vertex: VertexAIGateway | None,
+        activity: Any = None,
     ) -> None:
         self.orm = orm
         self.prompt_cache = prompt_cache
         self.vertex = vertex
+        self.activity = activity
 
     def build_live_snapshot(self) -> dict[str, Any]:
         if self.orm is None:
@@ -89,8 +105,8 @@ class CEORagService:
                 "category": "Paiements & Recouvrement",
                 "severity": "CRITICAL",
                 "message": (
-                    f"{fin.get('overdue_chasing_count', 0)} factures en retard "
-                    f"(€{fin.get('overdue_chasing_ht_eur', 0):,.0f} HT) — Groupe 4 en appel humain obligatoire."
+                    f"{fr_int(fin.get('overdue_chasing_count', 0))} factures en retard "
+                    f"({fr_eur(fin.get('overdue_chasing_ht_eur', 0))} HT). Groupe 4 : appel par une personne obligatoire."
                 ),
             },
             {
@@ -98,14 +114,14 @@ class CEORagService:
                 "severity": "HIGH",
                 "message": (
                     f"{ops.get('waiting_dec1_5_jobs_with_part_in_stock', 0)} interventions en attente ont déjà "
-                    f"la pièce en stock magasin · {rec.get('unbilled_completed_operations', 0)} interventions terminées non facturées."
+                    f"la pièce en stock magasin · {fr_int(rec.get('unbilled_completed_operations', 0))} interventions terminées non facturées."
                 ),
             },
             {
                 "category": "Contrôles Annuels F-Gas",
                 "severity": "HIGH",
                 "message": (
-                    f"{comp.get('legal_leak_checks_overdue', 0):,} équipements ont dépassé la date légale "
+                    f"{fr_int(comp.get('legal_leak_checks_overdue', 0))} équipements ont dépassé la date légale "
                     "de contrôle d'étanchéité (Règlement UE 2024/573)."
                 ),
             },
@@ -114,70 +130,118 @@ class CEORagService:
                 "severity": "MEDIUM",
                 "message": (
                     f"{rec.get('unsent_quotes_count', 0)} devis non envoyés "
-                    f"(€{rec.get('unsent_quotes_ht_eur', 0):,.0f} HT) · "
+                    f"({fr_eur(rec.get('unsent_quotes_ht_eur', 0))} HT) · "
                     f"{rec.get('expired_express_contracts_count', 0)} contrats expirés "
-                    f"(€{rec.get('expired_express_contracts_annual_eur', 0):,.0f}/an)."
+                    f"({fr_eur(rec.get('expired_express_contracts_annual_eur', 0))} par an)."
                 ),
             },
         ]
 
-    def answer_ceo_query(self, question: str) -> tuple[str, list[str]]:
-        snap = self.build_live_snapshot()
-        sem_hits = (
-            self.prompt_cache.search_context(question, top_k=3)
-            if self.prompt_cache is not None
-            else []
-        )
-        cites = [h.get("source_ref", "") for h in sem_hits if h.get("source_ref")]
-        cites.extend(["v_metric_branch_kpis", "v_nisma_debtor_4_groups", "v_leak_check_due"])
-        cites = list(dict.fromkeys(cites))
+    def get_activity(self, limit: int = 8) -> dict[str, Any]:
+        """What the assistants did, newest first, with the counters the CEO screen shows on top."""
+        if self.activity is None:
+            return {"events": [], "counters": {"waiting": 0, "validated": 0, "corrected": 0, "refused": 0, "total": 0}}
+        return {"events": self.activity.recent(limit), "counters": self.activity.counters()}
 
-        fin = snap.get("financial_burn_and_cash", {})
-        rec = snap.get("revenue_recovery", {})
-        ops = snap.get("dispatch_and_operations", {})
-        comp = snap.get("compliance_and_fgas", {})
-        q_low = question.lower()
+    # ── answering a question ─────────────────────────────────────────────────
+    def _document_hits(self, question: str, top_k: int = 3) -> list[dict[str, Any]]:
+        if self.prompt_cache is None:
+            return []
+        try:
+            hits = self.prompt_cache.search_context(question, top_k=top_k, kinds=DOCUMENT_KINDS)
+        except Exception:  # noqa: BLE001 - documents are a bonus, never a blocker
+            return []
+        # Offline the vectors are only hashes: a hit found by them alone is noise, not an answer.
+        return [h for h in hits if h.get("match") != "offline"]
 
-        if any(k in q_low for k in ("burn", "loss", "perte", "trésor", "cash", "ebitda", "dso")):
-            fallback_md = (
-                f"**Burn Rate & Trésorerie (Données Vérifiées) :**\n"
-                f"- Résultat net prévisionnel 2026 : **−€660k** (EBITDA **−€50k**), objectif plan sauvegarde : **+€1M/an** sans embauche ni licenciement (capex < €10k).\n"
-                f"- Factures impayées totales : **€{fin.get('unpaid_ht_eur', 0):,.0f} HT** ({fin.get('overdue_chasing_count', 0)} en retard = **€{fin.get('overdue_chasing_ht_eur', 0):,.0f} HT**).\n"
-                f"- DSO moyen : **47.6 j (Paris)** / **48.0 j (Lyon)**."
-            )
-        elif any(k in q_low for k in ("recov", "récup", "revenu", "unbill", "factur", "quote", "devis")):
-            fallback_md = (
-                f"**Taux & Plan de Récupération des Revenus :**\n"
-                f"- Récupération rapide décembre : **€{rec.get('fast_december_recovery_eur', 0):,}** (362 jobs 2026 non facturés + 268 jobs récents + 17 garanties 60j).\n"
-                f"- Pipeline commercial bloqué : **{rec.get('unsent_quotes_count', 0)} devis non envoyés (€{rec.get('unsent_quotes_ht_eur', 0):,.0f} HT)** + **{rec.get('expired_express_contracts_count', 0)} contrats expirés (€{rec.get('expired_express_contracts_annual_eur', 0):,.0f}/an)**.\n"
-                f"- Factures Paris sans client récupérées automatiquement : **{rec.get('recovered_missing_client_invoices', 0)} / 961**."
-            )
-        elif any(k in q_low for k in ("dispatch", "job", "intervent", "stock", "van", "tech", "gas", "gaz", "f-gas")):
-            fallback_md = (
-                f"**Opérations, Dispatch & Conformité F-Gas (Temps Réel) :**\n"
-                f"- Effectif actif : **{ops.get('active_headcount', 0)} salariés** · Taux de décroché Aircall : **{ops.get('aircall_answer_rate_pct', 0)}%** · Taux de revisite : **{ops.get('repeat_visit_rate_pct', 0)}%**.\n"
-                f"- Planning 1–5 déc. : **{ops.get('waiting_dec1_5_jobs_with_part_in_stock', 0)} interventions en attente** ont déjà leur pièce en stock magasin.\n"
-                f"- Contrôles annuels F-Gas en retard : **{comp.get('legal_leak_checks_overdue', 0):,} équipements** (UE 2024/573) · Clients unifiés : **{ops.get('fused_master_clients', 0):,}** ({ops.get('duplicate_accounts_merged', 0)} doublons fusionnés)."
-            )
-        else:
-            fallback_md = (
-                f"**Synthèse Exécutive Brévane 2.0 (Temps Réel) :**\n"
-                f"- **Trésorerie & Impayés :** −€660k prévisionnel 2026 · €{fin.get('overdue_chasing_ht_eur', 0):,.0f} HT en retard ({fin.get('overdue_chasing_count', 0)} factures).\n"
-                f"- **Récupération rapide :** €{rec.get('fast_december_recovery_eur', 0):,} ce mois-ci + {rec.get('unsent_quotes_count', 0)} devis non envoyés (€{rec.get('unsent_quotes_ht_eur', 0):,.0f} HT).\n"
-                f"- **Dispatch & F-Gas :** {ops.get('waiting_dec1_5_jobs_with_part_in_stock', 0)} jobs en attente déblocables immédiatement · {comp.get('legal_leak_checks_overdue', 0):,} contrôles F-Gas dus."
-            )
+    @staticmethod
+    def _excerpt(hit: dict[str, Any], limit: int = 460) -> dict[str, str]:
+        label, _sep, body = str(hit.get("text", "")).partition("\n")
+        body = re.sub(r"\s*\n\s*", " ", body).strip()
+        if len(body) > limit:
+            cut = max(body.rfind(". ", 0, limit), body.rfind("; ", 0, limit))
+            body = body[: cut + 1 if cut > limit * 0.5 else limit].rstrip() + " …"
+        return {"label": label.strip(), "text": body, "source": str(hit.get("source_file") or hit.get("source_ref") or "")}
 
+    def _ai_reading(self, question: str, cards: list[dict[str, Any]], excerpts: list[dict[str, str]]) -> str:
+        """A short reading written by the AI, kept only if every large number in it comes from the data."""
         if self.vertex is None or self.vertex.mock_mode:
-            return f"{fallback_md}\n\n*Sources : {', '.join(f'`{c}`' for c in cites[:4])}*", cites
-
+            return ""
+        facts = [{"title": c["title"], "answer": c["answer"], "figures": c.get("tiles", [])} for c in cards]
+        digest = "" if cards else ceo_insights.facts_digest(self.orm)
         prompt = (
-            "Tu es le copilote stratégique IA de la Présidente (CEO) de Brévane Froid & Cuisine (sous sauvegarde : 0 embauche, 0 licenciement, capex < 10k€).\n"
-            f"Question CEO : {question}\n"
-            f"KPIs DuckDB temps réel (vérité absolue — ne modifie aucun chiffre) : {snap}\n"
-            f"Extraits sémantiques (Qdrant) : {sem_hits}\n"
-            "Réponds de manière concise, structurée avec des puces chiffrées exactes (en français ou dans la langue de la question) et cite les sources."
+            "Tu aides la Présidente de Brévane Froid & Cuisine, qui n'est pas technicienne. "
+            "L'entreprise est sous sauvegarde : aucune embauche, aucun licenciement, aucun investissement de plus de 10 000 €.\n"
+            f"Question : {question}\n"
+            f"Chiffres calculés par le code (seule vérité, à ne jamais modifier ni arrondir autrement) : {facts}\n"
+            f"Autres chiffres disponibles : {digest}\n"
+            f"Passages des documents de l'entreprise : {excerpts}\n"
+            "Écris 2 à 4 phrases simples, dans la langue de la question, qui répondent à la question et disent quoi en retenir. "
+            "N'invente aucun chiffre : n'utilise que ceux donnés ci-dessus. Si l'information manque, dis-le simplement. "
+            "Pas de jargon, pas de liste, pas de titre."
         )
-        fallback_obj = CEORagAnswer(answer_markdown=fallback_md, citations=cites)
-        ans, _cost = self.vertex.generate_structured(prompt, CEORagAnswer, False, fallback_obj)
-        cite_str = ", ".join(f"`{c}`" for c in (ans.citations or cites)[:5])
-        return f"{ans.answer_markdown}\n\n*Sources : {cite_str}*", ans.citations or cites
+        try:
+            ans, _cost = self.vertex.generate_structured(prompt, CEORagAnswer, False, CEORagAnswer(answer_markdown=""))
+        except Exception:  # noqa: BLE001
+            return ""
+        text = (ans.answer_markdown or "").strip()
+        allowed = re.sub(r"\D", "", f"{facts} {digest} {excerpts}")
+        for number in re.findall(r"\d[\d\s\u202f\u00a0.,]*\d", text):
+            digits = re.sub(r"\D", "", number)
+            if len(digits) >= 4 and digits not in allowed:
+                return ""  # a figure the data does not hold: drop the whole reading
+        return text
+
+    def answer(self, question: str) -> dict[str, Any]:
+        """Structured answer for the CEO screen: computed cards first, document passages when asked."""
+        question = (question or "").strip()
+        scored = ceo_insights.score_topics(question)
+        top_score = scored[0][1] if scored else 0
+        asked_documents = any(cue in ceo_insights.plain(question) for cue in _DOCUMENT_CUES)
+        cards = ceo_insights.insights_for(self.orm, question)
+        if top_score < 3 and (asked_documents or top_score < 2):
+            cards = []  # one vague word is not a reason to show a chart
+        excerpts: list[dict[str, str]] = []
+        if asked_documents or not cards:
+            excerpts = [self._excerpt(h) for h in self._document_hits(question)]
+        if asked_documents and excerpts and top_score < 5:
+            cards = []  # "what does the memo say about…": the passages are the answer, not a chart
+        mode = "figures" if cards else ("documents" if excerpts else "overview")
+        note = ""
+        if mode == "overview" and self.orm is not None:
+            cards = [ceo_insights.overview(self.orm)]
+            note = (
+                "Je n'ai trouvé ni chiffre ni document qui réponde exactement à cette question. "
+                "Voici la vue d'ensemble ; essayez aussi une des questions proposées."
+            )
+        reading = self._ai_reading(question, cards, excerpts)
+        citations = list(dict.fromkeys([src for c in cards for src in c.get("sources", [])] + [e["source"] for e in excerpts]))
+        return {
+            "question": question,
+            "mode": mode,
+            "cards": cards,
+            "excerpts": excerpts,
+            "reading": reading,
+            "note": note,
+            "citations": citations,
+        }
+
+    def answer_ceo_query(self, question: str) -> tuple[str, list[str]]:
+        """Plain-text version of `answer`, for the API."""
+        result = self.answer(question)
+        parts = []
+        if result["note"]:
+            parts.append(result["note"])
+        for card in result["cards"]:
+            figures = "\n".join(f"- {t['label']} : **{t['value']}** ({t['hint']})" for t in card.get("tiles", []))
+            parts.append(f"**{card['title']}**\n{card['answer']}\n{figures}".strip())
+        if result["excerpts"]:
+            parts.append(
+                "**Dans les documents de l'entreprise**\n"
+                + "\n".join(f"- {e['label']} : {e['text']}" for e in result["excerpts"])
+            )
+        if result["reading"]:
+            parts.append(f"*Lecture de l'IA :* {result['reading']}")
+        cites = result["citations"] or ["v_metric_branch_kpis"]
+        parts.append("*Sources : " + ", ".join(f"`{c}`" for c in cites[:5]) + "*")
+        return "\n\n".join(parts), cites

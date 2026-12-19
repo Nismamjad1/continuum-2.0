@@ -17,6 +17,7 @@ from src.gateway.vertex import VertexAIGateway
 from src.memory.prompt_cache_vector import TransitoryPromptCacheStore
 from src.memory.role_vector_memory import RoleScopedUnifiedMemory
 from src.memory.semantic import SemanticMemoryStore
+from src.observability.activity import ActivityFeed
 from src.observability.telemetry import AgentTraceEvent, ObservabilityLedger
 from src.ontology.build_ontology_db import build_ontology_database
 from src.ontology.langchain_tools import build_ontology_langchain_tools, export_tool_descriptions_json
@@ -51,8 +52,9 @@ TOOL_CATALOG = export_tool_descriptions_json(
 PROMPT_CACHE = TransitoryPromptCacheStore(VERTEX)
 ROLE_MEMORY = RoleScopedUnifiedMemory(VERTEX, ORM)
 OBSERVABILITY = ObservabilityLedger()
-PERSONA_GRAPH = PersonaWorkflowGraph(ORM, PROMPT_CACHE, VERTEX, PERSISTENCE)
-CEO_RAG = CEORagService(ORM, PROMPT_CACHE, VERTEX)
+ACTIVITY = ActivityFeed(PERSISTENCE)
+PERSONA_GRAPH = PersonaWorkflowGraph(ORM, PROMPT_CACHE, VERTEX, PERSISTENCE, activity=ACTIVITY)
+CEO_RAG = CEORagService(ORM, PROMPT_CACHE, VERTEX, activity=ACTIVITY)
 
 app = FastAPI(title="Brévane 2.0 Company Brain & AI Orchestrator", version="0.3.0")
 
@@ -209,6 +211,7 @@ def list_audit(limit: int = 25) -> list[dict[str, Any]]:
 @app.post("/demo/reset")
 def reset_demo() -> dict[str, str]:
     CRM.reset_demo_state()
+    ACTIVITY.reset()
     return {"status": "demo_state_reset"}
 
 
@@ -217,11 +220,23 @@ def list_notifications() -> list[dict[str, str]]:
     return CEO_RAG.get_notifications_feed()
 
 
+@app.get("/activity")
+def list_activity(limit: int = 20) -> dict[str, Any]:
+    """Live feed of what the assistants prepared and what people decided (shown on the CEO screen)."""
+    return CEO_RAG.get_activity(limit=limit)
+
+
 @app.post("/ceo/chat")
 def ceo_chat(payload: dict[str, str]) -> dict[str, Any]:
     q = (payload.get("question") or "").strip()
     ans, cites = CEO_RAG.answer_ceo_query(q)
     return {"question": q, "answer_markdown": ans, "citations": cites}
+
+
+@app.post("/ceo/answer")
+def ceo_answer(payload: dict[str, str]) -> dict[str, Any]:
+    """Structured answer: computed figures, chart data and the definition of every figure."""
+    return CEO_RAG.answer((payload.get("question") or "").strip())
 
 
 @app.get("/observability/metrics")
@@ -309,5 +324,6 @@ demo_ui = build_gradio_app(
     vertex=VERTEX,
     persona_graph=PERSONA_GRAPH,
     prompt_cache=PROMPT_CACHE,
+    ceo_rag=CEO_RAG,
 )
 app = gr.mount_gradio_app(app, demo_ui, path="/", theme=UI_THEME, css=UI_CSS, head=UI_HEAD)

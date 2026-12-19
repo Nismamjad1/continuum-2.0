@@ -41,6 +41,70 @@
 3. **No-Code 17-Node Visual Workflow Canvas (`/workflow` → `/workflows/?ui=canvas&__theme=light`):**
    - Built with **Gradio 6 `gr.Workflow`**, wiring all 6 Nisma agents + HR Safeguard capacity + DuckDB Ontology Enricher + Vertex AI EU Copilot so non-technical ops staff can inspect and run end-to-end pipelines visually.
 
+### Fused CRM: one client, one number
+
+> **Status:** built and checked offline on the raw files. Not yet loaded into the live app, which still gives each source account its own ID (`CAN-<old code>`).
+
+Paris (Sellsy) and Lyon (EBP) list the same clients twice. In the interviews, the Lyon director asks Paris to stop creating Lyon's clients again in its own CRM (`15_directeur_agence_lyon.md`).
+
+| | Before | After fusion |
+|---|---|---|
+| Client accounts | 5,381 (Sellsy 4,152 + EBP 1,229) | **5,259 clients** |
+| Duplicate accounts | 122 hidden | 122 merged (58 Paris/Lyon, 64 inside Sellsy) |
+| Paris invoices with no client code | 961 | 0 |
+| Overdue invoices (€1,935,922 TTC) | 991 client codes + 51 invoices with no code | 1,005 clients, every invoice named |
+| Lyon jobs linked to a machine | 54% | 96% |
+| Lyon clients with an email | 0 | 809 of 1,229 (777 rebuilt from the mailbox, to confirm) |
+| Won quotes linked to their invoice (contracts excluded) | no shared number | 1,235 of 1,292 (96%) |
+
+**Merge rule:** same SIRET (90 cases), or same phone **and** address with no conflicting SIRET (32 cases). Phone alone is refused: 762 pairs of different companies share one. Old codes are always kept, and a person approves each merge.
+
+**Checks:** 176 invoices had a different client code from their own job, and the merge explains all 176. Overdue totals match the raw files to the cent. The email method was right 2,097 times out of 2,098 on Paris clients, where the true answer is known.
+
+### Fused ontology: how sales and repair connect
+
+This extends the three YAML ontologies above with one shared client and the links missing between systems.
+
+```mermaid
+flowchart LR
+    SEL["Sellsy<br/>Paris clients"] --> CL
+    EBP["EBP<br/>Lyon clients"] --> CL
+    CL(["Client<br/>one number, old codes kept"])
+    CL -- owns --> MA["Machine"]
+    CL -- signs --> CO["Contract"]
+    CO -- covers --> MA
+    CL -- "asks for" --> QU["Quote"]
+    CL -- reports --> JO["Job"]
+    JO -- "is about" --> MA
+    JO -- uses --> PA["Part"]
+    JO -- "quote needed" --> QU
+    JO -- billed --> IN["Invoice"]
+    QU -- "won" --> IN
+    QU -- "won" --> CO
+    JO -- claims --> WA["Warranty claim"]
+    ME["Message<br/>email, Teams, call"] -- opens --> RE["Request<br/>owner, deadline"]
+    RE -- "is about" --> JO
+```
+
+| Object | What it is | Its number | Source that wins |
+|---|---|---|---|
+| Client | A place served, with one address | `BRV-00001` (new) | Fused list |
+| Machine | One device at a client | `EQ-` | Machine file |
+| Contract | What is included, and until when | `CT-` | Contract file |
+| Quote | An offer with a price and a status | `DV` / `DLY-` | Quote file |
+| Job | One visit: breakdown, return, leak check, installation | `INT-IDF-` / `LY..-` | App (Paris), job sheet (Lyon) |
+| Part | A catalogue item with its stock | `ref` | Parts catalogue |
+| Invoice | An amount due for a job, quote or contract | `FA` / `LY-F` | Sage (Paris), EBP (Lyon) |
+| Warranty claim | Money owed by a manufacturer | `GAR-` | Warranty file |
+| Message | An email, Teams post or call | message ID | Mailbox, Teams, Aircall |
+| Request | What someone needs, with an owner and a deadline | new | Created by the agent |
+
+**Lifecycles covered** (Dec 2024 to Nov 2026):
+- **Sales:** 4,864 quotes asked → 4,830 sent → 1,603 won (€16.1M) → invoice or contract → payment or renewal.
+- **Repair:** 33,046 breakdowns → 31,589 visits → 21,696 fixed first time, the rest need a part, a return or a quote → report → invoice → payment.
+
+**Rule for the company memory:** contracts, unpaid bills and open quotes are always calculated from their source file, never copied by hand.
+
 ---
 
 ## 3. Live Proof & How to Test in 60 Seconds

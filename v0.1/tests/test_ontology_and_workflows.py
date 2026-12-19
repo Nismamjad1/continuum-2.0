@@ -190,3 +190,18 @@ def test_8step_persona_graph_guardrails_and_prompts() -> None:
         json={"role": "collections", "agency": "ALL", "debtor_group": "GROUP_4_STOPPED_HUMAN_CALL"},
     ).json()
     assert any("GROUP_4_HUMAN_CALL_ONLY" in c for c in col_res["state"]["checks"])
+
+
+def test_ceo_rag_chat_and_notifications() -> None:
+    notifs = client.get("/notifications").json()
+    assert len(notifs) == 4
+    cats = {n["category"] for n in notifs}
+    assert "Paiements & Recouvrement" in cats
+    assert "Contrôles Annuels F-Gas" in cats
+
+    burn = client.post("/ceo/chat", json={"question": "What is the current burn rate?"}).json()
+    assert "660k" in burn["answer_markdown"] or "EBITDA" in burn["answer_markdown"]
+    assert len(burn["citations"]) >= 1
+
+    recov = client.post("/ceo/chat", json={"question": "What is the recovery rate of the revenues?"}).json()
+    assert "133,838" in recov["answer_markdown"] or "devis" in recov["answer_markdown"]

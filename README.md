@@ -84,7 +84,7 @@ Paris (Sellsy) and Lyon (EBP) list the same clients twice. In the interviews, th
 
 One model built from three sources: the app's YAML files (operations, clients, KPIs), the fused CRM, and our analysis of 37,462 emails, 10,830 Teams messages and 93,113 calls.
 
-**Solid lines are live** in the app's graph. **Dotted lines are new.** The app's code now adds the merged client, job to machine and quote to invoice links; the others are still to load. The links in the second table were tested on the raw files; requests and decisions are a design only.
+**Solid lines are live** in the app's graph. **Dotted lines are new.** The app's code now adds the merged client, job to machine and quote to invoice links; the others are still to load. The links in the second table were tested on the raw files; requests and decisions are a design only. The complaint, stock and job brief links were tested on past jobs and are not in the app yet.
 
 ```mermaid
 flowchart LR
@@ -106,6 +106,12 @@ flowchart LR
     RE -. "is about" .-> JO
     RE -. "belongs to" .-> PE["Person"]
     RE -. "repeated 3 times" .-> DE["Decision"]
+    JO -. "starts from" .-> CP["Complaint"]
+    CP -. "points to" .-> PA
+    PA -. "held in" .-> ST["Van and warehouse stock"]
+    JO -. "prepared by" .-> BR["Job brief"]
+    BR -. lists .-> PA
+    BR -. "sent to" .-> PE
 ```
 
 #### Objects
@@ -124,6 +130,9 @@ flowchart LR
 | Message | `Interaction` | message ID | Aircall, mailbox, Teams | 93,113 calls; emails and Teams are new |
 | Request | new | created by the agent | Message that opened it | New |
 | Decision | new | created by the agent | Person who decided | New |
+| Complaint | new | one of about 40 recurring fault phrases | The client's own words, kept as said | New, tested on past jobs |
+| Stock | new | technician + part, or warehouse + part | Van stock and warehouse stock files | 2,480 van lines (62 vans), 571 warehouse lines; today a KPI only |
+| Job brief | new | one per job, created by code | Job, machine, contract, history and stock | New, tested on past jobs |
 
 #### New links that close the gaps
 
@@ -135,6 +144,8 @@ flowchart LR
 | Paris breakdown email → Job | Sender address, within 48 h | 4,775 of 5,468 (87%) |
 | Lyon breakdown email → Job | Sender domain + client name, within 48 h | 1,331 of 1,792 (74%) |
 | Warehouse request → Job | Technician + day + part | 2,496 of 2,555 (98%) |
+| Complaint + machine type + brand → Part | Count of the parts that fixed the same complaint on jobs before September 2026 | Tested on 1,290 breakdowns of September to November 2026: right kind of part in the top 3 for 91%, exact reference for 66% |
+| Job brief → Stock | Each listed part is looked up in the technician's van, then in the agency warehouse | The 2019 van kit holds the needed part for 29% of these jobs; the kit plus 5 listed parts for 81% |
 
 #### Two lifecycles on one model
 
@@ -157,6 +168,44 @@ They meet twice: a technician's "quote needed" starts a sale, and a sale adds a 
 4. If the answer is already written in a company document, the agent gives it with its source.
 5. The same question three times becomes a decision for one named person.
 6. If a message could match two jobs, the agent asks. It never guesses.
+7. Code chooses the parts by counting past jobs. The AI only matches the client's words to a known complaint and writes the brief.
+8. The planner still chooses the technician. The brief never assigns a job.
+
+#### Agent workflow: one breakdown, from the call to the technician
+
+Today a dispatch message gives the place and the kind of machine, nothing else, and the van kit dates from 2019. This workflow sends each technician one brief per job. It is **tested on past jobs and is not in the live app yet**.
+
+```mermaid
+flowchart LR
+    A["1. Client calls or writes<br/>(words kept as said)"] --> B["2. AI matches the words<br/>to a known complaint"]
+    B --> C["3. Planner picks the machine<br/>and the technician (person)"]
+    C --> D["4. Code builds the job brief:<br/>history, contract, 5 parts to take"]
+    D --> E["5. Warehouse sets<br/>the parts aside"]
+    E --> F["6. Technician opens<br/>one link on the phone"]
+    F --> G["7. Voice report names<br/>the part really used"]
+    G -. "improves the next guess" .-> D
+```
+
+| The brief contains | Where it comes from |
+|---|---|
+| Client, address, contact, time slot | Client file and planning |
+| Machine: type, brand, model, where it stands | Machine file |
+| The client's fault description | The call or email, word for word |
+| Last visits on this machine | Job history |
+| Contract plan and warranty | Contract file and start date |
+| Parts to take, and where each one is | Past jobs, van stock, warehouse stock |
+
+| Machine | Client says | Part that fixed it in the past |
+|---|---|---|
+| Ice machine | Hollow ice, or water instead of ice | Water inlet valve 63%, drain pump 37% |
+| Dishwasher | Very loud noise | Drain pump 100% |
+| Dishwasher | Not heating | Booster heater 50%, relay 33%, heating element 13% |
+| Oven | Doesn't drain | Water inlet valve 100% |
+| Fridge or display case | Won't start | Start capacitor 49%, control board 40%, compressor 11% |
+
+**Why it matters:** 971 breakdowns of September to November 2026 ended with "part to order" and a return visit. For 314 of them the part was on the 5-part list and is in the agency's own warehouse, counted with today's stock because past stock isn't recorded. A return visit costs a median 43 minutes of driving.
+
+**Limits:** only jobs with a recorded part could be tested, and most solved breakdowns have none. Without the machine's brand, the exact part is in the top 3 for only 36% of jobs. The test ran before the new Lyon job → Machine link, so Lyon should improve but hasn't been re-tested.
 
 ---
 

@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from src.gateway.vertex import VertexAIGateway
 from src.memory.prompt_cache_vector import TransitoryPromptCacheStore
 from src.ontology.orm import BrevaneOntologyORM
+from src.orchestrator.voice_report import JOB_REPORT_PROMPT_SUFFIX, JobReportFields, JobReportReader, normalize, parse_minutes
 from src.persistence.store import PersistenceStore
 from src.prompts.templates import PROMPT_TEMPLATES, build_prompt
 
@@ -150,6 +151,7 @@ class PersonaWorkflowGraph:
         self.prompt_cache = prompt_cache
         self.vertex = vertex
         self.persistence = persistence
+        self.job_reader = JobReportReader(orm)
         db_path = Path(checkpoint_db)
         db_path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(db_path), check_same_thread=False)
@@ -202,6 +204,20 @@ class PersonaWorkflowGraph:
         if tpl_id is None or not text:
             return {"fields": {"mode": "plain_code_no_extraction", "role": role}}
 
+        if role == "technician":
+            # Voice job report: code reads the transcript first, the AI may refine the wording.
+            # If the AI is off or fails, the code reading is used as it is.
+            code_read = self.job_reader.read(text)
+            prompt = (
+                build_prompt(tpl_id, {"agency": state.get("agency", "ALL"), "client_hint": state.get("client", "")}, text)
+                + JOB_REPORT_PROMPT_SUFFIX
+            )
+            job_fields, cost = self.vertex.generate_structured(prompt, JobReportFields, False, code_read)
+            return {
+                "fields": job_fields.model_dump(),
+                "estimated_cost_eur": round(state.get("estimated_cost_eur", 0.0) + cost, 5),
+            }
+
         fallback = ExtractedFieldsOutput(
             who=state.get("client") or "à vérifier",
             machine="Équipement frigorifique (à vérifier dans parc_equipements)",
@@ -226,10 +242,49 @@ class PersonaWorkflowGraph:
         checks = list(state.get("checks", []))
         facts: dict[str, Any] = {"agency": agency, "role": role, "citations": []}
 
+        lookup_branch = agency
+        if role == "technician":
+            # The client is the one named in the report, unless the user typed one.
+            found = self.job_reader.resolve_client(
+                state.get("text", ""),
+                agency,
+                explicit=client_query,
+                ai_who=str(state.get("fields", {}).get("who") or ""),
+            )
+            facts["client_match"] = found
+            lookup_branch = "ALL"  # the client named decides the agency, not the radio button
+            if found.get("client_ref"):
+                client_query = found["client_ref"]
+                if found.get("also_named"):
+                    checks.append(
+                        f"CLIENT_TO_CONFIRM: plusieurs clients cités — {found.get('name')} retenu, aussi cité : "
+                        + " / ".join(found["also_named"])
+                    )
+                elif found.get("match") == "proche":
+                    checks.append(f"CLIENT_TO_CONFIRM: nom approchant — {found.get('name')}")
+                elif found.get("similar_count"):
+                    checks.append(
+                        f"CLIENT_TO_CONFIRM: {found.get('name')} retenu, {found['similar_count']} autres clients ont un nom proche"
+                    )
+            elif not client_query:
+                names = " / ".join(found.get("candidates", [])) or "aucun client reconnu dans le compte-rendu"
+                checks.append(f"CLIENT_TO_CONFIRM: {names}")
+
         if client_query:
-            matches = self.orm.get_client_graph(client_query=client_query, branch=agency, limit=3)
+            matches = self.orm.get_client_graph(client_query=client_query, branch=lookup_branch, limit=3)
             if matches:
-                c = matches[0]
+                c = next((m for m in matches if m.client_ref == client_query), None)
+                if c is None and role == "technician":
+                    # A typed name: the exact name first, then the user's own agency, then the first found.
+                    typed = normalize(str(client_query), keep_periods=False)
+                    home = {"PARIS": "Gennevilliers", "LYON": "Vénissieux"}.get(str(agency or "").upper())
+                    c = next((m for m in matches if normalize(m.name or "", keep_periods=False) == typed), None) or next(
+                        (m for m in matches if getattr(m, "branch", None) == home), None
+                    )
+                c = c or matches[0]
+                if role == "technician" and len(matches) > 1 and c.client_ref != client_query:
+                    others = " / ".join(f"{m.name} ({m.client_ref})" for m in matches if m.client_ref != c.client_ref)
+                    checks.append(f"CLIENT_TO_CONFIRM: {c.name} retenu, autres possibles : {others}")
                 facts["client_360"] = c.model_dump()
                 facts["citations"].append(c.source_ref)
                 # Fetch active contract tier if present
@@ -246,7 +301,25 @@ class PersonaWorkflowGraph:
 
         # Verify part existence in catalogue_pieces if provided
         part_ref = (state.get("part_ref") or state.get("fields", {}).get("part_ref") or "").strip()
-        if part_ref:
+        if role == "technician":
+            # Every part named in the report (or typed) is checked in the catalogue.
+            fields = state.get("fields", {})
+            # Billed: parts said in the report or typed by the user. A reference that only the AI
+            # produced (not found in the words) is never billed: it is shown for confirmation.
+            parts, unknown = self.job_reader.find_parts(state.get("text", ""), [state.get("part_ref") or ""])
+            billed = {normalize(p["part_ref"], keep_periods=False) for p in parts}
+            ai_refs = [str(r or "").strip() for r in [fields.get("part_ref"), *(fields.get("part_refs") or [])]]
+            for ref in dict.fromkeys(r for r in ai_refs if r and normalize(r, keep_periods=False) not in billed):
+                checks.append(f"PART_READ_BY_AI ({ref}): non retrouvée dans le compte-rendu — non facturée, à confirmer")
+            facts["parts_verified"] = parts
+            if parts:
+                facts["part_verified"] = parts[0]
+            facts["citations"].extend(f"catalogue_pieces:{p['part_ref']}" for p in parts)
+            checks.extend(f"PART_NOT_FOUND ({ref}): à vérifier dans catalogue_pieces" for ref in unknown)
+            to_order = self.job_reader.parts_not_fitted(state.get("text", ""))
+            facts["parts_to_order"] = [{"part_ref": p["part_ref"], "label": (p.get("label") or "").strip()} for p in to_order]
+            checks.extend(f"PART_TO_ORDER ({p['part_ref']}): citée comme manquante ou à commander — non facturée" for p in to_order)
+        elif part_ref:
             rows = self.orm._query_dicts(
                 "SELECT part_ref, label, sell_ht_eur, stock_idf, stock_lyon FROM node_part WHERE part_ref = ?",
                 [part_ref],
@@ -300,8 +373,28 @@ class PersonaWorkflowGraph:
 
         # Guardrail 1: AI never computes a price — deterministic rate card for Technician
         if role == "technician":
-            part_ref = (state.get("part_ref") or "").strip()
-            valid_parts = [part_ref] if facts.get("part_verified", {}).get("sell_ht_eur") is not None else []
+            valid_parts = [p["part_ref"] for p in facts.get("parts_verified", []) if p.get("sell_ht_eur") is not None]
+            # Minutes on site: typed by the user > said in the report > read by the AI > 1 hour by default (flagged).
+            def _whole(value: Any) -> int:
+                try:
+                    return max(0, int(float(value or 0)))
+                except (TypeError, ValueError, OverflowError):
+                    return 0
+
+            typed_min = _whole(state.get("duration_min"))
+            said_min = parse_minutes(state.get("text", "")) or 0
+            ai_min = _whole(state.get("fields", {}).get("minutes"))
+            if typed_min > 0:
+                minutes, minutes_source = typed_min, "saisi"
+                if typed_min > 600:
+                    checks.append(f"DURATION_TO_CONFIRM: {typed_min} min saisies, soit plus de 10 heures — à confirmer")
+            elif said_min > 0:
+                minutes, minutes_source = said_min, "dit"
+            elif 5 <= ai_min <= 600:
+                minutes, minutes_source = ai_min, "lu par l'IA"
+                checks.append(f"DURATION_READ_BY_AI: {ai_min} min lues par l'IA, non retrouvées mot pour mot — à confirmer")
+            else:
+                minutes, minutes_source = 60, "par défaut"
             # Look up actual contract tier if client has one
             tier = "NONE"
             if c360.get("client_ref"):
@@ -313,12 +406,25 @@ class PersonaWorkflowGraph:
                     tier = str(c_rows[0]["tier"]).upper()
             price = self.orm.compute_deterministic_job_price(
                 branch=c360.get("branch") or state.get("agency", "PARIS"),
-                duration_min=int(state.get("duration_min") or state.get("fields", {}).get("minutes") or 60),
+                duration_min=minutes,
                 contract_tier=tier,
                 part_refs=valid_parts,
             )
             facts["deterministic_invoice"] = price.model_dump()
             facts["citations"].append(price.pricing_rule_ref)
+            report, quote, report_checks = self.job_reader.assemble(
+                text=state.get("text", ""),
+                fields=state.get("fields", {}),
+                facts=facts,
+                minutes=minutes,
+                minutes_source=minutes_source,
+                request_id=state.get("request_id", ""),
+                job_date=state.get("job_date", ""),
+            )
+            facts["job_report"] = report
+            if quote:
+                facts["quote_request"] = quote
+            checks.extend(report_checks)
 
         # Guardrail 2: Jobs older than 6 weeks are flagged
         job_dt_str = (state.get("job_date") or "").strip()
@@ -405,6 +511,20 @@ class PersonaWorkflowGraph:
             tone="professionnel_fr",
             citations=citations,
         )
+        if role == "technician" and facts.get("job_report"):
+            rep = facts["job_report"]
+            bits = [
+                f"{rep['machine']} : {rep['fault']}",
+                rep["work_done"],
+                f"{rep['result']}, {rep['duration_min']} min sur place",
+                f"Suite à donner : {rep['follow_up']}" if rep["follow_up"] else "",
+            ]
+            fallback = DraftMessageOutput(
+                subject_fr=f"Compte-rendu d'intervention · {rep['client_name']}",
+                draft_fr=" ".join(f"{b.strip().rstrip('.')}." for b in bits if b and b.strip()),
+                tone="compte_rendu_terrain",
+                citations=citations,
+            )
         prompt = build_prompt(tpl_id, {"facts": facts, "checks": checks}, state.get("text", ""))
         out, cost = self.vertex.generate_structured(prompt, DraftMessageOutput, False, fallback)
         if not out.citations:
@@ -452,11 +572,17 @@ class PersonaWorkflowGraph:
             "estimated_cost_eur": state.get("estimated_cost_eur", 0.0),
             "citations": state.get("draft", {}).get("citations", []),
         }
+        facts = state.get("facts", {})
+        for key in ("job_report", "quote_request"):
+            if facts.get(key):
+                record[key] = facts[key]
         saved = self.persistence.append_audit(record)
         return {"audit_record": saved, "next_reminder_date": next_rem}
 
     def run_persona(self, payload: dict[str, Any]) -> dict[str, Any]:
         cfg = {"configurable": {"thread_id": payload["request_id"]}}
+        text = payload.get("text")
+        payload = {**payload, "text": text if isinstance(text, str) else ("" if text is None else str(text))}
         result = self.graph.invoke(payload, config=cfg)
         snap = self.graph.get_state(cfg)
         return {
@@ -467,6 +593,8 @@ class PersonaWorkflowGraph:
 
     def decide_persona(self, thread_id: str, decision: str, approver: str, note: str = "") -> dict[str, Any]:
         cfg = {"configurable": {"thread_id": thread_id}}
+        if not self.graph.get_state(cfg).values:
+            raise LookupError(f"unknown request: {thread_id}")
         payload = {"decision": decision, "approver": approver, "note": note}
         result = self.graph.invoke(Command(resume=payload), config=cfg)
         return {"status": "COMPLETED", "thread_id": thread_id, "state": result}

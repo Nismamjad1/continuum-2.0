@@ -1,0 +1,225 @@
+version: "1.0"
+ontology: "brevane_internal_metrics_ontology"
+description: "Canonical registry of internal metadata metrics, deterministic SQL formulas, and operational thresholds across Finance, Operations, Contracts, Inventory, HR, and Client Interactions."
+scope: "internal_metrics"
+
+metric_groups:
+  - id: "financial_and_collections"
+    label: "Finance, Invoicing & Payment Chasing"
+    owner_roles: ["DAF", "Chargée de recouvrement", "Présidente"]
+  - id: "field_operations"
+    label: "Field Operations & Repeat Visits"
+    owner_roles: ["Directeur des opérations", "Planificateur", "Technicien"]
+  - id: "commercial_and_contracts"
+    label: "Sales Pipeline, Quotes & Maintenance Contracts"
+    owner_roles: ["Commercial terrain", "ADV devis", "Directeur d'agence"]
+  - id: "inventory_and_warranty"
+    label: "Parts, Van Kits & Manufacturer Warranties"
+    owner_roles: ["Acheteuse garanties", "Magasin"]
+  - id: "workforce_and_hr"
+    label: "HR, Capacity & Safeguard Constraints"
+    owner_roles: ["Présidente", "Directeur des opérations", "RH"]
+  - id: "client_interactions"
+    label: "Aircall, Email & Teams Service Levels"
+    owner_roles: ["Responsable service client", "Chargé(e) de clientèle SAV"]
+
+metrics:
+  - metric_id: "dso_days"
+    group: "financial_and_collections"
+    label: "Days Sales Outstanding (DSO proxy)"
+    unit: "days"
+    direction: "lower_is_better"
+    threshold_warn: 45.0
+    threshold_critical: 55.0
+    source_tables: ["factures_idf_sage", "factures_lyon_ebp"]
+    formula_sql: "AVG(DATEDIFF('day', invoice_date, paid_date)) WHERE paid_date IS NOT NULL"
+
+  - metric_id: "unpaid_receivables_eur"
+    group: "financial_and_collections"
+    label: "Total Unpaid Invoices (HT)"
+    unit: "EUR"
+    direction: "lower_is_better"
+    threshold_warn: 1500000.0
+    threshold_critical: 2500000.0
+    source_tables: ["factures_idf_sage", "factures_lyon_ebp"]
+    formula_sql: "SUM(amount_ht_eur) WHERE paid_date IS NULL"
+
+  - metric_id: "overdue_payment_chasing_count"
+    group: "financial_and_collections"
+    label: "Overdue Unpaid Invoices Requiring Chasing"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 200
+    threshold_critical: 500
+    source_tables: ["factures_idf_sage", "factures_lyon_ebp"]
+    formula_sql: "COUNT(*) WHERE paid_date IS NULL AND due_date < DATE '2026-12-01'"
+
+  - metric_id: "unbilled_completed_operations"
+    group: "field_operations"
+    label: "Completed Interventions With No Matching Invoice"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 50
+    threshold_critical: 200
+    source_tables: ["interventions_idf", "interventions_lyon", "factures_idf_sage", "factures_lyon_ebp"]
+    formula_sql: "COUNT(*) FROM node_operation o LEFT JOIN node_invoice i ON o.operation_id = i.operation_id WHERE o.status = 'completed' AND i.invoice_id IS NULL"
+
+  - metric_id: "repeat_visit_rate_pct"
+    group: "field_operations"
+    label: "Repeat Visit Rate (Revisite / Retour %)"
+    unit: "percent"
+    direction: "lower_is_better"
+    threshold_warn: 15.0
+    threshold_critical: 20.0
+    source_tables: ["interventions_idf", "interventions_lyon"]
+    formula_sql: "100.0 * SUM(CASE WHEN op_type = 'revisite' THEN 1 ELSE 0 END) / COUNT(*)"
+
+  - metric_id: "first_time_fix_rate_pct"
+    group: "field_operations"
+    label: "First-Time Fix Rate (Résolu %)"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 75.0
+    threshold_critical: 65.0
+    source_tables: ["interventions_idf", "interventions_lyon"]
+    formula_sql: "100.0 * SUM(CASE WHEN result = 'resolved' THEN 1 ELSE 0 END) / COUNT(*)"
+
+  - metric_id: "quote_win_rate_pct"
+    group: "commercial_and_contracts"
+    label: "Commercial Quote Win Rate"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 35.0
+    threshold_critical: 30.0
+    source_tables: ["devis"]
+    formula_sql: "100.0 * SUM(CASE WHEN status = 'accepte' THEN 1 ELSE 0 END) / COUNT(*)"
+
+  - metric_id: "quote_send_lag_days"
+    group: "commercial_and_contracts"
+    label: "Mean Days From Quote Request to Send"
+    unit: "days"
+    direction: "lower_is_better"
+    threshold_warn: 3.0
+    threshold_critical: 7.0
+    source_tables: ["devis"]
+    formula_sql: "AVG(DATEDIFF('day', date_demande, date_envoi)) WHERE date_envoi IS NOT NULL"
+
+  - metric_id: "ghosted_quote_pipeline_eur"
+    group: "commercial_and_contracts"
+    label: "No-Response Quote Pipeline (sans_reponse HT)"
+    unit: "EUR"
+    direction: "lower_is_better"
+    threshold_warn: 5000000.0
+    threshold_critical: 15000000.0
+    source_tables: ["devis"]
+    formula_sql: "SUM(amount_ht_eur) WHERE status = 'sans_reponse'"
+
+  - metric_id: "contract_penetration_pct"
+    group: "commercial_and_contracts"
+    label: "Client Maintenance Contract Penetration"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 40.0
+    threshold_critical: 30.0
+    source_tables: ["clients_idf_sellsy", "clients_lyon_ebp", "contrats_maintenance"]
+    formula_sql: "100.0 * COUNT(DISTINCT c.client_ref) / COUNT(DISTINCT cl.client_ref)"
+
+  - metric_id: "expired_express_renewal_eur"
+    group: "commercial_and_contracts"
+    label: "Annual Value Lost to Unchased Express Renewals"
+    unit: "EUR"
+    direction: "lower_is_better"
+    threshold_warn: 100000.0
+    threshold_critical: 250000.0
+    source_tables: ["contrats_maintenance"]
+    formula_sql: "SUM(annual_ht_eur) WHERE status = 'échu non renouvelé'"
+
+  - metric_id: "van_kit_stockout_lines"
+    group: "inventory_and_warranty"
+    label: "Van Stock Lines Below Target Kit Quantity"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 200
+    threshold_critical: 500
+    source_tables: ["stock_vehicules"]
+    formula_sql: "COUNT(*) WHERE quantite < quantite_cible_kit"
+
+  - metric_id: "warranty_recovery_rate_pct"
+    group: "inventory_and_warranty"
+    label: "Manufacturer Warranty Claim Acceptance Rate"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 70.0
+    threshold_critical: 50.0
+    source_tables: ["garanties_constructeur"]
+    formula_sql: "100.0 * SUM(CASE WHEN status = 'acceptée' THEN 1 ELSE 0 END) / COUNT(*)"
+
+  - metric_id: "active_headcount"
+    group: "workforce_and_hr"
+    label: "Active Staff Headcount (Safeguard: Zero Hire / Zero Fire)"
+    unit: "people"
+    direction: "neutral"
+    threshold_warn: 155
+    threshold_critical: 160
+    source_tables: ["salaries"]
+    formula_sql: "COUNT(*) WHERE date_sortie IS NULL"
+
+  - metric_id: "aircall_answer_rate_pct"
+    group: "client_interactions"
+    label: "Aircall Incoming Call Answer Rate"
+    unit: "percent"
+    direction: "higher_is_better"
+    threshold_warn: 90.0
+    threshold_critical: 85.0
+    source_tables: ["appels_aircall"]
+    formula_sql: "100.0 * SUM(CASE WHEN answered THEN 1 ELSE 0 END) / COUNT(*)"
+
+  - metric_id: "debtor_group3_emi_eur"
+    group: "financial_and_collections"
+    label: "Stretched Debtors (Group 3: >2 Months Usual Pay -> EMI Plan)"
+    unit: "EUR"
+    direction: "lower_is_better"
+    threshold_warn: 500000.0
+    threshold_critical: 1000000.0
+    source_tables: ["factures_idf_sage", "factures_lyon_ebp"]
+    formula_sql: "SUM(overdue_ttc_eur) FROM v_nisma_debtor_4_groups WHERE debtor_group = 'GROUP_3_STRETCHED_EMI'"
+
+  - metric_id: "debtor_group4_human_only_eur"
+    group: "financial_and_collections"
+    label: "Stopped Paying 6m+ (Group 4: Human Call Only, Never Auto-Email)"
+    unit: "EUR"
+    direction: "lower_is_better"
+    threshold_warn: 150000.0
+    threshold_critical: 300000.0
+    source_tables: ["factures_idf_sage", "factures_lyon_ebp"]
+    formula_sql: "SUM(overdue_ttc_eur) FROM v_nisma_debtor_4_groups WHERE debtor_group = 'GROUP_4_STOPPED_HUMAN_CALL'"
+
+  - metric_id: "lyon_credit_limit_breach_clients"
+    group: "financial_and_collections"
+    label: "Lyon Overdue Clients Exceeding Encours Autorisé"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 5
+    threshold_critical: 15
+    source_tables: ["clients_lyon_ebp", "factures_lyon_ebp"]
+    formula_sql: "COUNT(*) FROM v_nisma_debtor_4_groups WHERE credit_limit_breach = TRUE"
+
+  - metric_id: "fgas_uninspected_machines_over_5t"
+    group: "commercial_and_contracts"
+    label: "No-Contract Machines >5t CO2 Eq Missing 12m Legal Leak Check"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 500
+    threshold_critical: 2000
+    source_tables: ["parc_equipements"]
+    formula_sql: "COUNT(*) FROM v_nisma_fgas_leak_opportunities"
+
+  - metric_id: "waiting_jobs_with_part_in_stock"
+    group: "inventory_and_warranty"
+    label: "Dec 1-5 Waiting Jobs Whose Required Part Is Already In Warehouse Stock"
+    unit: "count"
+    direction: "lower_is_better"
+    threshold_warn: 5
+    threshold_critical: 10
+    source_tables: ["interventions_planifiees", "stock_magasins"]
+    formula_sql: "COUNT(*) FROM v_nisma_waiting_jobs_in_stock"

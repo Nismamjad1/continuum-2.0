@@ -1,0 +1,213 @@
+version: "1.0"
+ontology: "brevane_client_interaction_ontology"
+description: "Canonical ontology of clients, client segments, geographic regions, and every client interaction channel at Brévane Froid & Cuisine SAS."
+scope: "client_interaction"
+source_tables:
+  - "clients_idf_sellsy"
+  - "clients_lyon_ebp"
+  - "appels_aircall"
+  - "messagerie/courriels.jsonl"
+  - "messagerie/teams.jsonl"
+  - "interventions_idf"
+  - "interventions_lyon"
+  - "devis"
+  - "factures_idf_sage"
+  - "factures_lyon_ebp"
+  - "contrats_maintenance"
+  - "parc_equipements"
+
+client_entity:
+  canonical_id_format: "CAN-{source_id}"
+  branches:
+    Gennevilliers: {code: "IDF", site: "Gennevilliers", id_prefix: "CLI-", crm: "Sellsy", erp: "Sage 100"}
+    Vénissieux: {code: "LYON", site: "Vénissieux", id_prefix: "411LY", crm: "EBP", erp: "EBP"}
+  identity_fields:
+    - client_ref
+    - name
+    - group_brand # enseigne_groupe (IDF only)
+    - segment
+    - postal_code
+    - city
+    - region
+    - dept
+    - siret_norm
+    - phone
+    - email # IDF only
+    - contact_name # IDF only
+    - credit_limit_eur # Lyon only (Encours autorisé)
+    - created_date
+    - is_active
+    - advisor_rep # commercial_id (IDF) / Représentant (Lyon)
+  lifecycle_stages: ["prospect", "active", "inactive", "churned"]
+  relationship_types:
+    - type: "CLIENT_HAS_CONTRACT"
+      target: "Contract"
+      join_key: "client_ref"
+    - type: "CLIENT_HAS_EQUIPMENT"
+      target: "Equipment"
+      join_key: "client_ref"
+    - type: "CLIENT_HAS_OPERATION"
+      target: "Operation"
+      join_key: "client_ref"
+    - type: "CLIENT_HAS_QUOTE"
+      target: "Quote"
+      join_key: "client_ref"
+    - type: "CLIENT_HAS_INVOICE"
+      target: "Invoice"
+      join_key: "client_ref"
+    - type: "CLIENT_HAS_INTERACTION"
+      target: "Interaction"
+      join_key: "client_ref"
+
+client_segments:
+  Restaurant indépendant:
+    label_fr: "Restaurant indépendant"
+    canonical: "independent_restaurant"
+    source_values:
+      clients_idf_sellsy: ["Restaurant indépendant"]
+      clients_lyon_ebp: ["RESTAURANT"]
+  Café-bar-brasserie:
+    label_fr: "Café-bar-brasserie"
+    canonical: "cafe_bar_brasserie"
+    source_values:
+      clients_idf_sellsy: ["Café-bar-brasserie"]
+      clients_lyon_ebp: ["CAFÉ-BAR-BRASSERIE"]
+  Restauration (rapide / collective):
+    label_fr: "Restauration rapide / collective"
+    canonical: "quick_service_institutional"
+    source_values:
+      clients_idf_sellsy: ["Restauration rapide", "Restauration collective"]
+      clients_lyon_ebp: ["RESTAURATION"]
+  Boulangerie-pâtisserie:
+    label_fr: "Boulangerie-pâtisserie"
+    canonical: "bakery"
+    source_values:
+      clients_idf_sellsy: ["Boulangerie-pâtisserie"]
+      clients_lyon_ebp: ["BOULANGERIE-PÂTISSERIE"]
+  Supérette / commerce alimentaire:
+    label_fr: "Supérette / commerce alimentaire"
+    canonical: "grocery_convenience"
+    source_values:
+      clients_idf_sellsy: ["Supérette / commerce alimentaire"]
+      clients_lyon_ebp: ["SUPÉRETTE"]
+  Hôtel:
+    label_fr: "Hôtel"
+    canonical: "hotel"
+    source_values:
+      clients_idf_sellsy: ["Hôtel"]
+      clients_lyon_ebp: ["HÔTEL"]
+  Traiteur / laboratoire:
+    label_fr: "Traiteur / laboratoire"
+    canonical: "caterer_lab"
+    source_values:
+      clients_idf_sellsy: ["Traiteur / laboratoire"]
+      clients_lyon_ebp: ["TRAITEUR"]
+
+regions:
+  Paris (75):
+    dept_prefix: ["75"]
+    branch_scope: "Gennevilliers"
+  Petite Couronne (92-94):
+    dept_prefix: ["92", "93", "94"]
+    branch_scope: "Gennevilliers"
+  Grande Couronne (77/78/91/95):
+    dept_prefix: ["77", "78", "91", "95"]
+    branch_scope: "Gennevilliers"
+  Lyon Métropole (69):
+    dept_prefix: ["69"]
+    branch_scope: "Vénissieux"
+  Other / cross-branch:
+    dept_prefix: []
+    branch_scope: "unknown"
+
+interaction_channels:
+  phone:
+    label_fr: "Téléphone (Aircall)"
+    source_files: ["telephonie/appels_aircall.csv"]
+    fields: ["date_heure", "file", "numero_appelant", "client_ref", "attente_s", "decroche", "duree_s", "agent", "motif", "note"]
+  email:
+    label_fr: "E-mail (boîtes partagées)"
+    source_files: ["messagerie/courriels.jsonl"]
+    fields: ["id", "thread", "boite", "date", "de", "a", "objet", "corps", "pieces_jointes"]
+  teams:
+    label_fr: "Microsoft Teams (dispatch)"
+    source_files: ["messagerie/teams.jsonl"]
+    fields: ["id", "canal", "date", "auteur", "texte", "reponse_a"]
+  whatsapp:
+    label_fr: "WhatsApp"
+    source_files: ["interventions/interventions_lyon.csv"]
+    field: "Canal = WhatsApp"
+  field_app:
+    label_fr: "Application terrain"
+    source_files: ["interventions/interventions_idf.csv"]
+    field: "rapport = app"
+  field_paper:
+    label_fr: "Bon papier"
+    source_files: ["interventions/interventions_lyon.csv"]
+    field: "re-saisie manuelle dans EBP/Excel"
+
+interaction_types:
+  call:
+    label: "Appel entrant / sortant"
+    channel: "phone"
+    entity_table: "appels_aircall"
+    key_metrics: ["call_answer_rate", "avg_wait_seconds", "avg_call_duration"]
+  email:
+    label: "Courriel"
+    channel: "email"
+    entity_table: "courriels"
+    key_metrics: ["email_volume", "response_lag_hours"]
+  teams_message:
+    label: "Message Teams"
+    channel: "teams"
+    entity_table: "teams"
+    key_metrics: ["teams_dispatch_volume"]
+  quote_request:
+    label: "Demande de devis"
+    channel: "any"
+    entity_table: "devis"
+    key_metrics: ["quote_send_lag_days", "quote_win_rate"]
+  field_visit:
+    label: "Intervention terrain"
+    channel: "any"
+    entity_table: "operations"
+    key_metrics: ["repeat_visit_rate", "first_time_fix_rate"]
+  complaint_or_dispute:
+    label: "Réclamation / litige"
+    channel: "email|phone"
+    detection_keywords: ["litige", "contestation", "remise en cause", "facturé en trop", "réclamation", "plainte"]
+
+aircall_files:
+  SAV IDF: {branch: "Gennevilliers", role: "after_sales"}
+  SAV Lyon: {branch: "Vénissieux", role: "after_sales"}
+  Standard: {branch: "both", role: "switchboard"}
+  Comptabilité: {branch: "both", role: "collections"}
+
+aircall_motifs:
+  nouvelle_panne: {label: "Nouvelle panne", entity_link: "operation"}
+  suivi_intervention: {label: "Suivi d'intervention", entity_link: "operation"}
+  question: {label: "Question générale", entity_link: "client"}
+  autre: {label: "Autre", entity_link: "client"}
+
+teams_channels:
+  "#dispatch-lyon": {branch: "Vénissieux", purpose: "dispatch & escalations"}
+  "#dispatch-idf": {branch: "Gennevilliers", purpose: "dispatch & escalations"}
+  "#magasin": {branch: "both", purpose: "parts requests"}
+  "#direction": {branch: "both", purpose: "management"}
+
+email_boxes:
+  - "sav-idf@brevane-fc.fr"
+  - "sav-lyon@brevane-fc.fr"
+  - "compta@brevane-fc.fr"
+  - "achats@brevane-fc.fr"
+  - "direction@brevane-fc.fr"
+  - "commercial@brevane-fc.fr"
+
+interaction_lineage:
+  - {from: "Interaction", rel: "MENTIONS_CLIENT", to: "Client", via: "client_ref (or matched name/phone)"}
+  - {from: "Interaction", rel: "TRIGGERS_OPERATION", to: "Operation", via: "client_ref + date window"}
+  - {from: "Operation", rel: "PRODUCES_QUOTE", to: "Quote", via: "quote.intervention_liee = operation.intervention_id"}
+  - {from: "Operation", rel: "BILLED_BY", to: "Invoice", via: "invoice.intervention_id = operation.intervention_id"}
+  - {from: "Quote", rel: "ACCEPTED_AS", to: "Contract|Operation", via: "client_ref + date_reponse"}
+  - {from: "Contract", rel: "COVERS", to: "Equipment", via: "equipment.contrat_id = contract.contrat_id"}
+  - {from: "Equipment", rel: "USES_PART", to: "Part", via: "pieces_utilisees.ref_piece (via operation)"}

@@ -1,0 +1,360 @@
+version: "1.0"
+ontology: "brevane_operations_ontology"
+description: "Canonical ontology of all field, quote, contract and billing operations at Brévane Froid & Cuisine SAS."
+scope: "operations"
+source_tables:
+  - "interventions_idf"
+  - "interventions_lyon"
+  - "interventions_planifiees"
+  - "devis"
+  - "contrats_maintenance"
+  - "factures_idf_sage"
+  - "factures_lyon_ebp"
+  - "parc_equipements"
+  - "pieces_utilisees"
+  - "garanties_constructeur"
+
+operation_categories:
+  depannage:
+    label_fr: "Dépannage"
+    description: "Corrective breakdown visit. Highest volume, P1/P2 driven, often triggers revisit or part order."
+    source_values:
+      interventions_idf: ["depannage"]
+      interventions_lyon: ["DEP"]
+      interventions_planifiees: ["depannage"]
+    default_priority: "P2"
+    sla_hours: 24
+    default_invoice_nature: "intervention"
+    kpi_links: ["repeat_visit_rate", "first_time_fix_rate", "unbilled_operations"]
+
+  revisite:
+    label_fr: "Revisite"
+    description: "Return visit after a first intervention (missing part, unresolved fault). Key repeat-cost driver."
+    source_values:
+      interventions_idf: ["revisite"]
+      interventions_lyon: ["RETOUR"]
+      interventions_planifiees: ["revisite"]
+    default_priority: "P2"
+    sla_hours: 48
+    default_invoice_nature: "intervention"
+    kpi_links: ["repeat_visit_rate", "first_time_fix_rate", "van_kit_gap_rate"]
+
+  preventive:
+    label_fr: "Visite préventive"
+    description: "Scheduled maintenance visit under a maintenance contract (Essentiel / Confort / Premium)."
+    source_values:
+      interventions_idf: ["preventive"]
+      interventions_lyon: ["PREV"]
+      interventions_planifiees: ["preventive"]
+    default_priority: "P3"
+    sla_hours: 168
+    default_invoice_nature: "contrat"
+    kpi_links: ["contract_penetration", "preventive_compliance_rate"]
+
+  controle_etancheite:
+    label_fr: "Contrôle d'étanchéité (fluides frigorigènes)"
+    description: "Regulatory leak inspection (F-gas): 12 months if charge > 5 t CO2 eq, 6 months if > 50 t CO2 eq."
+    source_values:
+      interventions_idf: ["controle_etancheite"]
+      interventions_lyon: ["CTRL FLUIDE"]
+    default_priority: "P3"
+    sla_hours: 720
+    default_invoice_nature: "contrat"
+    kpi_links: ["fga_compliance_rate"]
+
+  installation:
+    label_fr: "Installation"
+    description: "New equipment installation or cold-room fit-out; largest ticket sizes."
+    source_values:
+      interventions_idf: ["installation"]
+      interventions_lyon: ["INSTAL"]
+    default_priority: "P3"
+    sla_hours: 336
+    default_invoice_nature: "installation"
+    kpi_links: ["quote_win_rate"]
+
+  visite_devis:
+    label_fr: "Visite devis"
+    description: "Site survey to prepare a quote (often linked to a quote via intervention_liee)."
+    source_values:
+      interventions_idf: ["visite_devis"]
+      interventions_lyon: ["VISITE"]
+    default_priority: "P3"
+    sla_hours: 120
+    default_invoice_nature: "intervention"
+    kpi_links: ["quote_send_lag_days", "quote_win_rate"]
+
+priority_levels:
+  P1:
+    label: "Urgent (same-day)"
+    target_hours: 4
+    description: "Loss of cooling with merchandise, kitchen shut down during service."
+  P2:
+    label: "Disruptive fault (24h)"
+    target_hours: 24
+    description: "Disruptive fault, no immediate stock loss."
+  P3:
+    label: "Planned (48-72h+)"
+    target_hours: 72
+    description: "Non-urgent, preventive or low-impact operation."
+
+statuses:
+  terminee:
+    label: "Terminée"
+    canonical: "completed"
+    source_values:
+      interventions_idf: ["terminee"]
+      interventions_lyon: ["TERMINEE"]
+  client_absent:
+    label: "Client absent"
+    canonical: "client_absent"
+    source_values:
+      interventions_idf: ["client_absent"]
+      interventions_lyon: ["CLIENT ABSENT"]
+  annulee:
+    label: "Annulée"
+    canonical: "cancelled"
+    source_values:
+      interventions_idf: ["annulee"]
+      interventions_lyon: ["ANNULEE"]
+  planifiee:
+    label: "Planifiée"
+    canonical: "planned"
+    source_values:
+      interventions_planifiees: ["planifiee"]
+  en_attente_piece:
+    label: "En attente de pièce"
+    canonical: "waiting_parts"
+    source_values:
+      interventions_planifiees: ["en_attente_piece"]
+  en_cours:
+    label: "En cours"
+    canonical: "in_progress"
+    source_values:
+      interventions_planifiees: ["en_cours"]
+
+results:
+  resolu:
+    label: "Résolu"
+    canonical: "resolved"
+    source_values:
+      interventions_idf: ["resolu"]
+      interventions_lyon: ["resolu"]
+  piece_a_commander:
+    label: "Pièce à commander"
+    canonical: "part_to_order"
+    source_values:
+      interventions_idf: ["piece_a_commander"]
+      interventions_lyon: ["piece a commander"]
+  non_resolu:
+    label: "Non résolu"
+    canonical: "unresolved"
+    source_values:
+      interventions_idf: ["non_resolu"]
+      interventions_lyon: ["non resolu"]
+  devis_a_faire:
+    label: "Devis à faire"
+    canonical: "quote_required"
+    source_values:
+      interventions_idf: ["devis_a_faire"]
+      interventions_lyon: ["devis a faire"]
+
+channels:
+  phone:
+    label_fr: "Téléphone"
+    source_values:
+      interventions_idf: ["telephone"]
+      interventions_lyon: ["TEL"]
+      aircall_files: ["SAV IDF", "SAV Lyon", "Standard", "Comptabilité"]
+  email:
+    label_fr: "E-mail"
+    source_values:
+      interventions_idf: ["email"]
+      interventions_lyon: ["MAIL"]
+  whatsapp:
+    label_fr: "WhatsApp"
+    source_values:
+      interventions_idf: ["whatsapp"]
+      interventions_lyon: ["WhatsApp"]
+  commercial:
+    label_fr: "Commercial terrain"
+    source_values:
+      interventions_idf: ["commercial"]
+      interventions_lyon: ["COMM"]
+  internal:
+    label_fr: "Interne / dispatch"
+    source_values:
+      interventions_idf: ["interne"]
+  portal:
+    label_fr: "Portail / Web"
+    source_values:
+      interventions_idf: ["portail"]
+      interventions_lyon: ["WEB"]
+  unknown:
+    label_fr: "Non renseigné"
+    source_values:
+      interventions_lyon: [null]
+
+report_modes:
+  app:
+    label: "Application terrain"
+    description: "Paris IDF mobile app (live since June 2025 -> invoicing D+2)."
+    source_values: ["app"]
+  paper:
+    label: "Bon papier"
+    description: "Lyon handwritten paper job slip, re-typed weeks later into Excel/EBP."
+    source_values: ["papier"]
+
+fault_codes:
+  FROID-01:
+    family: "cold_chain"
+    label: "Froid - défaut cycle 1"
+  FROID-02:
+    family: "cold_chain"
+    label: "Froid - défaut cycle 2"
+  FROID-03:
+    family: "cold_chain"
+    label: "Froid - défaut cycle 3"
+  FROID-04:
+    family: "cold_chain"
+    label: "Froid - défaut cycle 4"
+  FROID-05:
+    family: "cold_chain"
+    label: "Froid - défaut cycle 5"
+  ELEC-01:
+    family: "electrical"
+    label: "Défaut électrique"
+  MECA-01:
+    family: "mechanical"
+    label: "Défaut mécanique 1"
+  MECA-02:
+    family: "mechanical"
+    label: "Défaut mécanique 2"
+  GLACE-01:
+    family: "ice_machine"
+    label: "Machine à glaçons - défaut 1"
+  GLACE-02:
+    family: "ice_machine"
+    label: "Machine à glaçons - défaut 2"
+  EAU-01:
+    family: "water_leak"
+    label: "Fuite / eau 1"
+  EAU-02:
+    family: "water_leak"
+    label: "Fuite / eau 2"
+  CHAUD-01:
+    family: "heating"
+    label: "Défaut chaud"
+  AUTRE:
+    family: "other"
+    label: "Autre"
+
+workflow_stages:
+  - stage_id: "intake"
+    label: "Réception de la demande"
+    actors: ["Chargé(e) de clientèle SAV", "Technicien", "Commercial"]
+    systems: ["Aircall", "Outlook", "Teams", "WhatsApp"]
+    entity: "interaction"
+    metrics: ["call_answer_rate", "first_response_lag_min"]
+
+  - stage_id: "triage"
+    label: "Tri & priorisation (P1/P2/P3)"
+    actors: ["Planificateur / dispatch"]
+    systems: ["Planning Excel", "Sellsy", "EBP"]
+    entity: "operation"
+    metrics: ["p1_share", "dispatch_lag_hours"]
+
+  - stage_id: "dispatch"
+    label: "Affectation technicien & créneau"
+    actors: ["Planificateur / dispatch"]
+    systems: ["Planning techniciens", "Application terrain"]
+    entity: "planned_operation"
+    metrics: ["technician_utilization_rate", "planned_jobs_next_5d"]
+
+  - stage_id: "execution"
+    label: "Intervention terrain"
+    actors: ["Technicien frigoriste", "Technicien cuisine professionnelle"]
+    systems: ["Application terrain (IDF)", "Bon papier (Lyon)"]
+    entity: "operation"
+    metrics: ["first_time_fix_rate", "repeat_visit_rate", "avg_travel_min", "avg_on_site_min"]
+
+  - stage_id: "parts"
+    label: "Pièces & garanties"
+    actors: ["Acheteuse garanties", "Magasin"]
+    systems: ["Stock véhicules", "Stock magasins", "Portails fabricants"]
+    entity: "part"
+    metrics: ["van_kit_gap_rate", "warranty_recovery_rate"]
+
+  - stage_id: "billing"
+    label: "Facturation (devis -> facture)"
+    actors: ["ADV devis", "Chargé(e) de clientèle SAV"]
+    systems: ["Sage 100 (Paris)", "EBP (Lyon)"]
+    entity: "invoice"
+    metrics: ["unbilled_operations", "quote_send_lag_days", "quote_win_rate"]
+
+  - stage_id: "collection"
+    label: "Encaissement & relances"
+    actors: ["Chargée de recouvrement", "DAF"]
+    systems: ["Sage 100", "EBP", "Outlook"]
+    entity: "invoice"
+    metrics: ["dso_days", "unpaid_rate", "overdue_rate"]
+
+quote_catalog:
+  origines:
+    entrant:
+      label: "Demande entrante"
+      description: "Inbound call/email/walk-in"
+    commercial:
+      label: "Commercial terrain"
+      description: "Originated by a field sales rep"
+    prospection:
+      label: "Prospection"
+      description: "Outbound campaign"
+    intervention:
+      label: "Issue d'une intervention"
+      description: "Generated by a technician during a visit (100% linked via intervention_liee)"
+  statuts:
+    sans_reponse: {label: "Sans réponse", canonical: "no_response", outcome: "lost_silent"}
+    accepte: {label: "Accepté", canonical: "accepted", outcome: "won"}
+    refuse: {label: "Refusé", canonical: "declined", outcome: "lost"}
+    en_attente: {label: "En attente", canonical: "pending", outcome: "open"}
+    a_envoyer: {label: "À envoyer", canonical: "to_send", outcome: "open"}
+  objet_catalog:
+    Remplacement équipement: {family: "equipment_replacement", ticket_band: "high"}
+    Contrat de maintenance: {family: "maintenance_contract", ticket_band: "low"}
+    Réparation lourde: {family: "heavy_repair", ticket_band: "medium"}
+    Extension / ajout matériel: {family: "extension", ticket_band: "high"}
+    Installation chambre froide / cuisine complète: {family: "installation", ticket_band: "very_high"}
+    Remplacement vitrine réfrigérée: {family: "equipment_replacement", subcategory: "display_case"}
+    Remplacement armoire réfrigérée: {family: "equipment_replacement", subcategory: "refrigerated_cabinet"}
+    Remplacement saladette / table réfrigérée: {family: "equipment_replacement", subcategory: "prep_table"}
+    Remplacement groupe de condensation: {family: "equipment_replacement", subcategory: "condensing_unit"}
+    Remplacement cellule de refroidissement: {family: "equipment_replacement", subcategory: "blast_chiller"}
+    Remplacement chambre froide négative: {family: "equipment_replacement", subcategory: "cold_room_negative"}
+    Remplacement chambre froide positive: {family: "equipment_replacement", subcategory: "cold_room_positive"}
+
+contract_catalog:
+  formules:
+    Essentiel: {tier: 1, price_band_eur: [490, 1530]}
+    Confort: {tier: 2, price_band_eur: [900, 2970]}
+    Premium: {tier: 3, price_band_eur: [1500, 5850]}
+  statuts:
+    actif: {canonical: "active"}
+    échu non renouvelé: {canonical: "expired_not_renewed"}
+    résilié: {canonical: "terminated"}
+  reconductions:
+    tacite: {canonical: "tacit"}
+    expresse: {canonical: "explicit"}
+
+invoice_catalog:
+  natures:
+    intervention: {canonical: "intervention", label: "Intervention ponctuelle"}
+    contrat: {canonical: "contract", label: "Contrat de maintenance"}
+    acompte: {canonical: "deposit", label: "Acompte"}
+    installation: {canonical: "installation", label: "Installation"}
+    vente_materiel: {canonical: "equipment_sale", label: "Vente matériel"}
+    reparation: {canonical: "repair", label: "Réparation"}
+  payment_statuses:
+    paid_on_time: {label: "Payée à échéance"}
+    paid_late: {label: "Payée en retard"}
+    unpaid: {label: "Non réglée"}

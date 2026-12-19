@@ -1,0 +1,279 @@
+[
+  {
+    "name": "ontology_client_360",
+    "description": "Look up unified Paris+Lyon Client 360 nodes with contract, equipment, operation, quote, and unpaid invoice counts.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "properties": {
+        "client_query": {
+          "description": "Client name or ID (CLI-xxxxx or 411LYxxxx)",
+          "title": "Client Query",
+          "type": "string"
+        },
+        "branch": {
+          "default": "ALL",
+          "description": "Filter branch: ALL, PARIS, or LYON",
+          "title": "Branch",
+          "type": "string"
+        },
+        "limit": {
+          "default": 5,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "client_query"
+      ],
+      "title": "ClientGraphArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_payment_chasing_queue",
+    "description": "Retrieve prioritized overdue unpaid invoices for Collections & Payment Chasing with client contact details.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "properties": {
+        "branch": {
+          "default": "ALL",
+          "description": "Filter branch: ALL, PARIS, or LYON",
+          "title": "Branch",
+          "type": "string"
+        },
+        "min_days_overdue": {
+          "default": 30,
+          "minimum": 0,
+          "title": "Min Days Overdue",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "PaymentChasingArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_payment_chasing_4_groups",
+    "description": "Segment overdue customers into Nisma's 4 Debtor Groups (Group 1 Auto-Remind, Group 2 Personal Call, Group 3 EMI Plan, Group 4 Human-Only Call) + Lyon credit limit breaches.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "properties": {
+        "branch": {
+          "default": "ALL",
+          "description": "Filter branch: ALL, PARIS, or LYON",
+          "title": "Branch",
+          "type": "string"
+        }
+      },
+      "title": "DebtorGroupsArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_technician_dispatch_brief",
+    "description": "Query technician workload, Dec 1-5 scheduled jobs, and van-kit stockout counts across Paris and Lyon.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "properties": {
+        "branch": {
+          "default": "ALL",
+          "description": "Filter branch: ALL, PARIS, or LYON",
+          "title": "Branch",
+          "type": "string"
+        },
+        "only_with_stock_gaps": {
+          "default": false,
+          "description": "Only technicians with van-kit stockouts",
+          "title": "Only With Stock Gaps",
+          "type": "boolean"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "TechnicianBriefArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_van_kit_and_stock_alerts",
+    "description": "Return the data-driven Top-36 van parts kit and Dec 1-5 waiting jobs whose required part is already in warehouse stock.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "description": "Return the data-driven Top-36 van parts kit and Dec 1-5 waiting jobs whose required part is already in warehouse stock.",
+      "properties": {},
+      "title": "ontology_van_kit_and_stock_alerts",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_sales_quote_pipeline",
+    "description": "Retrieve highest-value commercial quotes by status (e.g. sans_reponse, a_envoyer) with send-lag days.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "properties": {
+        "branch": {
+          "default": "ALL",
+          "description": "Filter branch: ALL, PARIS, or LYON",
+          "title": "Branch",
+          "type": "string"
+        },
+        "status": {
+          "default": "sans_reponse",
+          "description": "Quote status: sans_reponse, a_envoyer, en_attente, accepte, refuse",
+          "title": "Status",
+          "type": "string"
+        },
+        "limit": {
+          "default": 10,
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "SalesPipelineArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_followup_sales_compliance",
+    "description": "Surface F-gas legal leak-check opportunities (>5t CO2 eq), expired express contracts, and unsent quotes.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "description": "Surface F-gas legal leak-check opportunities (>5t CO2 eq), expired express contracts, and unsent quotes.",
+      "properties": {},
+      "title": "ontology_followup_sales_compliance",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_hr_workforce_summary",
+    "description": "Query HR headcount, active vs exited staff, and technician capacity by branch and department (Safeguard zero-hire check).",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "properties": {
+        "branch": {
+          "default": "ALL",
+          "description": "Filter branch: ALL, PARIS, or LYON",
+          "title": "Branch",
+          "type": "string"
+        }
+      },
+      "title": "HRWorkforceArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_traverse_graph",
+    "description": "Traverse 1-hop typed edges in the DuckDB Company Brain graph_edge table for lineage and provenance.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "properties": {
+        "node_id": {
+          "description": "Canonical node ID (e.g. CLI-10000, CT-IDF-0001, INT-IDF-...)",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "rel_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional edge type filter",
+          "title": "Rel Type"
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node_id"
+      ],
+      "title": "GraphTraverseArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_price_job_deterministic",
+    "description": "Compute exact Brévane invoice pricing from the 2026 rate card, contract coverage tier, and parts catalog (AI never invents prices).",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "properties": {
+        "branch": {
+          "default": "PARIS",
+          "description": "PARIS or LYON",
+          "title": "Branch",
+          "type": "string"
+        },
+        "duration_min": {
+          "default": 60,
+          "maximum": 600,
+          "minimum": 1,
+          "title": "Duration Min",
+          "type": "integer"
+        },
+        "contract_tier": {
+          "default": "NONE",
+          "description": "NONE, ESSENTIEL, CONFORT, or PREMIUM",
+          "title": "Contract Tier",
+          "type": "string"
+        },
+        "part_refs": {
+          "description": "Part catalog refs from catalogue_pieces",
+          "items": {
+            "type": "string"
+          },
+          "title": "Part Refs",
+          "type": "array"
+        }
+      },
+      "title": "DeterministicPriceArgs",
+      "type": "object"
+    }
+  },
+  {
+    "name": "ontology_internal_kpis",
+    "description": "Compute deterministic Tier-0 internal metadata KPIs across Finance, Operations, Contracts, Inventory, HR, and Aircall.",
+    "read_only": true,
+    "tier": "tier_0_duckdb_ontology",
+    "parameters_json_schema": {
+      "description": "Compute deterministic Tier-0 internal metadata KPIs across Finance, Operations, Contracts, Inventory, HR, and Aircall.",
+      "properties": {},
+      "title": "ontology_internal_kpis",
+      "type": "object"
+    }
+  }
+]

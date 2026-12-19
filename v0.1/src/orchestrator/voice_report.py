@@ -543,8 +543,9 @@ class JobReportReader:
             result = "resolu" if ai_result.startswith("resolu") else ("non_resolu" if ai_unresolved else result)
         elif result == "resolu" and ai_unresolved:
             result = ""  # the words say solved, the AI reads unsolved: shown as "À confirmer"
-        # Follow-up: only when the technician's own words carry one; the AI may only reword it.
-        follow_up = pick("follow_up") if code_read.follow_up else ""
+        # Follow-up: the technician's own sentences, never the AI's shorter wording. On staging the AI kept
+        # "compresseur en fin de vie" and dropped "remplacement de l'armoire", which changed the quote type.
+        follow_up = code_read.follow_up
         follow_up = _join([x for x in _sentences(follow_up) if not _NO_FOLLOW_RE.search(normalize(x, keep_periods=False))])
         report = {
             "client_name": c360.get("name") or "à confirmer",

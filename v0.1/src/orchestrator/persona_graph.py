@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from src.gateway.vertex import VertexAIGateway
 from src.memory.prompt_cache_vector import TransitoryPromptCacheStore
 from src.ontology.orm import BrevaneOntologyORM
+from src.orchestrator.followup_sales import FOLLOWUP_TONE, FollowUpSales
 from src.orchestrator.voice_report import JOB_REPORT_PROMPT_SUFFIX, JobReportFields, JobReportReader, normalize, parse_minutes
 from src.persistence.store import PersistenceStore
 from src.prompts.templates import PROMPT_TEMPLATES, build_prompt
@@ -158,6 +159,7 @@ class PersonaWorkflowGraph:
         self.vertex = vertex
         self.persistence = persistence
         self.job_reader = JobReportReader(orm)
+        self.followup = FollowUpSales(orm)
         db_path = Path(checkpoint_db)
         db_path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(db_path), check_same_thread=False)
@@ -362,6 +364,12 @@ class PersonaWorkflowGraph:
         elif role == "qhse":
             facts["fgas"] = self.orm.get_followup_sales_and_compliance(limit=10)
             facts["citations"].append("v_nisma_fgas_leak_opportunities")
+            # Follow-up sales: what this one client is due (late legal leak check, contract to renew) and the offer.
+            offer = self.followup.build((facts.get("client_360") or {}).get("client_ref"))
+            facts["followup_summary"] = self.followup.summary()
+            facts["followup_offer"] = offer
+            facts["citations"].extend(self.followup.citations(offer))
+            checks.extend(self.followup.checks(offer))
         elif role == "collections":
             grp = state.get("debtor_group") or "GROUP_3_STRETCHED_EMI"
             facts["debtor_groups_summary"] = [g.model_dump() for g in self.orm.get_debtor_4_groups_summary(branch=agency)]
@@ -461,6 +469,11 @@ class PersonaWorkflowGraph:
             checks.append(
                 f"UNPAID_BILL_NO_SALES_OFFER: client doit €{unpaid_eur:,.2f} HT — offre commerciale bloquée jusqu'au règlement"
             )
+            if facts.get("followup_offer", {}).get("status") == "pret":
+                # What is due stays visible; the message and the price are withheld.
+                facts["followup_offer"] = {
+                    **facts["followup_offer"], "status": "bloque_impaye", "unpaid_ht_eur": unpaid_eur, "message_fr": "", "subject_fr": ""
+                }
 
         # Guardrail 4: Collections Group 4 -> Human call ONLY, never auto-message
         if role == "collections" and facts.get("selected_group") == "GROUP_4_STOPPED_HUMAN_CALL":
@@ -543,6 +556,11 @@ class PersonaWorkflowGraph:
                 tone="compte_rendu_terrain",
                 citations=citations,
             )
+        offer = facts.get("followup_offer") or {}
+        if role == "qhse" and offer.get("status") == "pret":
+            fallback = DraftMessageOutput(
+                subject_fr=offer["subject_fr"], draft_fr=offer["message_fr"], tone=FOLLOWUP_TONE, citations=citations
+            )
         prompt = build_prompt(tpl_id, {"facts": facts, "checks": checks}, state.get("text", ""))
         if role == "sav":
             fallback = self._sav_reply_fallback(state, citations)
@@ -556,6 +574,10 @@ class PersonaWorkflowGraph:
                 "estimated_cost_eur": round(state.get("estimated_cost_eur", 0.0) + cost, 5),
                 "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
             }
+        if role == "qhse" and offer.get("status") == "pret" and not self.followup.message_is_safe(out.draft_fr, offer):
+            # The AI changed an amount, left one out, or added a legal reference of its own:
+            # its text is dropped and the code-made message is kept.
+            out = fallback
         if not out.citations:
             out.citations = citations
         return {
@@ -668,7 +690,7 @@ class PersonaWorkflowGraph:
             "citations": state.get("draft", {}).get("citations", []),
         }
         facts = state.get("facts", {})
-        for key in ("job_report", "quote_request"):
+        for key in ("job_report", "quote_request", "followup_offer"):
             if facts.get(key):
                 record[key] = facts[key]
         saved = self.persistence.append_audit(record)

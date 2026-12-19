@@ -10,6 +10,7 @@ from typing import Any
 
 import gradio as gr
 import pandas as pd
+from src.app.ui_followup import followup_html
 from src.contracts import MemoryCorrection
 from src.orchestrator.ceo_rag import CEORagService
 from src.orchestrator.persona_graph import PERSONA_META
@@ -319,16 +320,16 @@ PERSONA_DEFAULTS: dict[str, dict[str, Any]] = {
         ),
     },
     "qhse": {
-        "chip": "Contrôles fluides",
-        "cta": "Préparer les rappels",
-        "hint": "Je prépare les rappels de contrôle d'étanchéité obligatoire pour les machines concernées.",
+        "chip": "Offres de suivi",
+        "cta": "Préparer l'offre",
+        "hint": "Je trouve ce qui est dû chez un client : contrôle d'étanchéité obligatoire en retard, contrat à renouveler. Je chiffre l'offre et je prépare le message. Vous validez.",
         "agency": "ALL",
-        "client": "CLI-10000",
+        "client": "CLI-19491",
         "part_ref": "",
         "duration_min": 60,
         "job_date": "2026-12-01",
         "debtor_group": "GROUP_1_SMALL_AUTO_REMIND",
-        "text": "Prépare le rappel de contrôle d'étanchéité pour les équipements de plus de 5 tonnes éq. CO₂ sans contrôle depuis 12 mois.",
+        "text": "Prépare l'offre de suivi pour ce client : contrôle d'étanchéité en retard et renouvellement de contrat.",
     },
     "collections": {
         "chip": "Recouvrement",
@@ -656,6 +657,11 @@ def build_result_html(role_key: str, tid: str, res: dict[str, Any], tbl: pd.Data
             f"{_invoice_html(facts.get('deterministic_invoice'), step=2)}"
             f"{_quote_html(facts.get('quote_request'))}"
         )
+    elif role_key == "qhse" and facts.get("followup_offer"):
+        # Follow-up sales: what is due, the priced offer, the ready message.
+        offer = facts["followup_offer"]
+        title = f"Offre de suivi · {offer['client_name']}" if offer.get("client_name") else "Offres de suivi"
+        body = f"{followup_html(offer, facts.get('followup_summary'), draft)}{_list_html(role_key, tbl)}"
     else:
         title = draft.get("subject_fr", "Résultat")
         body = (
@@ -699,6 +705,8 @@ def build_receipt_html(decision: str, approver: str, record: dict[str, Any]) -> 
             quote_txt = " La demande de devis est transmise à l'assistante devis."
         else:
             quote_txt = f" La demande de devis reste en attente : {_esc(quote.get('hold_reason', ''))}"
+    if (record.get("followup_offer") or {}).get("status") == "pret" and decision != "REFUSE":
+        quote_txt += " L'offre est prête à être envoyée au client."
     return (
         f'<div class="bv-receipt {cls}"><b>{word}</b> par {_esc(approver)}. '
         f"Décision enregistrée{(' sous la référence ' + _esc(ref)) if ref else ''}.{quote_txt}{nxt_txt}</div>"

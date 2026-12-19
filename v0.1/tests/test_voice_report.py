@@ -426,3 +426,42 @@ def test_reference_in_its_own_sentence_after_the_work_is_billed() -> None:
     """The second transcript Gemini gave on staging: the reference sits alone in its sentence."""
     state = _run(text=BASE + "J'ai remplacé la sonde. Référence SONDE-UNI-100. Dégivrage complet. Durée 1h15. Panne résolue.")["state"]
     assert [p["part_ref"] for p in state["facts"]["job_report"]["parts"]] == ["SONDE-UNI-100"]
+def test_staging_case_ai_shortens_the_follow_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Replay of the real run on staging: Gemini heard "Polarie" and kept only half of the follow-up."""
+    from src.gateway.vertex import VertexAIGateway
+    from src.orchestrator.voice_report import JobReportFields
+
+    heard = (
+        "Intervention chez Café des Amis Bis 73 à Tassin. Armoire réfrigérée Polarie qui ne tenait plus la température. "
+        "Sonde hors service. J'ai remplacé la sonde, référence SONDE-UNI-100. Dégivrage complet. Test à +3 degrés. "
+        "Durée 1h15. Panne résolue. Compresseur bruyant, en fin de vie. Prévoir un devis de remplacement de l'armoire."
+    )
+
+    def gemini(self, prompt, schema, use_strategy_model=False, fallback_obj=None):  # noqa: ANN001, ANN202, ARG001
+        if schema is JobReportFields:
+            return (
+                JobReportFields(
+                    who="Café des Amis Bis 73",
+                    machine="Armoire réfrigérée",
+                    fault="ne tenait plus la température. Sonde hors service.",
+                    work_done="Remplacement de la sonde, dégivrage complet, test à +3 degrés.",
+                    availability_or_result="resolu",
+                    part_ref="SONDE-UNI-100",
+                    part_refs=["SONDE-UNI-100"],
+                    minutes=75,
+                    urgency="P2",
+                    follow_up="Compresseur bruyant, en fin de vie",
+                    quote_needed=True,
+                ),
+                0.0,
+            )
+        return fallback_obj, 0.0
+
+    monkeypatch.setattr(VertexAIGateway, "generate_structured", gemini)
+    facts = _run(text=heard)["state"]["facts"]
+    quote = facts["quote_request"]
+    assert quote["object_label"] == "Remplacement armoire réfrigérée"  # not "Réparation lourde"
+    assert "remplacement de l'armoire" in quote["reason"]
+    # "Polarie" is not a brand we know: the app asks which of the two cabinets, it does not guess.
+    assert any(c.startswith("MACHINE_TO_CONFIRM") for c in _run(text=heard)["state"]["checks"])
+    assert facts["deterministic_invoice"]["total_ht_eur"] == 213.39

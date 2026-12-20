@@ -1,0 +1,178 @@
+name: Ops · Archive Fused Data to GCS Archive & Teardown Cloud Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_teardown:
+        description: "Type TEARDOWN to archive results to GCS Archive Storage and delete Cloud Run services"
+        required: true
+        default: "TEARDOWN"
+        type: string
+
+jobs:
+  archive-and-teardown:
+    name: Archive to GCS Archive Storage & Teardown Cloud Run
+    if: github.event.inputs.confirm_teardown == 'TEARDOWN'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build DuckDB Ontology & Export Live Cloud Run Snapshots
+        working-directory: v0.1
+        run: |
+          uv sync --frozen
+          uv run python -m src.ontology.build_ontology_db \
+            --silver-dir data/curated/silver \
+            --ontology-dir data/ontologies
+
+          mkdir -p /tmp/archive_bundle/live_exports
+          python3 - <<'PY'
+          import json, urllib.request
+          for env, base in [
+              ("staging", "https://brevane-orchestrator-v01-staging-761248109462.europe-west9.run.app"),
+              ("production", "https://brevane-orchestrator-v01-761248109462.europe-west9.run.app"),
+          ]:
+              for ep in ("health", "audit", "notifications", "evals/scorecard", "brain/chain"):
+                  try:
+                      with urllib.request.urlopen(f"{base}/{ep}", timeout=45) as r:
+                          data = json.load(r)
+                      with open(f"/tmp/archive_bundle/live_exports/{env}_{ep.replace('/', '_')}.json", "w") as f:
+                          json.dump(data, f, ensure_ascii=False, indent=2)
+                      print(f"Exported {env}/{ep}")
+                  except Exception as exc:
+                      print(f"Skip {env}/{ep}: {exc}")
+          PY
+
+      - name: Package Fused Dataset, Silver Parquet, DuckDB Ontology & Live Exports
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, tarfile
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          out = Path("/tmp/brevane_kaoly_2026_fused_and_results.tar.gz")
+          sources = [
+              ("fused_company_data", Path("company_data")),
+              ("silver_parquet", Path("v0.1/data/curated/silver")),
+              ("duckdb_and_ontologies", Path("v0.1/data/ontologies")),
+              ("live_cloud_run_exports", Path("/tmp/archive_bundle/live_exports")),
+          ]
+          manifest = {"created_at_utc": datetime.now(timezone.utc).isoformat(), "sections": {}}
+          with tarfile.open(out, "w:gz") as tar:
+              for prefix, src in sources:
+                  if not src.exists():
+                      continue
+                  cnt, nbytes = 0, 0
+                  for p in sorted(src.rglob("*")):
+                      if p.is_file():
+                          tar.add(p, arcname=f"{prefix}/{p.relative_to(src)}")
+                          cnt += 1
+                          nbytes += p.stat().st_size
+                  manifest["sections"][prefix] = {"files": cnt, "uncompressed_bytes": nbytes}
+                  print(f"Packed {prefix}: {cnt} files ({nbytes/1024/1024:.2f} MB)")
+              mpath = Path("/tmp/MANIFEST.json")
+              mpath.write_text(json.dumps(manifest, indent=2))
+              tar.add(mpath, arcname="MANIFEST.json")
+          sha = hashlib.sha256(out.read_bytes()).hexdigest()
+          print(f"Bundle ready: {out} ({out.stat().st_size/1024/1024:.2f} MB, sha256={sha[:16]}...)")
+          PY
+
+      - name: Upload Archive as GitHub Actions Artifact (Free Safety Backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: brevane-kaoly-2026-fused-and-results
+          path: |
+            /tmp/brevane_kaoly_2026_fused_and_results.tar.gz
+            /tmp/MANIFEST.json
+          retention-days: 90
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Create GCS Archive Storage Bucket & Upload Results
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          CLOUD_RUN_REGION: ${{ secrets.CLOUD_RUN_REGION }}
+        run: |
+          REGION="${CLOUD_RUN_REGION:-europe-west9}"
+          BUCKET="gs://brevane-kaoly-archive-${GCP_PROJECT_ID}"
+          echo "=== Target Archive Bucket: ${BUCKET} (storage class: ARCHIVE, region: ${REGION}) ==="
+
+          if ! gcloud storage buckets describe "${BUCKET}" --project="${GCP_PROJECT_ID}" >/dev/null 2>&1; then
+            gcloud storage buckets create "${BUCKET}" \
+              --project="${GCP_PROJECT_ID}" \
+              --location="${REGION}" \
+              --default-storage-class=ARCHIVE \
+              --uniform-bucket-level-access
+          else
+            echo "Bucket already exists; ensuring default storage class is ARCHIVE."
+            gcloud storage buckets update "${BUCKET}" --default-storage-class=ARCHIVE
+          fi
+
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          gcloud storage cp /tmp/brevane_kaoly_2026_fused_and_results.tar.gz \
+            "${BUCKET}/competition_2026/brevane_kaoly_2026_fused_and_results_${STAMP}.tar.gz" \
+            --storage-class=ARCHIVE
+          gcloud storage cp /tmp/MANIFEST.json \
+            "${BUCKET}/competition_2026/MANIFEST_${STAMP}.json" \
+            --storage-class=ARCHIVE
+
+          echo "=== Archive Bucket Contents ==="
+          gcloud storage ls -l "${BUCKET}/competition_2026/"
+
+      - name: Teardown Cloud Run Services (Production + Staging)
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          CLOUD_RUN_REGION: ${{ secrets.CLOUD_RUN_REGION }}
+          STAGING_SERVICE: ${{ secrets.STAGING_SERVICE }}
+          PROD_SERVICE: ${{ secrets.PROD_SERVICE }}
+        run: |
+          REGION="${CLOUD_RUN_REGION:-europe-west9}"
+          STG="${STAGING_SERVICE:-brevane-orchestrator-v01-staging}"
+          PROD="${PROD_SERVICE:-brevane-orchestrator-v01}"
+
+          echo "=== Cloud Run Services BEFORE Teardown ==="
+          gcloud run services list --project="${GCP_PROJECT_ID}" --region="${REGION}" || true
+
+          for SVC in "${PROD}" "${STG}"; do
+            if gcloud run services describe "${SVC}" --project="${GCP_PROJECT_ID}" --region="${REGION}" >/dev/null 2>&1; then
+              echo "Deleting Cloud Run service: ${SVC} (${REGION})..."
+              gcloud run services delete "${SVC}" \
+                --project="${GCP_PROJECT_ID}" \
+                --region="${REGION}" \
+                --quiet
+            else
+              echo "Service ${SVC} already absent."
+            fi
+          done
+
+          echo "=== Cloud Run Services AFTER Teardown ==="
+          gcloud run services list --project="${GCP_PROJECT_ID}" --region="${REGION}" || true
+
+      - name: Clean Up Artifact Registry Container Images (cloud-run-source-deploy)
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          CLOUD_RUN_REGION: ${{ secrets.CLOUD_RUN_REGION }}
+        run: |
+          REGION="${CLOUD_RUN_REGION:-europe-west9}"
+          REPO="projects/${GCP_PROJECT_ID}/locations/${REGION}/repositories/cloud-run-source-deploy"
+          echo "=== Cleaning Artifact Registry packages in cloud-run-source-deploy ==="
+          for PKG in $(gcloud artifacts packages list --project="${GCP_PROJECT_ID}" --location="${REGION}" --repository="cloud-run-source-deploy" --format="value(name)" 2>/dev/null || true); do
+            echo "Deleting package: ${PKG}"
+            gcloud artifacts packages delete "${PKG}" \
+              --project="${GCP_PROJECT_ID}" \
+              --location="${REGION}" \
+              --repository="cloud-run-source-deploy" \
+              --quiet || true
+          done
+          echo "Artifact Registry cleanup complete."
